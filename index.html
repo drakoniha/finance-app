@@ -47,18 +47,18 @@
 
     .main-nav {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
       background: var(--soft);
-      padding: 4px;
+      padding: 5px;
       border-radius: 14px;
       margin-bottom: 14px;
     }
     .nav-btn {
       border: none;
-      padding: 9px 6px;
-      border-radius: 11px;
-      font-size: 13px;
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-size: 14px;
       font-weight: 700;
       background: transparent;
       color: var(--primary);
@@ -93,7 +93,7 @@
       background: rgba(255, 255, 255, 0.22);
       padding: 6px 12px;
       border-radius: 20px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       white-space: nowrap;
     }
@@ -347,6 +347,32 @@
     .cat-pct { color: var(--muted); font-size: 13px; margin-right: 6px; }
     .cat-sum { font-weight: 700; white-space: nowrap; }
 
+    .piggy-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .piggy-bal {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .piggy-pct {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--topup);
+      background: #e6f6f0;
+      padding: 4px 10px;
+      border-radius: 12px;
+      white-space: nowrap;
+    }
+    .piggy-sub {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
     .loading { text-align: center; padding: 32px 0; color: var(--muted); font-size: 14px; }
   </style>
 </head>
@@ -365,6 +391,7 @@
       <button class="nav-btn active" id="navExp" onclick="switchScreen('exp')">💸 Траты</button>
       <button class="nav-btn" id="navDist" onclick="switchScreen('dist')">📋 Распределение</button>
       <button class="nav-btn" id="navAnal" onclick="switchScreen('anal')">📊 Аналитика</button>
+      <button class="nav-btn" id="navSav" onclick="switchScreen('sav')">🏦 Копилка</button>
     </div>
 
     <div id="screenExp" class="screen">
@@ -470,6 +497,27 @@
         <canvas id="barsCanvas" class="bar-canvas" width="680" height="400"></canvas>
       </div>
     </div>
+
+    <div id="screenSav" class="screen hidden">
+      <div class="hero">
+        <div class="hero-label">Баланс копилок на сегодня</div>
+        <div class="hero-top">
+          <div class="hero-val" id="savTotal">—</div>
+          <div class="day-pill" id="savDateBadge">—</div>
+        </div>
+        <div class="hero-sub" id="savSub">Загрузка…</div>
+      </div>
+
+      <div class="card" id="pillowCard">
+        <div class="card-title">🛡️ Подушка</div>
+        <div class="loading">Загрузка…</div>
+      </div>
+
+      <div class="card" id="fundCard">
+        <div class="card-title">✨ Фонд</div>
+        <div class="loading">Загрузка…</div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -484,6 +532,7 @@
     let distData = null;
     let expData = null;
     let analData = null;
+    let savData = null;
     let currentTab = 5;
     let entryMode = 'exp';
 
@@ -524,9 +573,13 @@
       document.getElementById('screenExp').classList.toggle('hidden', name !== 'exp');
       document.getElementById('screenDist').classList.toggle('hidden', name !== 'dist');
       document.getElementById('screenAnal').classList.toggle('hidden', name !== 'anal');
+      document.getElementById('screenSav').classList.toggle('hidden', name !== 'sav');
+
       document.getElementById('navExp').classList.toggle('active', name === 'exp');
       document.getElementById('navDist').classList.toggle('active', name === 'dist');
       document.getElementById('navAnal').classList.toggle('active', name === 'anal');
+      document.getElementById('navSav').classList.toggle('active', name === 'sav');
+
       if (name === 'anal' && analData) {
         drawDonut3D(analData.categories || []);
         drawBarsChart(analData.monthly || []);
@@ -564,9 +617,11 @@
         expData = data.expenses;
         distData = data.distribution;
         analData = data.analytics;
+        savData = data.savings;
         renderExpenses();
         renderDist();
         renderAnalytics();
+        renderSavings();
       } catch (err) {
         document.getElementById('expHero').innerHTML = `<div class="hero-label">Ошибка: ${err.message}</div>`;
       }
@@ -945,6 +1000,34 @@
         ctx.font = '600 16px -apple-system, sans-serif';
         ctx.fillText(d.shortLabel, centerX, h - 16);
       });
+    }
+
+    // === КОПИЛКИ: ТОЛЬКО БАЛАНС НА ТЕКУЩУЮ ДАТУ ===
+
+    function renderSavings() {
+      if (!savData) return;
+      document.getElementById('savTotal').textContent = savData.totalBalance || '0 ₽';
+      document.getElementById('savDateBadge').textContent = savData.dateLabel || '';
+      document.getElementById('savSub').textContent =
+        `Начислено процентов: +${savData.totalInterest} (дней с начислением: ${savData.accrualDays})`;
+
+      const p = savData.pillow;
+      document.getElementById('pillowCard').innerHTML = `
+        <div class="card-title">🛡️ Подушка</div>
+        <div class="piggy-top">
+          <div class="piggy-bal">${p.balance}</div>
+          <div class="piggy-pct">+${p.interest} %</div>
+        </div>
+        <div class="piggy-sub">Вложено: ${p.base}</div>`;
+
+      const f = savData.fund;
+      document.getElementById('fundCard').innerHTML = `
+        <div class="card-title">✨ Фонд</div>
+        <div class="piggy-top">
+          <div class="piggy-bal">${f.balance}</div>
+          <div class="piggy-pct">+${f.interest} %</div>
+        </div>
+        <div class="piggy-sub">Вложено: ${f.base}</div>`;
     }
 
     if (!getKey()) {
