@@ -12,6 +12,8 @@
   <style>
     :root {
       --primary: #4c5c92;
+      --topup: #248a63;
+      --topup-soft: #dcf3ea;
       --bg: #f5f6fb;
       --card: #ffffff;
       --soft: #dee1f9;
@@ -31,7 +33,6 @@
     }
     .hidden { display: none !important; }
 
-    /* Экран входа по паролю */
     .auth-box {
       max-width: 360px;
       margin: 80px auto;
@@ -113,6 +114,35 @@
       margin-bottom: 12px;
       box-shadow: 0 2px 10px rgba(76, 92, 146, 0.06);
     }
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+    .mode-btn {
+      border: none;
+      padding: 8px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 700;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .mode-btn.active.exp-mode {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .mode-btn.active.topup-mode {
+      background: var(--topup);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(36, 138, 99, 0.25);
+    }
     .card-title {
       font-size: 13px;
       font-weight: 700;
@@ -138,6 +168,7 @@
       outline: none;
     }
     input:focus { border-color: var(--primary); background: #fff; }
+    .topup-active-input:focus { border-color: var(--topup); }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .chip {
       border: 1px solid var(--border);
@@ -161,6 +192,7 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .btn-primary.topup-btn { background: var(--topup); }
     .btn-primary:disabled { opacity: 0.6; }
     .toast {
       margin-top: 8px;
@@ -280,7 +312,6 @@
 </head>
 <body>
 
-  <!-- ЭКРАН ВХОДА -->
   <div id="authScreen" class="auth-box hidden">
     <div class="auth-title">Финансы 2.0</div>
     <div class="auth-sub">Введи секретный пароль один раз</div>
@@ -289,7 +320,6 @@
     <div class="toast err" id="authErr"></div>
   </div>
 
-  <!-- ОСНОВНОЕ ПРИЛОЖЕНИЕ -->
   <div id="appRoot" class="hidden">
     <div class="main-nav">
       <button class="nav-btn active" id="navExp" onclick="switchScreen('exp')">💸 Траты</button>
@@ -303,12 +333,18 @@
       </div>
 
       <div class="card">
-        <div class="card-title">Новая трата</div>
+        <div class="mode-switch">
+          <button class="mode-btn active exp-mode" id="modeExp" onclick="setEntryMode('exp')">− Трата</button>
+          <button class="mode-btn topup-mode" id="modeTopup" onclick="setEntryMode('topup')">+ Пополнение</button>
+        </div>
+
+        <div class="card-title" id="entryTitle">Новая трата</div>
         <div class="input-row">
           <input type="number" inputmode="decimal" id="expAmount" placeholder="Сумма, ₽">
           <input type="text" id="expCat" placeholder="На что">
         </div>
-        <div class="chips">
+
+        <div class="chips" id="expChips">
           <button class="chip" onclick="pickCat('продукты')">🛒 продукты</button>
           <button class="chip" onclick="pickCat('проезд')">🚕 проезд</button>
           <button class="chip" onclick="pickCat('такси')">🚕 такси</button>
@@ -316,7 +352,15 @@
           <button class="chip" onclick="pickCat('аптека')">💊 аптека</button>
           <button class="chip" onclick="pickCat('кофе')">☕ кофе</button>
         </div>
-        <button class="btn-primary" id="btnSaveExp" onclick="saveExpense()">Записать трату</button>
+
+        <div class="chips hidden" id="topupChips">
+          <button class="chip" onclick="pickCat('кэшбэк')">🎁 кэшбэк</button>
+          <button class="chip" onclick="pickCat('возврат')">↩️ возврат</button>
+          <button class="chip" onclick="pickCat('перевод')">➕ перевод</button>
+          <button class="chip" onclick="pickCat('бонус')">✨ бонус</button>
+        </div>
+
+        <button class="btn-primary" id="btnSaveExp" onclick="submitEntry()">Записать трату</button>
         <div class="toast" id="expToast"></div>
       </div>
 
@@ -357,12 +401,12 @@
   </div>
 
   <script>
-    // ВСТАВЬ СЮДА СВОЮ ССЫЛКУ ИЗ ШАГА 1 (вместо текста внутри кавычек):
     const API_URL = 'https://script.google.com/macros/s/AKfycbz5Fs3oC45TXGsJdiUEuHwo7q4cIzRarGT4KMEieiZYeB_BY4aXrWfzjHYhHKRHMRrXYg/exec';
 
     let distData = null;
     let expData = null;
     let currentTab = 5;
+    let entryMode = 'exp';
 
     function getKey() {
       return localStorage.getItem('fin_app_key') || '';
@@ -402,6 +446,21 @@
       document.getElementById('screenDist').classList.toggle('hidden', name !== 'dist');
       document.getElementById('navExp').classList.toggle('active', name === 'exp');
       document.getElementById('navDist').classList.toggle('active', name === 'dist');
+    }
+
+    function setEntryMode(mode) {
+      entryMode = mode;
+      const isTopup = mode === 'topup';
+      document.getElementById('modeExp').classList.toggle('active', !isTopup);
+      document.getElementById('modeTopup').classList.toggle('active', isTopup);
+      document.getElementById('entryTitle').textContent = isTopup ? 'Новое пополнение' : 'Новая трата';
+      document.getElementById('expCat').placeholder = isTopup ? 'Откуда' : 'На что';
+      document.getElementById('expChips').classList.toggle('hidden', isTopup);
+      document.getElementById('topupChips').classList.toggle('hidden', !isTopup);
+      const btn = document.getElementById('btnSaveExp');
+      btn.classList.toggle('topup-btn', isTopup);
+      btn.textContent = isTopup ? 'Добавить пополнение' : 'Записать трату';
+      document.getElementById('expToast').textContent = '';
     }
 
     function pickCat(text) {
@@ -464,7 +523,7 @@
       `).join('');
     }
 
-    async function saveExpense() {
+    async function submitEntry() {
       const amtEl = document.getElementById('expAmount');
       const catEl = document.getElementById('expCat');
       const btn = document.getElementById('btnSaveExp');
@@ -474,29 +533,34 @@
       const cat = catEl.value.trim();
       if (!amt || Number(amt) <= 0) {
         toast.className = 'toast err';
-        toast.textContent = 'Введи сумму расхода';
+        toast.textContent = 'Введи сумму больше нуля';
         return;
       }
 
+      const isTopup = entryMode === 'topup';
       btn.disabled = true;
-      btn.textContent = 'Записываю…';
+      btn.textContent = isTopup ? 'Добавляю…' : 'Записываю…';
       toast.className = 'toast';
       toast.textContent = '';
 
       try {
-        expData = await apiCall({ action: 'add', amount: amt, cat });
+        if (isTopup) {
+          expData = await apiCall({ action: 'topup', amount: amt, source: cat });
+          toast.textContent = `✓ Добавила +${Number(amt).toLocaleString('ru-RU')} ₽`;
+        } else {
+          expData = await apiCall({ action: 'add', amount: amt, cat });
+          toast.textContent = '✓ Записала в таблицу';
+        }
         renderExpenses();
         amtEl.value = '';
         catEl.value = '';
-        toast.className = 'toast';
-        toast.textContent = '✓ Записала в таблицу';
         setTimeout(() => { toast.textContent = ''; }, 2500);
       } catch (err) {
         toast.className = 'toast err';
         toast.textContent = 'Ошибка: ' + err.message;
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Записать трату';
+        btn.textContent = isTopup ? 'Добавить пополнение' : 'Записать трату';
       }
     }
 
