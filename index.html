@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#4c5c92">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Финансы">
+  <title>Финансы 2.0</title>
+  <style>
+    :root {
+      --primary: #4c5c92;
+      --bg: #f5f6fb;
+      --card: #ffffff;
+      --soft: #dee1f9;
+      --text: #1f2433;
+      --muted: #6e768f;
+      --ok: #2e8b57;
+      --warn: #d9534f;
+      --border: #e6e8f2;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px 14px 36px;
+    }
+    .hidden { display: none !important; }
+
+    /* Экран входа по паролю */
+    .auth-box {
+      max-width: 360px;
+      margin: 80px auto;
+      background: var(--card);
+      border-radius: 18px;
+      padding: 24px 18px;
+      box-shadow: 0 4px 16px rgba(76, 92, 146, 0.1);
+      text-align: center;
+    }
+    .auth-title { font-size: 20px; font-weight: 800; color: var(--primary); margin-bottom: 6px; }
+    .auth-sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+
+    .main-nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--soft);
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+    .nav-btn {
+      border: none;
+      padding: 10px;
+      border-radius: 11px;
+      font-size: 15px;
+      font-weight: 700;
+      background: transparent;
+      color: var(--primary);
+      cursor: pointer;
+    }
+    .nav-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(76, 92, 146, 0.25);
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #4c5c92 0%, #6173b0 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 18px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 14px rgba(76, 92, 146, 0.22);
+    }
+    .hero-label { font-size: 13px; opacity: 0.88; margin-bottom: 4px; }
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .hero-val { font-size: 32px; font-weight: 800; letter-spacing: -0.5px; }
+    .hero-val.negative { color: #ffd1d1; }
+    .day-pill {
+      background: rgba(255, 255, 255, 0.22);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .hero-sub { margin-top: 8px; font-size: 13px; opacity: 0.92; line-height: 1.4; }
+    .hero-meta {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.18);
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      opacity: 0.88;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 10px rgba(76, 92, 146, 0.06);
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 10px;
+    }
+    .input-row {
+      display: grid;
+      grid-template-columns: 125px 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    input[type="text"], input[type="number"], input[type="password"] {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      font-size: 16px;
+      background: #fafbfe;
+      color: var(--text);
+      outline: none;
+    }
+    input:focus { border-color: var(--primary); background: #fff; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .chip:active { background: var(--soft); border-color: var(--primary); }
+    .btn-primary {
+      width: 100%;
+      border: none;
+      padding: 13px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:disabled { opacity: 0.6; }
+    .toast {
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ok);
+      text-align: center;
+      min-height: 18px;
+    }
+    .toast.err { color: var(--warn); }
+
+    .recent-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .recent-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .recent-emoji { font-size: 18px; width: 24px; text-align: center; }
+    .recent-info { flex: 1; min-width: 0; }
+    .recent-cat { font-size: 14px; font-weight: 600; }
+    .recent-dt { font-size: 12px; color: var(--muted); }
+    .recent-amt { font-size: 14px; font-weight: 700; white-space: nowrap; }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .title { font-size: 17px; font-weight: 700; color: var(--primary); }
+    select {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .kpi {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 2px 8px rgba(76, 92, 146, 0.06);
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .kpi-val { font-size: 18px; font-weight: 700; color: var(--primary); }
+    .badge {
+      display: inline-block;
+      margin-bottom: 12px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      background: #fdecea;
+      color: var(--warn);
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .tab {
+      border: none;
+      padding: 10px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      background: var(--soft);
+      color: var(--primary);
+      cursor: pointer;
+    }
+    .tab.active { background: var(--primary); color: #fff; }
+    .subhead {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 2px 0 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+    .item:last-child { border-bottom: none; padding-bottom: 0; }
+    .item input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+    .info { flex: 1; min-width: 0; }
+    .name { font-size: 15px; font-weight: 600; }
+    .comment { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .amount { font-size: 15px; font-weight: 700; white-space: nowrap; }
+    .item.done .name, .item.done .amount {
+      text-decoration: line-through;
+      color: var(--muted);
+      opacity: 0.65;
+    }
+    .loading { text-align: center; padding: 36px 0; color: var(--muted); font-size: 15px; }
+  </style>
+</head>
+<body>
+
+  <!-- ЭКРАН ВХОДА -->
+  <div id="authScreen" class="auth-box hidden">
+    <div class="auth-title">Финансы 2.0</div>
+    <div class="auth-sub">Введи секретный пароль один раз</div>
+    <input type="password" id="secretInput" placeholder="Пароль" style="margin-bottom:12px;">
+    <button class="btn-primary" onclick="saveSecret()">Войти</button>
+    <div class="toast err" id="authErr"></div>
+  </div>
+
+  <!-- ОСНОВНОЕ ПРИЛОЖЕНИЕ -->
+  <div id="appRoot" class="hidden">
+    <div class="main-nav">
+      <button class="nav-btn active" id="navExp" onclick="switchScreen('exp')">💸 Траты</button>
+      <button class="nav-btn" id="navDist" onclick="switchScreen('dist')">📋 Распределение</button>
+    </div>
+
+    <div id="screenExp" class="screen">
+      <div class="hero" id="expHero">
+        <div class="hero-label">Загружаю бюджет…</div>
+        <div class="hero-val">—</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Новая трата</div>
+        <div class="input-row">
+          <input type="number" inputmode="decimal" id="expAmount" placeholder="Сумма, ₽">
+          <input type="text" id="expCat" placeholder="На что">
+        </div>
+        <div class="chips">
+          <button class="chip" onclick="pickCat('продукты')">🛒 продукты</button>
+          <button class="chip" onclick="pickCat('проезд')">🚕 проезд</button>
+          <button class="chip" onclick="pickCat('такси')">🚕 такси</button>
+          <button class="chip" onclick="pickCat('маркетплейс')">🛍️ маркетплейс</button>
+          <button class="chip" onclick="pickCat('аптека')">💊 аптека</button>
+          <button class="chip" onclick="pickCat('кофе')">☕ кофе</button>
+        </div>
+        <button class="btn-primary" id="btnSaveExp" onclick="saveExpense()">Записать трату</button>
+        <div class="toast" id="expToast"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Последние траты</div>
+        <div id="recentList"><div class="loading">Загрузка…</div></div>
+      </div>
+    </div>
+
+    <div id="screenDist" class="screen hidden">
+      <div class="top-bar">
+        <div class="title">Месяц</div>
+        <select id="monthSelect" onchange="changeMonth()"></select>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi">
+          <div class="kpi-label">Осталось (Зарплата)</div>
+          <div class="kpi-val" id="left5">—</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Осталось (Аванс)</div>
+          <div class="kpi-val" id="left20">—</div>
+        </div>
+      </div>
+
+      <div id="transferBadge" class="badge hidden">⚠️ Кредит №3 перенесён на аванс</div>
+
+      <div class="tabs">
+        <button class="tab active" id="tab5" onclick="switchTab(5)">Зарплата</button>
+        <button class="tab" id="tab20" onclick="switchTab(20)">Аванс</button>
+      </div>
+
+      <div class="card" id="listContainer">
+        <div class="loading">Загружаю таблицу…</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ВСТАВЬ СЮДА СВОЮ ССЫЛКУ ИЗ ШАГА 1 (вместо текста внутри кавычек):
+    const API_URL = 'https://script.google.com/macros/s/AKfycbz5Fs3oC45TXGsJdiUEuHwo7q4cIzRarGT4KMEieiZYeB_BY4aXrWfzjHYhHKRHMRrXYg/exec';
+
+    let distData = null;
+    let expData = null;
+    let currentTab = 5;
+
+    function getKey() {
+      return localStorage.getItem('fin_app_key') || '';
+    }
+
+    async function apiCall(params) {
+      const qs = new URLSearchParams({ ...params, key: getKey() });
+      const res = await fetch(`${API_URL}?${qs.toString()}`);
+      const json = await res.json();
+      if (!json.ok) {
+        if ((json.error || '').includes('пароль')) {
+          localStorage.removeItem('fin_app_key');
+          showAuth('Неверный пароль');
+        }
+        throw new Error(json.error || 'Ошибка сервера');
+      }
+      return json.data;
+    }
+
+    function showAuth(msg) {
+      document.getElementById('appRoot').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+      document.getElementById('authErr').textContent = msg || '';
+    }
+
+    function saveSecret() {
+      const val = document.getElementById('secretInput').value.trim();
+      if (!val) return;
+      localStorage.setItem('fin_app_key', val);
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appRoot').classList.remove('hidden');
+      load();
+    }
+
+    function switchScreen(name) {
+      document.getElementById('screenExp').classList.toggle('hidden', name !== 'exp');
+      document.getElementById('screenDist').classList.toggle('hidden', name !== 'dist');
+      document.getElementById('navExp').classList.toggle('active', name === 'exp');
+      document.getElementById('navDist').classList.toggle('active', name === 'dist');
+    }
+
+    function pickCat(text) {
+      document.getElementById('expCat').value = text;
+      if (!document.getElementById('expAmount').value) {
+        document.getElementById('expAmount').focus();
+      }
+    }
+
+    async function load(month) {
+      try {
+        const data = await apiCall(month ? { action: 'get', month } : { action: 'get' });
+        expData = data.expenses;
+        distData = data.distribution;
+        renderExpenses();
+        renderDist();
+      } catch (err) {
+        document.getElementById('expHero').innerHTML = `<div class="hero-label">Ошибка: ${err.message}</div>`;
+      }
+    }
+
+    function renderExpenses() {
+      const hero = document.getElementById('expHero');
+      if (!expData || expData.error) {
+        hero.innerHTML = `<div class="hero-label">${expData ? expData.error : 'Нет данных'}</div>`;
+        return;
+      }
+
+      const subLine = expData.isFirstHalf
+        ? `<div class="hero-sub">Всего до ${expData.endMonthShort}: <b>${expData.remMonth}</b> · +${expData.life20} придёт ${expData.payday20Short}</div>`
+        : `<div class="hero-sub">Цикл: ${expData.cycleMonth} (полный бюджет на руках)</div>`;
+
+      hero.innerHTML = `
+        <div class="hero-label">Осталось на руках до ${expData.untilShort}</div>
+        <div class="hero-top">
+          <div class="hero-val ${expData.remNowRaw < 0 ? 'negative' : ''}">${expData.remNow}</div>
+          <div class="day-pill">${expData.perDay} в день</div>
+        </div>
+        ${subLine}
+        <div class="hero-meta">
+          <span>Доступно сейчас: ${expData.availNow}</span>
+          <span>Потрачено: ${expData.spent}</span>
+        </div>`;
+
+      const listEl = document.getElementById('recentList');
+      if (!expData.recent || !expData.recent.length) {
+        listEl.innerHTML = '<div class="loading">Пока нет записей</div>';
+        return;
+      }
+
+      listEl.innerHTML = expData.recent.map(r => `
+        <div class="recent-item">
+          <div class="recent-emoji">${r.emoji}</div>
+          <div class="recent-info">
+            <div class="recent-cat">${r.category}</div>
+            <div class="recent-dt">${r.date}</div>
+          </div>
+          <div class="recent-amt">−${r.amount}</div>
+        </div>
+      `).join('');
+    }
+
+    async function saveExpense() {
+      const amtEl = document.getElementById('expAmount');
+      const catEl = document.getElementById('expCat');
+      const btn = document.getElementById('btnSaveExp');
+      const toast = document.getElementById('expToast');
+
+      const amt = amtEl.value.trim();
+      const cat = catEl.value.trim();
+      if (!amt || Number(amt) <= 0) {
+        toast.className = 'toast err';
+        toast.textContent = 'Введи сумму расхода';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Записываю…';
+      toast.className = 'toast';
+      toast.textContent = '';
+
+      try {
+        expData = await apiCall({ action: 'add', amount: amt, cat });
+        renderExpenses();
+        amtEl.value = '';
+        catEl.value = '';
+        toast.className = 'toast';
+        toast.textContent = '✓ Записала в таблицу';
+        setTimeout(() => { toast.textContent = ''; }, 2500);
+      } catch (err) {
+        toast.className = 'toast err';
+        toast.textContent = 'Ошибка: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Записать трату';
+      }
+    }
+
+    function renderDist() {
+      if (!distData) return;
+      const sel = document.getElementById('monthSelect');
+      sel.innerHTML = distData.months.map(m =>
+        `<option value="${m}" ${m === distData.month ? 'selected' : ''}>${m}</option>`
+      ).join('');
+
+      document.getElementById('left5').textContent = distData.left5;
+      document.getElementById('left20').textContent = distData.left20;
+
+      const badge = document.getElementById('transferBadge');
+      badge.classList.toggle('hidden', !(distData.autoTransfer || '').toLowerCase().includes('да'));
+      renderDistList();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById('tab5').classList.toggle('active', tab === 5);
+      document.getElementById('tab20').classList.toggle('active', tab === 20);
+      renderDistList();
+    }
+
+    function renderDistList() {
+      if (!distData) return;
+      const items = currentTab === 5 ? distData.items5 : distData.items20;
+      const header = currentTab === 5 ? distData.header5 : distData.header20;
+
+      let html = `<div class="subhead">${header}</div>`;
+      if (!items.length) {
+        html += '<div class="loading">В этом блоке нет платежей</div>';
+      } else {
+        items.forEach(it => {
+          html += `
+            <label class="item ${it.checked ? 'done' : ''}" id="row_${currentTab}_${it.index}">
+              <input type="checkbox" ${it.checked ? 'checked' : ''}
+                onchange="onToggle(${currentTab}, ${it.index}, this)">
+              <div class="info">
+                <div class="name">${it.name}</div>
+                ${it.comment ? `<div class="comment">${it.comment}</div>` : ''}
+              </div>
+              <div class="amount">${it.amount}</div>
+            </label>`;
+        });
+      }
+      document.getElementById('listContainer').innerHTML = html;
+    }
+
+    async function onToggle(block, index, checkbox) {
+      const checked = checkbox.checked;
+      const row = document.getElementById(`row_${block}_${index}`);
+      if (row) row.classList.toggle('done', checked);
+
+      const list = block === 5 ? distData.items5 : distData.items20;
+      const item = list.find(x => x.index === index);
+      if (item) item.checked = checked;
+
+      try {
+        const res = await apiCall({ action: 'toggle', block, index, checked });
+        document.getElementById('left5').textContent = res.left5;
+        document.getElementById('left20').textContent = res.left20;
+        if (res.expenses) {
+          expData = res.expenses;
+          renderExpenses();
+        }
+      } catch (err) {
+        checkbox.checked = !checked;
+        if (row) row.classList.toggle('done', !checked);
+      }
+    }
+
+    function changeMonth() {
+      const m = document.getElementById('monthSelect').value;
+      document.getElementById('listContainer').innerHTML = '<div class="loading">Загружаю данные…</div>';
+      load(m);
+    }
+
+    if (!getKey()) {
+      showAuth();
+    } else {
+      document.getElementById('appRoot').classList.remove('hidden');
+      load();
+    }
+  </script>
+</body>
+</html>
