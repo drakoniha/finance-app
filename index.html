@@ -249,16 +249,6 @@
     }
     .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
     .kpi-val { font-size: 18px; font-weight: 700; color: var(--primary); }
-    .badge {
-      display: inline-block;
-      margin-bottom: 12px;
-      padding: 6px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      background: #fdecea;
-      color: var(--warn);
-    }
     .tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -454,8 +444,6 @@
           <div class="kpi-val" id="left20">—</div>
         </div>
       </div>
-
-      <div id="transferBadge" class="badge hidden">⚠️ Кредит №3 перенесён на аванс</div>
 
       <div class="tabs">
         <button class="tab active" id="tab5" onclick="switchTab(5)">Зарплата</button>
@@ -718,9 +706,6 @@
 
       document.getElementById('left5').textContent = distData.left5;
       document.getElementById('left20').textContent = distData.left20;
-
-      const badge = document.getElementById('transferBadge');
-      badge.classList.toggle('hidden', !(distData.autoTransfer || '').toLowerCase().includes('да'));
       renderDistList();
     }
 
