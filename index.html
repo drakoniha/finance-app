@@ -86,13 +86,34 @@
       margin-bottom: 12px;
       box-shadow: var(--shadow);
     }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
     .header-title {
       font-size: 17px;
       font-weight: 800;
       color: var(--primary);
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      white-space: nowrap;
+    }
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--topup);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      flex-shrink: 0;
+    }
+    .sync-dot.syncing {
+      opacity: 1;
+      animation: pulse 1s infinite ease-in-out;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(0.85); opacity: 0.45; }
+      50% { transform: scale(1.2); opacity: 1; }
     }
     .header-actions {
       display: flex;
@@ -670,7 +691,10 @@
 
   <div id="appRoot" class="hidden">
     <div class="app-header">
-      <div class="header-title" id="headerTitle">💸 Траты</div>
+      <div class="header-left">
+        <div class="header-title" id="headerTitle">💸 Траты</div>
+        <span class="sync-dot" id="syncDot" title="Обновляю данные…"></span>
+      </div>
       <div class="header-actions">
         <button class="icon-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Сменить тему" aria-label="Сменить тему">🌙</button>
         <button class="icon-btn dots" id="menuDotsBtn" onclick="toggleNavMenu(event)" aria-label="Меню">⋮</button>
@@ -892,6 +916,7 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbz5Fs3oC45TXGsJdiUEuHwo7q4cIzRarGT4KMEieiZYeB_BY4aXrWfzjHYhHKRHMRrXYg/exec';
+    const CACHE_KEY = 'fin_app_cache_v1';
 
     const PALETTE = [
       '#5c73b8', '#26a69a', '#ffa726', '#ef5350',
@@ -916,6 +941,47 @@
     let entryMode = 'exp';
     let savMode = 'in';
     let lastSummaryText = '';
+
+    // === ЛОКАЛЬНЫЙ КЭШ ДЛЯ МГНОВЕННОГО СТАРТА ===
+
+    function saveLocalCache() {
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({
+          expenses: expData,
+          distribution: distData,
+          analytics: analData,
+          savings: savData,
+          debts: debtsData
+        }));
+      } catch (err) {}
+    }
+
+    function restoreLocalCache() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        if (!data || !data.expenses) return false;
+        expData = data.expenses;
+        distData = data.distribution || null;
+        analData = data.analytics || null;
+        savData = data.savings || null;
+        debtsData = data.debts || null;
+        renderExpenses();
+        if (distData) renderDist();
+        if (analData) renderAnalytics();
+        if (savData) renderSavings();
+        if (debtsData) renderDebts();
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function setSyncing(flag) {
+      const dot = document.getElementById('syncDot');
+      if (dot) dot.classList.toggle('syncing', Boolean(flag));
+    }
 
     // === ТЁМНАЯ / СВЕТЛАЯ ТЕМА ===
 
@@ -1064,6 +1130,23 @@
     }
 
     async function load(month, analyticsMonth) {
+      const hasCache = restoreLocalCache();
+      setSyncing(true);
+
+      // 1. Быстрый запрос только для главного экрана «Траты», если это первый запуск без параметров
+      if (!month && !analyticsMonth) {
+        apiCall({ action: 'fast' })
+          .then(fastRes => {
+            if (fastRes && fastRes.expenses) {
+              expData = fastRes.expenses;
+              renderExpenses();
+              saveLocalCache();
+            }
+          })
+          .catch(() => {});
+      }
+
+      // 2. Полная синхронизация всех вкладок в фоне
       try {
         const params = { action: 'get' };
         if (month) params.month = month;
@@ -1079,8 +1162,13 @@
         renderAnalytics();
         renderSavings();
         renderDebts();
+        saveLocalCache();
       } catch (err) {
-        document.getElementById('expHero').innerHTML = `<div class="hero-label">Ошибка: ${err.message}</div>`;
+        if (!hasCache) {
+          document.getElementById('expHero').innerHTML = `<div class="hero-label">Ошибка: ${err.message}</div>`;
+        }
+      } finally {
+        setSyncing(false);
       }
     }
 
@@ -1144,6 +1232,7 @@
       try {
         expData = await apiCall({ action: 'add', amount: amt, cat });
         renderExpenses();
+        saveLocalCache();
         toast.textContent = `✓ Повторила: −${item.amount}${cat ? ' · ' + cat : ''}`;
         setTimeout(() => { toast.textContent = ''; }, 2500);
       } catch (err) {
@@ -1169,6 +1258,7 @@
       try {
         expData = await apiCall({ action: 'delete', row: item.row });
         renderExpenses();
+        saveLocalCache();
         toast.textContent = `✓ Удалила: ${label}`;
         setTimeout(() => { toast.textContent = ''; }, 2500);
       } catch (err) {
@@ -1207,6 +1297,7 @@
           toast.textContent = '✓ Записала в таблицу';
         }
         renderExpenses();
+        saveLocalCache();
         amtEl.value = '';
         catEl.value = '';
         setTimeout(() => { toast.textContent = ''; }, 2500);
@@ -1274,12 +1365,15 @@
 
       try {
         const res = await apiCall({ action: 'toggle', block, index, checked });
+        distData.left5 = res.left5;
+        distData.left20 = res.left20;
         document.getElementById('left5').textContent = res.left5;
         document.getElementById('left20').textContent = res.left20;
         if (res.expenses) {
           expData = res.expenses;
           renderExpenses();
         }
+        saveLocalCache();
       } catch (err) {
         checkbox.checked = !checked;
         if (row) row.classList.toggle('done', !checked);
@@ -1420,6 +1514,7 @@
       try {
         analData = await apiCall({ action: 'analytics', month: m });
         renderAnalytics();
+        saveLocalCache();
       } catch (err) {
         document.getElementById('catLegend').innerHTML = `<div class="loading">Ошибка: ${err.message}</div>`;
       }
@@ -1581,6 +1676,7 @@
         savData = await apiCall({ action: 'savop', target, type: savMode, amount: amt, note });
         renderSavings();
         renderAnalyticsSummary();
+        saveLocalCache();
         amtEl.value = '';
         noteEl.value = '';
         const label = target === 'pillow' ? 'Подушка' : 'Фонд';
@@ -1707,6 +1803,7 @@
         debtsData = await apiCall(params);
         renderDebts();
         renderAnalyticsSummary();
+        saveLocalCache();
         remEl.value = '';
         newPayEl.value = '';
         toast.textContent = `✓ Записала платёж по «${debt}»`;
