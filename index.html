@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <meta name="theme-color" content="#4c5c92">
+  <meta name="theme-color" id="metaThemeColor" content="#4c5c92">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,15 +14,43 @@
     :root {
       --primary: #4c5c92;
       --topup: #248a63;
+      --topup-bg: #e6f6f0;
       --bg: #f5f6fb;
       --card: #ffffff;
+      --input-bg: #fafbfe;
       --soft: #dee1f9;
+      --track: #eef0f8;
       --text: #1f2433;
       --muted: #6e768f;
       --ok: #2e8b57;
       --warn: #d9534f;
+      --warn-bg: #fdecea;
       --border: #e6e8f2;
+      --hero-grad: linear-gradient(135deg, #4c5c92 0%, #6173b0 100%);
+      --shadow: 0 2px 10px rgba(76, 92, 146, 0.06);
+      --menu-shadow: 0 10px 28px rgba(31, 36, 51, 0.16);
     }
+
+    body.dark {
+      --primary: #8fa4ea;
+      --topup: #34c78e;
+      --topup-bg: rgba(52, 199, 142, 0.16);
+      --bg: #11131a;
+      --card: #1b1f2b;
+      --input-bg: #232838;
+      --soft: #283047;
+      --track: #262c3d;
+      --text: #eef1fa;
+      --muted: #9aa2bc;
+      --ok: #4ad99d;
+      --warn: #ff7673;
+      --warn-bg: rgba(255, 118, 115, 0.15);
+      --border: #2a3042;
+      --hero-grad: linear-gradient(135deg, #2d385c 0%, #3d4d7c 100%);
+      --shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+      --menu-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
@@ -30,6 +58,7 @@
       background: var(--bg);
       color: var(--text);
       padding: 14px 14px 36px;
+      transition: background 0.2s ease, color 0.2s ease;
     }
     .hidden { display: none !important; }
 
@@ -39,13 +68,13 @@
       background: var(--card);
       border-radius: 18px;
       padding: 24px 18px;
-      box-shadow: 0 4px 16px rgba(76, 92, 146, 0.1);
+      box-shadow: var(--shadow);
       text-align: center;
     }
     .auth-title { font-size: 20px; font-weight: 800; color: var(--primary); margin-bottom: 6px; }
     .auth-sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
 
-    /* Компактная шапка и меню «три точки» */
+    /* Компактная шапка, кнопка темы и меню «три точки» */
     .app-header {
       position: relative;
       display: flex;
@@ -55,7 +84,7 @@
       padding: 10px 12px 10px 16px;
       border-radius: 14px;
       margin-bottom: 12px;
-      box-shadow: 0 2px 8px rgba(76, 92, 146, 0.06);
+      box-shadow: var(--shadow);
     }
     .header-title {
       font-size: 17px;
@@ -65,14 +94,19 @@
       align-items: center;
       gap: 8px;
     }
-    .dots-btn {
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .icon-btn {
       border: none;
       background: var(--soft);
       color: var(--primary);
       width: 38px;
       height: 38px;
       border-radius: 11px;
-      font-size: 22px;
+      font-size: 18px;
       font-weight: 800;
       line-height: 1;
       display: inline-flex;
@@ -80,7 +114,8 @@
       justify-content: center;
       cursor: pointer;
     }
-    .dots-btn:active {
+    .icon-btn.dots { font-size: 22px; }
+    .icon-btn:active {
       background: var(--primary);
       color: #fff;
     }
@@ -93,7 +128,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 6px;
-      box-shadow: 0 10px 28px rgba(31, 36, 51, 0.16);
+      box-shadow: var(--menu-shadow);
       z-index: 100;
       display: flex;
       flex-direction: column;
@@ -123,12 +158,12 @@
     }
 
     .hero {
-      background: linear-gradient(135deg, #4c5c92 0%, #6173b0 100%);
+      background: var(--hero-grad);
       color: #fff;
       border-radius: 18px;
       padding: 18px 16px;
       margin-bottom: 12px;
-      box-shadow: 0 4px 14px rgba(76, 92, 146, 0.22);
+      box-shadow: 0 4px 14px rgba(45, 56, 92, 0.25);
     }
     .hero-label { font-size: 13px; opacity: 0.88; margin-bottom: 4px; }
     .hero-top {
@@ -164,7 +199,7 @@
       border-radius: 16px;
       padding: 14px;
       margin-bottom: 12px;
-      box-shadow: 0 2px 10px rgba(76, 92, 146, 0.06);
+      box-shadow: var(--shadow);
     }
     .mode-switch {
       display: grid;
@@ -186,9 +221,9 @@
       cursor: pointer;
     }
     .mode-btn.active.exp-mode {
-      background: #fff;
+      background: var(--card);
       color: var(--primary);
-      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.12);
     }
     .mode-btn.active.topup-mode {
       background: var(--topup);
@@ -233,11 +268,11 @@
       border-radius: 12px;
       border: 1.5px solid var(--border);
       font-size: 16px;
-      background: #fafbfe;
+      background: var(--input-bg);
       color: var(--text);
       outline: none;
     }
-    input:focus { border-color: var(--primary); background: #fff; }
+    input:focus { border-color: var(--primary); background: var(--card); }
     .full-select {
       width: 100%;
       padding: 12px;
@@ -245,7 +280,7 @@
       border: 1.5px solid var(--border);
       font-size: 15px;
       font-weight: 600;
-      background: #fafbfe;
+      background: var(--input-bg);
       color: var(--text);
       margin-bottom: 10px;
       outline: none;
@@ -267,13 +302,15 @@
       border: none;
       padding: 13px;
       border-radius: 12px;
-      background: var(--primary);
+      background: #4c5c92;
       color: #fff;
       font-size: 16px;
       font-weight: 700;
       cursor: pointer;
     }
-    .btn-primary.topup-btn { background: var(--topup); }
+    body.dark .btn-primary { background: #5a6eb0; }
+    .btn-primary.topup-btn { background: #248a63; }
+    body.dark .btn-primary.topup-btn { background: #289e72; }
     .btn-primary:disabled { opacity: 0.6; }
     .toast {
       margin-top: 8px;
@@ -328,7 +365,7 @@
       font-size: 13px;
     }
     .action-btn.del-btn:active {
-      background: #fdecea;
+      background: var(--warn-bg);
       border-color: var(--warn);
     }
     .action-btn:disabled {
@@ -363,7 +400,7 @@
       background: var(--card);
       border-radius: 14px;
       padding: 12px;
-      box-shadow: 0 2px 8px rgba(76, 92, 146, 0.06);
+      box-shadow: var(--shadow);
     }
     .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
     .kpi-val { font-size: 18px; font-weight: 700; color: var(--primary); }
@@ -383,7 +420,8 @@
       color: var(--primary);
       cursor: pointer;
     }
-    .tab.active { background: var(--primary); color: #fff; }
+    .tab.active { background: #4c5c92; color: #fff; }
+    body.dark .tab.active { background: #5a6eb0; }
     .subhead {
       font-size: 12px;
       color: var(--muted);
@@ -403,7 +441,7 @@
     .item input[type="checkbox"] {
       width: 22px;
       height: 22px;
-      accent-color: var(--primary);
+      accent-color: #4c5c92;
       flex-shrink: 0;
     }
     .info { flex: 1; min-width: 0; }
@@ -421,6 +459,72 @@
       height: auto;
       display: block;
     }
+
+    /* Карточка «Итог месяца» в Аналитике */
+    .summary-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .summary-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .summary-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .copy-btn {
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--primary);
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .copy-btn:active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .summary-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .summary-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .summary-lbl {
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .summary-val {
+      font-weight: 700;
+      text-align: right;
+      color: var(--text);
+    }
+    .summary-val.pos { color: var(--topup); }
+    .summary-val.neg { color: var(--warn); }
 
     .cat-list {
       display: flex;
@@ -470,7 +574,7 @@
     .cat-track {
       width: 100%;
       height: 8px;
-      background: #eef0f8;
+      background: var(--track);
       border-radius: 99px;
       overflow: hidden;
     }
@@ -495,7 +599,7 @@
       font-size: 13px;
       font-weight: 700;
       color: var(--topup);
-      background: #e6f6f0;
+      background: var(--topup-bg);
       padding: 4px 10px;
       border-radius: 12px;
       white-space: nowrap;
@@ -535,7 +639,7 @@
     }
     .debt-badge.closed {
       color: var(--topup);
-      background: #e6f6f0;
+      background: var(--topup-bg);
     }
     .debt-rem {
       font-size: 24px;
@@ -567,7 +671,10 @@
   <div id="appRoot" class="hidden">
     <div class="app-header">
       <div class="header-title" id="headerTitle">💸 Траты</div>
-      <button class="dots-btn" id="menuDotsBtn" onclick="toggleNavMenu(event)" aria-label="Меню">⋮</button>
+      <div class="header-actions">
+        <button class="icon-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Сменить тему" aria-label="Сменить тему">🌙</button>
+        <button class="icon-btn dots" id="menuDotsBtn" onclick="toggleNavMenu(event)" aria-label="Меню">⋮</button>
+      </div>
       <div class="menu-dropdown hidden" id="navDropdown">
         <button class="menu-item active" id="navExp" onclick="switchScreen('exp')">💸 Траты</button>
         <button class="menu-item" id="navDist" onclick="switchScreen('dist')">📋 Распределение</button>
@@ -663,6 +770,16 @@
         <div class="kpi">
           <div class="kpi-label">Доступно всего</div>
           <div class="kpi-val" id="analAvail">—</div>
+        </div>
+      </div>
+
+      <div class="summary-card" id="analSummaryCard">
+        <div class="summary-head">
+          <div class="summary-title" id="summaryTitle">✨ Итог цикла</div>
+          <button class="copy-btn" id="copySummaryBtn" onclick="copyMonthSummary()">📋 Скопировать</button>
+        </div>
+        <div class="summary-grid" id="summaryGrid">
+          <div class="loading" style="padding:10px 0;">Считаю итоги…</div>
         </div>
       </div>
 
@@ -777,7 +894,7 @@
     const API_URL = 'https://script.google.com/macros/s/AKfycbz5Fs3oC45TXGsJdiUEuHwo7q4cIzRarGT4KMEieiZYeB_BY4aXrWfzjHYhHKRHMRrXYg/exec';
 
     const PALETTE = [
-      '#4c5c92', '#26a69a', '#ffa726', '#ef5350',
+      '#5c73b8', '#26a69a', '#ffa726', '#ef5350',
       '#8d6e63', '#ab47bc', '#29b6f6', '#66bb6a',
       '#ec407a', '#78909c'
     ];
@@ -798,6 +915,40 @@
     let currentTab = 5;
     let entryMode = 'exp';
     let savMode = 'in';
+    let lastSummaryText = '';
+
+    // === ТЁМНАЯ / СВЕТЛАЯ ТЕМА ===
+
+    function applyTheme(isDark) {
+      document.body.classList.toggle('dark', isDark);
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) btn.textContent = isDark ? '☀️' : '🌙';
+      const meta = document.getElementById('metaThemeColor');
+      if (meta) meta.setAttribute('content', isDark ? '#11131a' : '#4c5c92');
+      if (analData && !document.getElementById('screenAnal').classList.contains('hidden')) {
+        drawBarsChart(analData.monthly || []);
+      }
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem('fin_theme');
+      if (saved === 'dark') {
+        applyTheme(true);
+      } else if (saved === 'light') {
+        applyTheme(false);
+      } else {
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyTheme(prefersDark);
+      }
+    }
+
+    function toggleTheme() {
+      const isDarkNow = !document.body.classList.contains('dark');
+      localStorage.setItem('fin_theme', isDarkNow ? 'dark' : 'light');
+      applyTheme(isDarkNow);
+    }
+
+    initTheme();
 
     function getKey() {
       return localStorage.getItem('fin_app_key') || '';
@@ -815,6 +966,13 @@
       const cleaned = String(str || '').replace(/[^\d.,]/g, '').replace(',', '.');
       const num = parseFloat(cleaned);
       return isNaN(num) ? 0 : num;
+    }
+
+    function formatRubJs(num) {
+      const rounded = Math.round(Number(num) || 0);
+      const sign = rounded < 0 ? '−' : '';
+      const absStr = Math.abs(rounded).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      return `${sign}${absStr} ₽`;
     }
 
     async function apiCall(params) {
@@ -1134,7 +1292,80 @@
       load(m, analData ? analData.selectedMonth : null);
     }
 
-    // === АНАЛИТИКА: ПОЛОСКИ ПРОГРЕССА И СТОЛБИКИ ===
+    // === АНАЛИТИКА: КАРТОЧКА «ИТОГ ЦИКЛА», ПОЛОСКИ ПРОГРЕССА И СТОЛБИКИ ===
+
+    function renderAnalyticsSummary() {
+      if (!analData) return;
+      const monthName = analData.selectedMonth || '';
+      document.getElementById('summaryTitle').textContent = `✨ Итог: ${monthName}`;
+
+      const availNum = parseAmountText(analData.totalAvail);
+      const spentNum = Number(analData.totalSpentNum) || parseAmountText(analData.totalSpent);
+      const diffNum = availNum - spentNum;
+      const diffFormatted = (diffNum > 0 ? '+' : '') + formatRubJs(diffNum);
+      const diffClass = diffNum >= 0 ? 'pos' : 'neg';
+
+      const cats = analData.categories || [];
+      const topCat = cats.length ? cats[0] : null;
+      const topCatText = topCat
+        ? `${topCat.emoji} ${escapeHtml(topCat.name)} (${topCat.amount} · ${topCat.share}%)`
+        : 'трат пока нет';
+      const topCatPlain = topCat
+        ? `${topCat.emoji} ${topCat.name} (${topCat.amount}, ${topCat.share}%)`
+        : 'трат пока нет';
+
+      const savText = savData && savData.totalBalance ? savData.totalBalance : '—';
+      const debtText = debtsData && debtsData.totalRem
+        ? `${debtsData.totalRem} (закрыто ${debtsData.totalPct}%)`
+        : '—';
+
+      document.getElementById('summaryGrid').innerHTML = `
+        <div class="summary-row">
+          <span class="summary-lbl">Остаток бюджета</span>
+          <span class="summary-val ${diffClass}">${diffFormatted}</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-lbl">Топ категория</span>
+          <span class="summary-val">${topCatText}</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-lbl">В копилках</span>
+          <span class="summary-val pos">${escapeHtml(savText)}</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-lbl">Остаток долгов</span>
+          <span class="summary-val">${escapeHtml(debtText)}</span>
+        </div>
+      `;
+
+      lastSummaryText = [
+        `✨ Итоги цикла (${monthName})`,
+        `💸 Потрачено: ${analData.totalSpent} из ${analData.totalAvail}`,
+        `💰 Остаток бюджета: ${diffFormatted}`,
+        `🏆 Топ категория: ${topCatPlain}`,
+        `🏦 Копилки (Подушка + Фонд): ${savText}`,
+        `💳 Остаток долгов: ${debtText}`
+      ].join('\n');
+    }
+
+    async function copyMonthSummary() {
+      if (!lastSummaryText) return;
+      const btn = document.getElementById('copySummaryBtn');
+      try {
+        await navigator.clipboard.writeText(lastSummaryText);
+        btn.textContent = '✓ Скопировано';
+        setTimeout(() => { btn.textContent = '📋 Скопировать'; }, 2000);
+      } catch (err) {
+        const ta = document.createElement('textarea');
+        ta.value = lastSummaryText;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        btn.textContent = '✓ Скопировано';
+        setTimeout(() => { btn.textContent = '📋 Скопировать'; }, 2000);
+      }
+    }
 
     function renderAnalytics() {
       if (!analData) return;
@@ -1149,6 +1380,8 @@
       document.getElementById('donutTitle').textContent = analData.rangeStr
         ? `Траты по категориям (${analData.rangeStr})`
         : 'Траты по категориям';
+
+      renderAnalyticsSummary();
 
       const cats = analData.categories || [];
       const legendEl = document.getElementById('catLegend');
@@ -1199,8 +1432,15 @@
       const h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
+      const isDark = document.body.classList.contains('dark');
+      const textColor = isDark ? '#eef1fa' : '#1f2433';
+      const mutedColor = isDark ? '#9aa2bc' : '#6e768f';
+      const axisColor = isDark ? '#2a3042' : '#e6e8f2';
+      const availColor = isDark ? '#323e61' : '#c8cef4';
+      const spentColor = isDark ? '#7d95e6' : '#4c5c92';
+
       if (!series || !series.length) {
-        ctx.fillStyle = '#6e768f';
+        ctx.fillStyle = mutedColor;
         ctx.font = '600 20px -apple-system, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('Недостаточно данных по месяцам', w / 2, h / 2);
@@ -1209,14 +1449,14 @@
 
       ctx.font = '600 17px -apple-system, sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#dee1f9';
+      ctx.fillStyle = availColor;
       ctx.fillRect(24, 14, 18, 18);
-      ctx.fillStyle = '#1f2433';
+      ctx.fillStyle = textColor;
       ctx.fillText('Доступно', 48, 29);
 
-      ctx.fillStyle = '#4c5c92';
+      ctx.fillStyle = spentColor;
       ctx.fillRect(160, 14, 18, 18);
-      ctx.fillStyle = '#1f2433';
+      ctx.fillStyle = textColor;
       ctx.fillText('Потрачено', 184, 29);
 
       const topPad = 62;
@@ -1224,7 +1464,7 @@
       const chartH = h - topPad - bottomPad;
       const maxVal = Math.max(1000, ...series.map(d => Math.max(d.availNum, d.spentNum)));
 
-      ctx.strokeStyle = '#e6e8f2';
+      ctx.strokeStyle = axisColor;
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(20, topPad + chartH);
@@ -1240,18 +1480,18 @@
         const spentH = Math.max(4, (d.spentNum / maxVal) * chartH);
         const baseY = topPad + chartH;
 
-        ctx.fillStyle = '#c8cef4';
+        ctx.fillStyle = availColor;
         ctx.fillRect(centerX - barW - 3, baseY - availH, barW, availH);
 
-        ctx.fillStyle = '#4c5c92';
+        ctx.fillStyle = spentColor;
         ctx.fillRect(centerX + 3, baseY - spentH, barW, spentH);
 
-        ctx.fillStyle = '#1f2433';
+        ctx.fillStyle = textColor;
         ctx.font = 'bold 14px -apple-system, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(`${Math.round(d.spentNum / 1000 * 10) / 10}к`, centerX + 3 + barW / 2, baseY - spentH - 8);
 
-        ctx.fillStyle = '#6e768f';
+        ctx.fillStyle = mutedColor;
         ctx.font = '600 16px -apple-system, sans-serif';
         ctx.fillText(d.shortLabel, centerX, h - 16);
       });
@@ -1340,6 +1580,7 @@
       try {
         savData = await apiCall({ action: 'savop', target, type: savMode, amount: amt, note });
         renderSavings();
+        renderAnalyticsSummary();
         amtEl.value = '';
         noteEl.value = '';
         const label = target === 'pillow' ? 'Подушка' : 'Фонд';
@@ -1408,7 +1649,7 @@
               </div>
               <div class="debt-rem">${escapeHtml(d.rem)}</div>
               <div class="cat-track">
-                <div class="cat-fill" style="width:${pctWidth}%; background:${isClosed ? '#248a63' : '#4c5c92'};"></div>
+                <div class="cat-fill" style="width:${pctWidth}%; background:${isClosed ? 'var(--topup)' : '#5c73b8'};"></div>
               </div>
               <div class="debt-meta">
                 <span>Платёж: ${escapeHtml(d.nextPay)}</span>
@@ -1465,6 +1706,7 @@
         if (newPay && Number(newPay) > 0) params.newPay = newPay;
         debtsData = await apiCall(params);
         renderDebts();
+        renderAnalyticsSummary();
         remEl.value = '';
         newPayEl.value = '';
         toast.textContent = `✓ Записала платёж по «${debt}»`;
