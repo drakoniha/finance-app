@@ -209,6 +209,12 @@
       gap: 8px;
       margin-bottom: 10px;
     }
+    .input-row-equal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
     input[type="text"], input[type="number"], input[type="password"] {
       width: 100%;
       padding: 12px;
@@ -220,6 +226,18 @@
       outline: none;
     }
     input:focus { border-color: var(--primary); background: #fff; }
+    .full-select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      font-size: 15px;
+      font-weight: 600;
+      background: #fafbfe;
+      color: var(--text);
+      margin-bottom: 10px;
+      outline: none;
+    }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .chip {
       border: 1px solid var(--border);
@@ -678,7 +696,30 @@
         <div class="hero-sub" id="debtSub">Загрузка…</div>
       </div>
 
+      <div class="card">
+        <div class="card-title">Записать платёж по кредиту</div>
+        <select id="debtSelect" class="full-select" onchange="onDebtSelectChange()">
+          <option value="Кредит №1">Кредит №1</option>
+          <option value="Кредит №2">Кредит №2</option>
+          <option value="Кредит №3">Кредит №3</option>
+          <option value="Кредит мужа (СберБанк)">Кредит мужа (СберБанк)</option>
+          <option value="Рассрочка (Супер Сплит)">Рассрочка (Супер Сплит)</option>
+          <option value="Долг Борису">Долг Борису</option>
+        </select>
+        <div class="input-row-equal">
+          <input type="number" inputmode="decimal" id="debtPayAmount" placeholder="Сумма платежа, ₽">
+          <input type="number" inputmode="decimal" id="debtRemAfter" placeholder="Остаток в банке (необяз.)">
+        </div>
+        <button class="btn-primary" id="btnSaveDebt" onclick="submitDebtPayment()">Записать платёж</button>
+        <div class="toast" id="debtToast"></div>
+      </div>
+
       <div id="debtsList"><div class="loading">Загружаю кредиты…</div></div>
+
+      <div class="card" id="debtJournalCard">
+        <div class="card-title">Последние платежи по кредитам</div>
+        <div id="debtJournalList"><div class="loading">Загрузка…</div></div>
+      </div>
     </div>
   </div>
 
@@ -1192,6 +1233,17 @@
 
     // === ДОЛГИ И КРЕДИТЫ ===
 
+    function onDebtSelectChange() {
+      if (!debtsData || !debtsData.items) return;
+      const selVal = document.getElementById('debtSelect').value;
+      const found = debtsData.items.find(x => x.name === selVal);
+      const amtInput = document.getElementById('debtPayAmount');
+      if (found && !amtInput.value) {
+        const num = parseAmountText(found.nextPay);
+        if (num > 0) amtInput.placeholder = `Платёж по плану: ${found.nextPay}`;
+      }
+    }
+
     function renderDebts() {
       if (!debtsData || debtsData.error) {
         document.getElementById('debtsList').innerHTML =
@@ -1204,37 +1256,99 @@
       document.getElementById('debtSub').textContent =
         `Погашено: ${debtsData.totalPaid} из ${debtsData.totalStart} (${debtsData.totalPct}%)`;
 
+      const sel = document.getElementById('debtSelect');
+      if (debtsData.items && debtsData.items.length) {
+        const prev = sel.value;
+        sel.innerHTML = debtsData.items.map(d =>
+          `<option value="${escapeHtml(d.name)}" ${d.name === prev ? 'selected' : ''}>${escapeHtml(d.name)}</option>`
+        ).join('');
+      }
+
       const listEl = document.getElementById('debtsList');
       if (!debtsData.items || !debtsData.items.length) {
         listEl.innerHTML = '<div class="loading">Активных долгов нет</div>';
+      } else {
+        listEl.innerHTML = debtsData.items.map(d => {
+          const isClosed = d.remNum <= 0;
+          const pctWidth = Math.min(100, Math.max(0, Number(d.pct) || 0));
+          return `
+            <div class="card">
+              <div class="debt-head">
+                <div>
+                  <div class="debt-name">${escapeHtml(d.name)}</div>
+                  <div class="debt-sub">${escapeHtml(d.creditor)}${d.rate ? ' · ставка ' + escapeHtml(d.rate) : ''}</div>
+                </div>
+                <div class="debt-badge ${isClosed ? 'closed' : ''}">
+                  ${isClosed ? 'Закрыт' : 'закрытие: ' + escapeHtml(d.closeMonth)}
+                </div>
+              </div>
+              <div class="debt-rem">${escapeHtml(d.rem)}</div>
+              <div class="cat-track">
+                <div class="cat-fill" style="width:${pctWidth}%; background:${isClosed ? '#248a63' : '#4c5c92'};"></div>
+              </div>
+              <div class="debt-meta">
+                <span>Платёж: ${escapeHtml(d.nextPay)}</span>
+                <span>Погашено: ${d.pct}% из ${escapeHtml(d.start)}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const jEl = document.getElementById('debtJournalList');
+      const journal = debtsData.journal || [];
+      if (!journal.length) {
+        jEl.innerHTML = '<div class="loading">Записей в журнале пока нет</div>';
+      } else {
+        jEl.innerHTML = journal.map(item => `
+          <div class="recent-item">
+            <div class="recent-emoji">💳</div>
+            <div class="recent-info">
+              <div class="recent-cat">${escapeHtml(item.name)}</div>
+              <div class="recent-dt">${escapeHtml(item.date)}${item.remAfter ? ' · остаток: ' + escapeHtml(item.remAfter) : ''}</div>
+            </div>
+            <div class="recent-amt">${escapeHtml(item.amount)}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    async function submitDebtPayment() {
+      const debt = document.getElementById('debtSelect').value;
+      const amtEl = document.getElementById('debtPayAmount');
+      const remEl = document.getElementById('debtRemAfter');
+      const btn = document.getElementById('btnSaveDebt');
+      const toast = document.getElementById('debtToast');
+
+      const amt = amtEl.value.trim();
+      const remAfter = remEl.value.trim();
+      if (!amt || Number(amt) <= 0) {
+        toast.className = 'toast err';
+        toast.textContent = 'Введи сумму платежа больше нуля';
         return;
       }
 
-      listEl.innerHTML = debtsData.items.map(d => {
-        const isClosed = d.remNum <= 0;
-        const pctWidth = Math.min(100, Math.max(0, Number(d.pct) || 0));
-        return `
-          <div class="card">
-            <div class="debt-head">
-              <div>
-                <div class="debt-name">${escapeHtml(d.name)}</div>
-                <div class="debt-sub">${escapeHtml(d.creditor)}${d.rate ? ' · ставка ' + escapeHtml(d.rate) : ''}</div>
-              </div>
-              <div class="debt-badge ${isClosed ? 'closed' : ''}">
-                ${isClosed ? 'Закрыт' : 'закрытие: ' + escapeHtml(d.closeMonth)}
-              </div>
-            </div>
-            <div class="debt-rem">${escapeHtml(d.rem)}</div>
-            <div class="cat-track">
-              <div class="cat-fill" style="width:${pctWidth}%; background:${isClosed ? '#248a63' : '#4c5c92'};"></div>
-            </div>
-            <div class="debt-meta">
-              <span>Платёж: ${escapeHtml(d.nextPay)}</span>
-              <span>Погашено: ${d.pct}% из ${escapeHtml(d.start)}</span>
-            </div>
-          </div>
-        `;
-      }).join('');
+      btn.disabled = true;
+      btn.textContent = 'Записываю…';
+      toast.className = 'toast';
+      toast.textContent = '';
+
+      try {
+        const params = { action: 'paydebt', debt: debt, amount: amt };
+        if (remAfter && Number(remAfter) > 0) params.remAfter = remAfter;
+        debtsData = await apiCall(params);
+        renderDebts();
+        amtEl.value = '';
+        remEl.value = '';
+        toast.textContent = `✓ Записала платёж по «${debt}»`;
+        setTimeout(() => { toast.textContent = ''; }, 2500);
+      } catch (err) {
+        toast.className = 'toast err';
+        toast.textContent = 'Ошибка: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Записать платёж';
+      }
     }
 
     if (!getKey()) {
