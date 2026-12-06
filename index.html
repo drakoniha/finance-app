@@ -207,7 +207,7 @@
     .recent-item {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       padding: 9px 0;
       border-bottom: 1px solid var(--border);
     }
@@ -217,27 +217,40 @@
     .recent-cat { font-size: 14px; font-weight: 600; }
     .recent-dt { font-size: 12px; color: var(--muted); }
     .recent-amt { font-size: 14px; font-weight: 700; white-space: nowrap; }
-    .repeat-btn {
+    .recent-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .action-btn {
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--primary);
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
-      font-size: 16px;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      font-size: 15px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      flex-shrink: 0;
       padding: 0;
     }
-    .repeat-btn:active {
+    .action-btn:active {
       background: var(--soft);
       border-color: var(--primary);
     }
-    .repeat-btn:disabled {
+    .action-btn.del-btn {
+      color: var(--warn);
+      font-size: 13px;
+    }
+    .action-btn.del-btn:active {
+      background: #fdecea;
+      border-color: var(--warn);
+    }
+    .action-btn:disabled {
       opacity: 0.45;
       cursor: default;
     }
@@ -712,7 +725,10 @@
             <div class="recent-dt">${escapeHtml(r.date)}</div>
           </div>
           <div class="recent-amt">−${escapeHtml(r.amount)}</div>
-          <button class="repeat-btn" title="Повторить трату" onclick="repeatRecent(${idx}, this)">↻</button>
+          <div class="recent-actions">
+            <button class="action-btn" title="Повторить трату" onclick="repeatRecent(${idx}, this)">↻</button>
+            <button class="action-btn del-btn" title="Удалить трату" onclick="deleteRecent(${idx}, this)">✕</button>
+          </div>
         </div>
       `).join('');
     }
@@ -733,6 +749,31 @@
         expData = await apiCall({ action: 'add', amount: amt, cat });
         renderExpenses();
         toast.textContent = `✓ Повторила: −${item.amount}${cat ? ' · ' + cat : ''}`;
+        setTimeout(() => { toast.textContent = ''; }, 2500);
+      } catch (err) {
+        toast.className = 'toast err';
+        toast.textContent = 'Ошибка: ' + err.message;
+        btn.disabled = false;
+      }
+    }
+
+    async function deleteRecent(idx, btn) {
+      if (!expData || !expData.recent || !expData.recent[idx]) return;
+      const item = expData.recent[idx];
+      if (!item.row) return;
+
+      const label = `${item.amount}${item.category ? ' (' + item.category + ')' : ''}`;
+      if (!confirm(`Удалить трату ${label}?`)) return;
+
+      const toast = document.getElementById('recentToast');
+      btn.disabled = true;
+      toast.className = 'toast';
+      toast.textContent = 'Удаляю…';
+
+      try {
+        expData = await apiCall({ action: 'delete', row: item.row });
+        renderExpenses();
+        toast.textContent = `✓ Удалила: ${label}`;
         setTimeout(() => { toast.textContent = ''; }, 2500);
       } catch (err) {
         toast.className = 'toast err';
