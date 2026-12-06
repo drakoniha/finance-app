@@ -481,7 +481,6 @@
       display: block;
     }
 
-    /* Карточка «Итог месяца» в Аналитике */
     .summary-card {
       background: var(--card);
       border: 1.5px solid var(--border);
@@ -631,7 +630,52 @@
       color: var(--muted);
     }
 
-    /* Карточки долгов */
+    /* Сверка Подушки с банком и цели Фонда */
+    .sync-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-top: 10px;
+      align-items: center;
+    }
+    .small-btn {
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--primary);
+      padding: 11px 14px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .small-btn:active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .goal-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .goal-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .goal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+    .goal-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* Карточки долгов и Стена закрытия долгов */
     .debt-head {
       display: flex;
       align-items: flex-start;
@@ -675,21 +719,29 @@
       color: var(--muted);
       margin-top: 8px;
     }
+    .wall-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 4px;
+      margin-top: 8px;
+    }
+    .wall-sq {
+      aspect-ratio: 1 / 1;
+      border-radius: 4px;
+      background: var(--track);
+      border: 1px solid var(--border);
+    }
+    .wall-sq.closed {
+      background: var(--topup);
+      border-color: var(--topup);
+    }
 
     .loading { text-align: center; padding: 32px 0; color: var(--muted); font-size: 14px; }
   </style>
 </head>
 <body>
 
-  <div id="authScreen" class="auth-box hidden">
-    <div class="auth-title">Финансы 2.0</div>
-    <div class="auth-sub">Введи секретный пароль один раз</div>
-    <input type="password" id="secretInput" placeholder="Пароль" style="margin-bottom:12px;">
-    <button class="btn-primary" onclick="saveSecret()">Войти</button>
-    <div class="toast err" id="authErr"></div>
-  </div>
-
-  <div id="appRoot" class="hidden">
+  <div id="appRoot">
     <div class="app-header">
       <div class="header-left">
         <div class="header-title" id="headerTitle">💸 Траты</div>
@@ -859,7 +911,18 @@
       </div>
 
       <div class="card">
+        <div class="card-title">🎯 Конверты / цели Фонда</div>
+        <div id="fundGoalsList"></div>
+        <div class="input-row" style="margin-top:10px;">
+          <input type="number" inputmode="decimal" id="goalTargetAmount" placeholder="Цель, ₽">
+          <input type="text" id="goalTitle" placeholder="Название (напр. Отпуск)">
+        </div>
+        <button class="small-btn" style="width:100%;" onclick="submitFundGoal()">+ Добавить цель</button>
+      </div>
+
+      <div class="card">
         <div class="card-title">Последние операции по копилкам</div>
+        <div class="toast" id="savOpsToast" style="margin-top:0; margin-bottom:6px;"></div>
         <div id="savOpsList"><div class="loading">Загрузка…</div></div>
       </div>
     </div>
@@ -872,6 +935,12 @@
           <div class="day-pill" id="debtCloseBadge">—</div>
         </div>
         <div class="hero-sub" id="debtSub">Загрузка…</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" id="debtWallTitle">🧱 Стена закрытия долгов</div>
+        <div class="debt-sub" id="debtWallSub">1 квадрат = 10 000 ₽</div>
+        <div class="wall-grid" id="debtWallGrid"></div>
       </div>
 
       <div class="card">
@@ -909,6 +978,7 @@
 
       <div class="card" id="debtJournalCard">
         <div class="card-title">Последние платежи по кредитам</div>
+        <div class="toast" id="debtJournalToast" style="margin-top:0; margin-bottom:6px;"></div>
         <div id="debtJournalList"><div class="loading">Загрузка…</div></div>
       </div>
     </div>
@@ -916,6 +986,7 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbz5Fs3oC45TXGsJdiUEuHwo7q4cIzRarGT4KMEieiZYeB_BY4aXrWfzjHYhHKRHMRrXYg/exec';
+    const DEFAULT_SECRET = '1409';
     const CACHE_KEY = 'fin_app_cache_v1';
 
     const PALETTE = [
@@ -941,8 +1012,6 @@
     let entryMode = 'exp';
     let savMode = 'in';
     let lastSummaryText = '';
-
-    // === ЛОКАЛЬНЫЙ КЭШ ДЛЯ МГНОВЕННОГО СТАРТА ===
 
     function saveLocalCache() {
       try {
@@ -983,8 +1052,6 @@
       if (dot) dot.classList.toggle('syncing', Boolean(flag));
     }
 
-    // === ТЁМНАЯ / СВЕТЛАЯ ТЕМА ===
-
     function applyTheme(isDark) {
       document.body.classList.toggle('dark', isDark);
       const btn = document.getElementById('themeToggleBtn');
@@ -1017,7 +1084,7 @@
     initTheme();
 
     function getKey() {
-      return localStorage.getItem('fin_app_key') || '';
+      return DEFAULT_SECRET;
     }
 
     function escapeHtml(str) {
@@ -1046,28 +1113,9 @@
       const res = await fetch(`${API_URL}?${qs.toString()}`);
       const json = await res.json();
       if (!json.ok) {
-        if ((json.error || '').includes('пароль')) {
-          localStorage.removeItem('fin_app_key');
-          showAuth('Неверный пароль');
-        }
         throw new Error(json.error || 'Ошибка сервера');
       }
       return json.data;
-    }
-
-    function showAuth(msg) {
-      document.getElementById('appRoot').classList.add('hidden');
-      document.getElementById('authScreen').classList.remove('hidden');
-      document.getElementById('authErr').textContent = msg || '';
-    }
-
-    function saveSecret() {
-      const val = document.getElementById('secretInput').value.trim();
-      if (!val) return;
-      localStorage.setItem('fin_app_key', val);
-      document.getElementById('authScreen').classList.add('hidden');
-      document.getElementById('appRoot').classList.remove('hidden');
-      load();
     }
 
     function toggleNavMenu(ev) {
@@ -1133,7 +1181,6 @@
       const hasCache = restoreLocalCache();
       setSyncing(true);
 
-      // 1. Быстрый запрос только для главного экрана «Траты», если это первый запуск без параметров
       if (!month && !analyticsMonth) {
         apiCall({ action: 'fast' })
           .then(fastRes => {
@@ -1146,7 +1193,6 @@
           .catch(() => {});
       }
 
-      // 2. Полная синхронизация всех вкладок в фоне
       try {
         const params = { action: 'get' };
         if (month) params.month = month;
@@ -1386,7 +1432,7 @@
       load(m, analData ? analData.selectedMonth : null);
     }
 
-    // === АНАЛИТИКА: КАРТОЧКА «ИТОГ ЦИКЛА», ПОЛОСКИ ПРОГРЕССА И СТОЛБИКИ ===
+    // === АНАЛИТИКА ===
 
     function renderAnalyticsSummary() {
       if (!analData) return;
@@ -1592,7 +1638,7 @@
       });
     }
 
-    // === КОПИЛКИ ===
+    // === КОПИЛКИ: ОПЕРАЦИИ, СВЕРКА С БАНКОМ И ЦЕЛИ ФОНДА ===
 
     function setSavMode(mode) {
       savMode = mode;
@@ -1620,17 +1666,46 @@
           <div class="piggy-bal">${p.balance}</div>
           <div class="piggy-pct">+${p.interest} %</div>
         </div>
-        <div class="piggy-sub">Вложено: ${p.base}</div>`;
+        <div class="piggy-sub">Вложено: ${p.base}</div>
+        <div class="sync-row">
+          <input type="number" inputmode="decimal" id="pillowFactInput" placeholder="Факт. баланс в банке, ₽">
+          <button class="small-btn" onclick="submitPillowFact()">Сверить</button>
+        </div>
+        <div class="toast" id="pillowFactToast"></div>`;
 
       const f = savData.fund;
+      const unallocText = savData.unallocatedFund ? ` · свободно: ${savData.unallocatedFund}` : '';
       document.getElementById('fundCard').innerHTML = `
         <div class="card-title">✨ Фонд</div>
         <div class="piggy-top">
           <div class="piggy-bal">${f.balance}</div>
           <div class="piggy-pct">+${f.interest} %</div>
         </div>
-        <div class="piggy-sub">Вложено: ${f.base}</div>`;
+        <div class="piggy-sub">Вложено: ${f.base}${unallocText}</div>`;
 
+      // Цели Фонда
+      const goalsEl = document.getElementById('fundGoalsList');
+      const goals = savData.goals || [];
+      if (!goals.length) {
+        goalsEl.innerHTML = '<div class="debt-sub">Добавь первую цель — остаток Фонда распределится по ней автоматически</div>';
+      } else {
+        goalsEl.innerHTML = goals.map(g => `
+          <div class="goal-item">
+            <div class="goal-head">
+              <b>${escapeHtml(g.title)}</b>
+              <div class="goal-right">
+                <span>${escapeHtml(g.allocated)} / ${escapeHtml(g.target)} (${g.pct}%)</span>
+                <button class="action-btn del-btn" title="Удалить цель" onclick="deleteFundGoal('${escapeHtml(g.id)}', this)">✕</button>
+              </div>
+            </div>
+            <div class="cat-track">
+              <div class="cat-fill" style="width:${Math.min(100, Math.max(0, Number(g.pct) || 0))}%; background:var(--topup);"></div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Журнал операций копилок с кнопкой удаления ✕
       const opsEl = document.getElementById('savOpsList');
       const ops = savData.recentOps || [];
       if (!ops.length) {
@@ -1646,8 +1721,80 @@
             <div class="recent-amt" style="color:${o.type === 'in' ? 'var(--topup)' : 'var(--text)'}">
               ${o.type === 'in' ? '+' : '−'}${escapeHtml(o.amount)}
             </div>
+            <div class="recent-actions">
+              <button class="action-btn del-btn" title="Удалить операцию" onclick="deleteSavOp('${escapeHtml(o.id)}', '${escapeHtml(o.amount)}', this)">✕</button>
+            </div>
           </div>
         `).join('');
+      }
+    }
+
+    async function submitPillowFact() {
+      const inp = document.getElementById('pillowFactInput');
+      const toast = document.getElementById('pillowFactToast');
+      const val = inp ? inp.value.trim() : '';
+      if (!val || Number(val) <= 0) {
+        toast.className = 'toast err';
+        toast.textContent = 'Введи баланс из банка';
+        return;
+      }
+      toast.className = 'toast';
+      toast.textContent = 'Сохраняю сверку…';
+      try {
+        savData = await apiCall({ action: 'pillowfact', factAmount: val });
+        renderSavings();
+        saveLocalCache();
+        document.getElementById('pillowFactToast').textContent = '✓ Факт записан в лист «Подушка»';
+      } catch (err) {
+        toast.className = 'toast err';
+        toast.textContent = 'Ошибка: ' + err.message;
+      }
+    }
+
+    async function submitFundGoal() {
+      const titleEl = document.getElementById('goalTitle');
+      const amtEl = document.getElementById('goalTargetAmount');
+      const title = titleEl.value.trim();
+      const target = amtEl.value.trim();
+      if (!title || !target || Number(target) <= 0) return;
+
+      try {
+        savData = await apiCall({ action: 'addgoal', title, target });
+        titleEl.value = '';
+        amtEl.value = '';
+        renderSavings();
+        saveLocalCache();
+      } catch (err) {}
+    }
+
+    async function deleteFundGoal(goalId, btn) {
+      if (!confirm('Удалить эту цель?')) return;
+      btn.disabled = true;
+      try {
+        savData = await apiCall({ action: 'delgoal', id: goalId });
+        renderSavings();
+        saveLocalCache();
+      } catch (err) {
+        btn.disabled = false;
+      }
+    }
+
+    async function deleteSavOp(opId, amtStr, btn) {
+      if (!confirm(`Удалить операцию на ${amtStr}?`)) return;
+      const toast = document.getElementById('savOpsToast');
+      btn.disabled = true;
+      toast.textContent = 'Удаляю…';
+      try {
+        savData = await apiCall({ action: 'delsavop', id: opId });
+        renderSavings();
+        renderAnalyticsSummary();
+        saveLocalCache();
+        document.getElementById('savOpsToast').textContent = '✓ Операция удалена';
+        setTimeout(() => { document.getElementById('savOpsToast').textContent = ''; }, 2000);
+      } catch (err) {
+        toast.className = 'toast err';
+        toast.textContent = 'Ошибка: ' + err.message;
+        btn.disabled = false;
       }
     }
 
@@ -1691,7 +1838,30 @@
       }
     }
 
-    // === ДОЛГИ И КРЕДИТЫ ===
+    // === ДОЛГИ, СТЕНА ЗАКРЫТИЯ И УДАЛЕНИЕ ПЛАТЕЖЕЙ ===
+
+    function renderDebtWall() {
+      const gridEl = document.getElementById('debtWallGrid');
+      const subEl = document.getElementById('debtWallSub');
+      if (!gridEl || !debtsData) return;
+
+      const step = 10000;
+      const totalStartNum = Math.max(step, Number(debtsData.totalStartNum) || 1140000);
+      const totalRemNum = Math.max(0, Number(debtsData.totalRemNum) || 0);
+      const totalClosedNum = Math.max(0, totalStartNum - totalRemNum);
+
+      const totalSquares = Math.max(1, Math.ceil(totalStartNum / step));
+      const closedSquares = Math.min(totalSquares, Math.floor(totalClosedNum / step));
+
+      subEl.textContent = `1 квадрат = ${formatRubJs(step)} · закрыто ${closedSquares} из ${totalSquares}`;
+
+      let html = '';
+      for (let i = 0; i < totalSquares; i++) {
+        const isClosed = i < closedSquares;
+        html += `<div class="wall-sq ${isClosed ? 'closed' : ''}" title="${isClosed ? 'Закрыто' : 'Остаток'}"></div>`;
+      }
+      gridEl.innerHTML = html;
+    }
 
     function onDebtSelectChange() {
       if (!debtsData || !debtsData.items) return;
@@ -1715,6 +1885,8 @@
       document.getElementById('debtCloseBadge').textContent = `до ${debtsData.mainCloseDate}`;
       document.getElementById('debtSub').textContent =
         `Погашено: ${debtsData.totalPaid} из ${debtsData.totalStart} (${debtsData.totalPct}%)`;
+
+      renderDebtWall();
 
       const sel = document.getElementById('debtSelect');
       if (debtsData.items && debtsData.items.length) {
@@ -1769,8 +1941,31 @@
               <div class="recent-dt">${escapeHtml(item.date)}${item.remAfter ? ' · остаток: ' + escapeHtml(item.remAfter) : ''}${item.newMonthlyPay ? ' · новый платёж: ' + escapeHtml(item.newMonthlyPay) : ''}</div>
             </div>
             <div class="recent-amt">${escapeHtml(item.amount)}</div>
+            <div class="recent-actions">
+              <button class="action-btn del-btn" title="Удалить платёж" onclick="deleteDebtItem(${item.row}, '${escapeHtml(item.amount)}', '${escapeHtml(item.name)}', this)">✕</button>
+            </div>
           </div>
         `).join('');
+      }
+    }
+
+    async function deleteDebtItem(rowNum, amtStr, nameStr, btn) {
+      if (!rowNum) return;
+      if (!confirm(`Удалить платёж ${amtStr} по «${nameStr}»?`)) return;
+      const toast = document.getElementById('debtJournalToast');
+      btn.disabled = true;
+      toast.textContent = 'Удаляю…';
+      try {
+        debtsData = await apiCall({ action: 'deldebt', row: rowNum });
+        renderDebts();
+        renderAnalyticsSummary();
+        saveLocalCache();
+        document.getElementById('debtJournalToast').textContent = '✓ Платёж удалён';
+        setTimeout(() => { document.getElementById('debtJournalToast').textContent = ''; }, 2000);
+      } catch (err) {
+        toast.className = 'toast err';
+        toast.textContent = 'Ошибка: ' + err.message;
+        btn.disabled = false;
       }
     }
 
@@ -1817,12 +2012,7 @@
       }
     }
 
-    if (!getKey()) {
-      showAuth();
-    } else {
-      document.getElementById('appRoot').classList.remove('hidden');
-      load();
-    }
+    load();
   </script>
 </body>
 </html>
