@@ -687,6 +687,26 @@
         <div class="hero-sub" id="savSub">Загрузка…</div>
       </div>
 
+      <div class="card">
+        <div class="mode-switch">
+          <button class="mode-btn active topup-mode" id="savModeIn" onclick="setSavMode('in')">+ Пополнение</button>
+          <button class="mode-btn exp-mode" id="savModeOut" onclick="setSavMode('out')">− Снятие / Трата</button>
+        </div>
+
+        <select id="savTargetSelect" class="full-select">
+          <option value="pillow">🛡️ Подушка</option>
+          <option value="fund">✨ Фонд</option>
+        </select>
+
+        <div class="input-row">
+          <input type="number" inputmode="decimal" id="savOpAmount" placeholder="Сумма, ₽">
+          <input type="text" id="savOpNote" placeholder="Комментарий (необяз.)">
+        </div>
+
+        <button class="btn-primary topup-btn" id="btnSaveSav" onclick="submitSavingsOp()">Пополнить копилку</button>
+        <div class="toast" id="savToast"></div>
+      </div>
+
       <div class="card" id="pillowCard">
         <div class="card-title">🛡️ Подушка</div>
         <div class="loading">Загрузка…</div>
@@ -695,6 +715,11 @@
       <div class="card" id="fundCard">
         <div class="card-title">✨ Фонд</div>
         <div class="loading">Загрузка…</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Последние операции по копилкам</div>
+        <div id="savOpsList"><div class="loading">Загрузка…</div></div>
       </div>
     </div>
 
@@ -772,6 +797,7 @@
     let debtsData = null;
     let currentTab = 5;
     let entryMode = 'exp';
+    let savMode = 'in';
 
     function getKey() {
       return localStorage.getItem('fin_app_key') || '';
@@ -1233,6 +1259,18 @@
 
     // === КОПИЛКИ ===
 
+    function setSavMode(mode) {
+      savMode = mode;
+      const isIn = mode === 'in';
+      document.getElementById('savModeIn').classList.toggle('active', isIn);
+      document.getElementById('savModeOut').classList.toggle('active', !isIn);
+      document.getElementById('savOpNote').placeholder = isIn ? 'Откуда / комментарий (необяз.)' : 'На что сняли (необяз.)';
+      const btn = document.getElementById('btnSaveSav');
+      btn.classList.toggle('topup-btn', isIn);
+      btn.textContent = isIn ? 'Пополнить копилку' : 'Записать снятие';
+      document.getElementById('savToast').textContent = '';
+    }
+
     function renderSavings() {
       if (!savData) return;
       document.getElementById('savTotal').textContent = savData.totalBalance || '0 ₽';
@@ -1257,6 +1295,63 @@
           <div class="piggy-pct">+${f.interest} %</div>
         </div>
         <div class="piggy-sub">Вложено: ${f.base}</div>`;
+
+      const opsEl = document.getElementById('savOpsList');
+      const ops = savData.recentOps || [];
+      if (!ops.length) {
+        opsEl.innerHTML = '<div class="loading">Операций пока нет</div>';
+      } else {
+        opsEl.innerHTML = ops.map(o => `
+          <div class="recent-item">
+            <div class="recent-emoji">${o.target === 'pillow' ? '🛡️' : '✨'}</div>
+            <div class="recent-info">
+              <div class="recent-cat">${escapeHtml(o.targetLabel)}${o.note ? ' · ' + escapeHtml(o.note) : ''}</div>
+              <div class="recent-dt">${escapeHtml(o.date)}</div>
+            </div>
+            <div class="recent-amt" style="color:${o.type === 'in' ? 'var(--topup)' : 'var(--text)'}">
+              ${o.type === 'in' ? '+' : '−'}${escapeHtml(o.amount)}
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    async function submitSavingsOp() {
+      const target = document.getElementById('savTargetSelect').value;
+      const amtEl = document.getElementById('savOpAmount');
+      const noteEl = document.getElementById('savOpNote');
+      const btn = document.getElementById('btnSaveSav');
+      const toast = document.getElementById('savToast');
+
+      const amt = amtEl.value.trim();
+      const note = noteEl.value.trim();
+      if (!amt || Number(amt) <= 0) {
+        toast.className = 'toast err';
+        toast.textContent = 'Введи сумму больше нуля';
+        return;
+      }
+
+      const isIn = savMode === 'in';
+      btn.disabled = true;
+      btn.textContent = 'Сохраняю…';
+      toast.className = 'toast';
+      toast.textContent = '';
+
+      try {
+        savData = await apiCall({ action: 'savop', target, type: savMode, amount: amt, note });
+        renderSavings();
+        amtEl.value = '';
+        noteEl.value = '';
+        const label = target === 'pillow' ? 'Подушка' : 'Фонд';
+        toast.textContent = isIn ? `✓ Пополнила «${label}»` : `✓ Записала снятие с «${label}»`;
+        setTimeout(() => { toast.textContent = ''; }, 2500);
+      } catch (err) {
+        toast.className = 'toast err';
+        toast.textContent = 'Ошибка: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = isIn ? 'Пополнить копилку' : 'Записать снятие';
+      }
     }
 
     // === ДОЛГИ И КРЕДИТЫ ===
