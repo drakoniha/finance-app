@@ -203,6 +203,18 @@
       letter-spacing: 0.4px;
       margin-bottom: 10px;
     }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      padding-left: 2px;
+    }
     .input-row {
       display: grid;
       grid-template-columns: 125px 1fr;
@@ -706,11 +718,24 @@
           <option value="Рассрочка (Супер Сплит)">Рассрочка (Супер Сплит)</option>
           <option value="Долг Борису">Долг Борису</option>
         </select>
-        <div class="input-row-equal">
+
+        <div class="field-group">
+          <label class="field-label" for="debtPayAmount">Сумма вносимого платежа, ₽</label>
           <input type="number" inputmode="decimal" id="debtPayAmount" placeholder="Сумма платежа, ₽">
-          <input type="number" inputmode="decimal" id="debtRemAfter" placeholder="Остаток в банке (необяз.)">
         </div>
-        <button class="btn-primary" id="btnSaveDebt" onclick="submitDebtPayment()">Записать платёж</button>
+
+        <div class="input-row-equal">
+          <div class="field-group" style="margin-bottom:0;">
+            <label class="field-label" for="debtRemAfter">Остаток в банке</label>
+            <input type="number" inputmode="decimal" id="debtRemAfter" placeholder="Необязательно">
+          </div>
+          <div class="field-group" style="margin-bottom:0;">
+            <label class="field-label" for="debtNewPay">Новый ежемес. платёж</label>
+            <input type="number" inputmode="decimal" id="debtNewPay" placeholder="Если изменился">
+          </div>
+        </div>
+
+        <button class="btn-primary" id="btnSaveDebt" style="margin-top:10px;" onclick="submitDebtPayment()">Записать платёж</button>
         <div class="toast" id="debtToast"></div>
       </div>
 
@@ -826,6 +851,9 @@
 
       if (name === 'anal' && analData) {
         drawBarsChart(analData.monthly || []);
+      }
+      if (name === 'debt') {
+        onDebtSelectChange();
       }
     }
 
@@ -1238,9 +1266,9 @@
       const selVal = document.getElementById('debtSelect').value;
       const found = debtsData.items.find(x => x.name === selVal);
       const amtInput = document.getElementById('debtPayAmount');
-      if (found && !amtInput.value) {
-        const num = parseAmountText(found.nextPay);
-        if (num > 0) amtInput.placeholder = `Платёж по плану: ${found.nextPay}`;
+      if (found) {
+        const payNum = Number(found.nextPayNum) || parseAmountText(found.nextPay);
+        amtInput.value = payNum > 0 ? payNum : '';
       }
     }
 
@@ -1263,6 +1291,7 @@
           `<option value="${escapeHtml(d.name)}" ${d.name === prev ? 'selected' : ''}>${escapeHtml(d.name)}</option>`
         ).join('');
       }
+      onDebtSelectChange();
 
       const listEl = document.getElementById('debtsList');
       if (!debtsData.items || !debtsData.items.length) {
@@ -1305,7 +1334,7 @@
             <div class="recent-emoji">💳</div>
             <div class="recent-info">
               <div class="recent-cat">${escapeHtml(item.name)}</div>
-              <div class="recent-dt">${escapeHtml(item.date)}${item.remAfter ? ' · остаток: ' + escapeHtml(item.remAfter) : ''}</div>
+              <div class="recent-dt">${escapeHtml(item.date)}${item.remAfter ? ' · остаток: ' + escapeHtml(item.remAfter) : ''}${item.newMonthlyPay ? ' · новый платёж: ' + escapeHtml(item.newMonthlyPay) : ''}</div>
             </div>
             <div class="recent-amt">${escapeHtml(item.amount)}</div>
           </div>
@@ -1317,11 +1346,13 @@
       const debt = document.getElementById('debtSelect').value;
       const amtEl = document.getElementById('debtPayAmount');
       const remEl = document.getElementById('debtRemAfter');
+      const newPayEl = document.getElementById('debtNewPay');
       const btn = document.getElementById('btnSaveDebt');
       const toast = document.getElementById('debtToast');
 
       const amt = amtEl.value.trim();
       const remAfter = remEl.value.trim();
+      const newPay = newPayEl.value.trim();
       if (!amt || Number(amt) <= 0) {
         toast.className = 'toast err';
         toast.textContent = 'Введи сумму платежа больше нуля';
@@ -1336,10 +1367,11 @@
       try {
         const params = { action: 'paydebt', debt: debt, amount: amt };
         if (remAfter && Number(remAfter) > 0) params.remAfter = remAfter;
+        if (newPay && Number(newPay) > 0) params.newPay = newPay;
         debtsData = await apiCall(params);
         renderDebts();
-        amtEl.value = '';
         remEl.value = '';
+        newPayEl.value = '';
         toast.textContent = `✓ Записала платёж по «${debt}»`;
         setTimeout(() => { toast.textContent = ''; }, 2500);
       } catch (err) {
