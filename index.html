@@ -45,30 +45,81 @@
     .auth-title { font-size: 20px; font-weight: 800; color: var(--primary); margin-bottom: 6px; }
     .auth-sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
 
-    .main-nav {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 7px;
-      background: var(--soft);
-      padding: 5px;
+    /* Компактная шапка и меню «три точки» */
+    .app-header {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      padding: 10px 12px 10px 16px;
       border-radius: 14px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(76, 92, 146, 0.06);
     }
-    .nav-btn {
-      border: none;
-      padding: 10px 8px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 700;
-      background: transparent;
+    .header-title {
+      font-size: 17px;
+      font-weight: 800;
       color: var(--primary);
-      cursor: pointer;
-      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    .nav-btn.active {
+    .dots-btn {
+      border: none;
+      background: var(--soft);
+      color: var(--primary);
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .dots-btn:active {
       background: var(--primary);
       color: #fff;
-      box-shadow: 0 2px 6px rgba(76, 92, 146, 0.25);
+    }
+    .menu-dropdown {
+      position: absolute;
+      top: 54px;
+      right: 0;
+      width: 220px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 10px 28px rgba(31, 36, 51, 0.16);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .menu-item {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .menu-item:active {
+      background: var(--bg);
+    }
+    .menu-item.active {
+      background: var(--soft);
+      color: var(--primary);
+      font-weight: 700;
     }
 
     .hero {
@@ -425,6 +476,51 @@
       color: var(--muted);
     }
 
+    /* Карточки долгов */
+    .debt-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .debt-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .debt-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .debt-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--soft);
+      padding: 4px 9px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+    .debt-badge.closed {
+      color: var(--topup);
+      background: #e6f6f0;
+    }
+    .debt-rem {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 4px 0 8px;
+    }
+    .debt-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
     .loading { text-align: center; padding: 32px 0; color: var(--muted); font-size: 14px; }
   </style>
 </head>
@@ -439,11 +535,16 @@
   </div>
 
   <div id="appRoot" class="hidden">
-    <div class="main-nav">
-      <button class="nav-btn active" id="navExp" onclick="switchScreen('exp')">💸 Траты</button>
-      <button class="nav-btn" id="navDist" onclick="switchScreen('dist')">📋 Распределение</button>
-      <button class="nav-btn" id="navAnal" onclick="switchScreen('anal')">📊 Аналитика</button>
-      <button class="nav-btn" id="navSav" onclick="switchScreen('sav')">🏦 Копилка</button>
+    <div class="app-header">
+      <div class="header-title" id="headerTitle">💸 Траты</div>
+      <button class="dots-btn" id="menuDotsBtn" onclick="toggleNavMenu(event)" aria-label="Меню">⋮</button>
+      <div class="menu-dropdown hidden" id="navDropdown">
+        <button class="menu-item active" id="navExp" onclick="switchScreen('exp')">💸 Траты</button>
+        <button class="menu-item" id="navDist" onclick="switchScreen('dist')">📋 Распределение</button>
+        <button class="menu-item" id="navAnal" onclick="switchScreen('anal')">📊 Аналитика</button>
+        <button class="menu-item" id="navSav" onclick="switchScreen('sav')">🏦 Копилка</button>
+        <button class="menu-item" id="navDebt" onclick="switchScreen('debt')">💳 Долги</button>
+      </div>
     </div>
 
     <div id="screenExp" class="screen">
@@ -566,6 +667,19 @@
         <div class="loading">Загрузка…</div>
       </div>
     </div>
+
+    <div id="screenDebt" class="screen hidden">
+      <div class="hero">
+        <div class="hero-label">Общий остаток долга</div>
+        <div class="hero-top">
+          <div class="hero-val" id="debtTotalRem">—</div>
+          <div class="day-pill" id="debtCloseBadge">—</div>
+        </div>
+        <div class="hero-sub" id="debtSub">Загрузка…</div>
+      </div>
+
+      <div id="debtsList"><div class="loading">Загружаю кредиты…</div></div>
+    </div>
   </div>
 
   <script>
@@ -577,10 +691,19 @@
       '#ec407a', '#78909c'
     ];
 
+    const SCREEN_TITLES = {
+      exp: '💸 Траты',
+      dist: '📋 Распределение',
+      anal: '📊 Аналитика',
+      sav: '🏦 Копилка',
+      debt: '💳 Долги'
+    };
+
     let distData = null;
     let expData = null;
     let analData = null;
     let savData = null;
+    let debtsData = null;
     let currentTab = 5;
     let entryMode = 'exp';
 
@@ -631,16 +754,34 @@
       load();
     }
 
+    function toggleNavMenu(ev) {
+      if (ev) ev.stopPropagation();
+      document.getElementById('navDropdown').classList.toggle('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      const dd = document.getElementById('navDropdown');
+      const btn = document.getElementById('menuDotsBtn');
+      if (dd && !dd.classList.contains('hidden') && !dd.contains(e.target) && e.target !== btn) {
+        dd.classList.add('hidden');
+      }
+    });
+
     function switchScreen(name) {
       document.getElementById('screenExp').classList.toggle('hidden', name !== 'exp');
       document.getElementById('screenDist').classList.toggle('hidden', name !== 'dist');
       document.getElementById('screenAnal').classList.toggle('hidden', name !== 'anal');
       document.getElementById('screenSav').classList.toggle('hidden', name !== 'sav');
+      document.getElementById('screenDebt').classList.toggle('hidden', name !== 'debt');
 
       document.getElementById('navExp').classList.toggle('active', name === 'exp');
       document.getElementById('navDist').classList.toggle('active', name === 'dist');
       document.getElementById('navAnal').classList.toggle('active', name === 'anal');
       document.getElementById('navSav').classList.toggle('active', name === 'sav');
+      document.getElementById('navDebt').classList.toggle('active', name === 'debt');
+
+      document.getElementById('headerTitle').textContent = SCREEN_TITLES[name] || 'Финансы 2.0';
+      document.getElementById('navDropdown').classList.add('hidden');
 
       if (name === 'anal' && analData) {
         drawBarsChart(analData.monthly || []);
@@ -679,10 +820,12 @@
         distData = data.distribution;
         analData = data.analytics;
         savData = data.savings;
+        debtsData = data.debts;
         renderExpenses();
         renderDist();
         renderAnalytics();
         renderSavings();
+        renderDebts();
       } catch (err) {
         document.getElementById('expHero').innerHTML = `<div class="hero-label">Ошибка: ${err.message}</div>`;
       }
@@ -1019,7 +1162,7 @@
       });
     }
 
-    // === КОПИЛКИ: ТОЛЬКО БАЛАНС НА ТЕКУЩУЮ ДАТУ ===
+    // === КОПИЛКИ ===
 
     function renderSavings() {
       if (!savData) return;
@@ -1045,6 +1188,53 @@
           <div class="piggy-pct">+${f.interest} %</div>
         </div>
         <div class="piggy-sub">Вложено: ${f.base}</div>`;
+    }
+
+    // === ДОЛГИ И КРЕДИТЫ ===
+
+    function renderDebts() {
+      if (!debtsData || debtsData.error) {
+        document.getElementById('debtsList').innerHTML =
+          `<div class="loading">${debtsData ? debtsData.error : 'Нет данных по долгам'}</div>`;
+        return;
+      }
+
+      document.getElementById('debtTotalRem').textContent = debtsData.totalRem || '0 ₽';
+      document.getElementById('debtCloseBadge').textContent = `до ${debtsData.mainCloseDate}`;
+      document.getElementById('debtSub').textContent =
+        `Погашено: ${debtsData.totalPaid} из ${debtsData.totalStart} (${debtsData.totalPct}%)`;
+
+      const listEl = document.getElementById('debtsList');
+      if (!debtsData.items || !debtsData.items.length) {
+        listEl.innerHTML = '<div class="loading">Активных долгов нет</div>';
+        return;
+      }
+
+      listEl.innerHTML = debtsData.items.map(d => {
+        const isClosed = d.remNum <= 0;
+        const pctWidth = Math.min(100, Math.max(0, Number(d.pct) || 0));
+        return `
+          <div class="card">
+            <div class="debt-head">
+              <div>
+                <div class="debt-name">${escapeHtml(d.name)}</div>
+                <div class="debt-sub">${escapeHtml(d.creditor)}${d.rate ? ' · ставка ' + escapeHtml(d.rate) : ''}</div>
+              </div>
+              <div class="debt-badge ${isClosed ? 'closed' : ''}">
+                ${isClosed ? 'Закрыт' : 'закрытие: ' + escapeHtml(d.closeMonth)}
+              </div>
+            </div>
+            <div class="debt-rem">${escapeHtml(d.rem)}</div>
+            <div class="cat-track">
+              <div class="cat-fill" style="width:${pctWidth}%; background:${isClosed ? '#248a63' : '#4c5c92'};"></div>
+            </div>
+            <div class="debt-meta">
+              <span>Платёж: ${escapeHtml(d.nextPay)}</span>
+              <span>Погашено: ${d.pct}% из ${escapeHtml(d.start)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     if (!getKey()) {
