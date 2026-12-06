@@ -298,44 +298,69 @@
       opacity: 0.65;
     }
 
-    .chart-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    canvas.chart-canvas {
-      width: 100%;
-      max-width: 340px;
-      height: auto;
-      display: block;
-    }
     canvas.bar-canvas {
       width: 100%;
       height: auto;
       display: block;
     }
-    .cat-legend {
-      width: 100%;
-      margin-top: 10px;
+
+    .cat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
     }
-    .cat-row {
+    .cat-bar-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .cat-bar-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .cat-bar-left {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 7px 0;
-      border-bottom: 1px solid var(--border);
+      gap: 7px;
+      min-width: 0;
+    }
+    .cat-bar-name {
       font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .cat-row:last-child { border-bottom: none; padding-bottom: 0; }
-    .cat-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      flex-shrink: 0;
+    .cat-bar-right {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      white-space: nowrap;
     }
-    .cat-name { flex: 1; font-weight: 600; }
-    .cat-pct { color: var(--muted); font-size: 13px; margin-right: 6px; }
-    .cat-sum { font-weight: 700; white-space: nowrap; }
+    .cat-bar-pct {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .cat-bar-sum {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .cat-track {
+      width: 100%;
+      height: 8px;
+      background: #eef0f8;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .cat-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.35s ease;
+    }
 
     .piggy-top {
       display: flex;
@@ -474,10 +499,7 @@
 
       <div class="card">
         <div class="card-title" id="donutTitle">Траты по категориям</div>
-        <div class="chart-wrap">
-          <canvas id="donut3dCanvas" class="chart-canvas" width="680" height="520"></canvas>
-          <div class="cat-legend" id="catLegend"><div class="loading">Загрузка…</div></div>
-        </div>
+        <div class="cat-list" id="catLegend"><div class="loading">Загрузка…</div></div>
       </div>
 
       <div class="card">
@@ -512,7 +534,7 @@
     const API_URL = 'https://script.google.com/macros/s/AKfycbz5Fs3oC45TXGsJdiUEuHwo7q4cIzRarGT4KMEieiZYeB_BY4aXrWfzjHYhHKRHMRrXYg/exec';
 
     const PALETTE = [
-      '#5c6bc0', '#26a69a', '#ffa726', '#ef5350',
+      '#4c5c92', '#26a69a', '#ffa726', '#ef5350',
       '#8d6e63', '#ab47bc', '#29b6f6', '#66bb6a',
       '#ec407a', '#78909c'
     ];
@@ -569,7 +591,6 @@
       document.getElementById('navSav').classList.toggle('active', name === 'sav');
 
       if (name === 'anal' && analData) {
-        drawDonut3D(analData.categories || []);
         drawBarsChart(analData.monthly || []);
       }
     }
@@ -770,7 +791,7 @@
       load(m, analData ? analData.selectedMonth : null);
     }
 
-    // === АНАЛИТИКА, 3D-ПОНЧИК И СТОЛБИКИ ===
+    // === АНАЛИТИКА: ПОЛОСКИ ПРОГРЕССА И СТОЛБИКИ ===
 
     function renderAnalytics() {
       if (!analData) return;
@@ -791,17 +812,29 @@
       if (!cats.length) {
         legendEl.innerHTML = '<div class="loading">За этот цикл трат пока нет</div>';
       } else {
-        legendEl.innerHTML = cats.map((c, i) => `
-          <div class="cat-row">
-            <span class="cat-dot" style="background:${PALETTE[i % PALETTE.length]}"></span>
-            <span class="cat-name">${c.emoji} ${c.name}</span>
-            <span class="cat-pct">${c.share}%</span>
-            <span class="cat-sum">${c.amount}</span>
-          </div>
-        `).join('');
+        legendEl.innerHTML = cats.map((c, i) => {
+          const color = PALETTE[i % PALETTE.length];
+          const widthPct = Math.min(100, Math.max(2, Number(c.share) || 0));
+          return `
+            <div class="cat-bar-item">
+              <div class="cat-bar-head">
+                <div class="cat-bar-left">
+                  <span>${c.emoji}</span>
+                  <span class="cat-bar-name">${c.name}</span>
+                </div>
+                <div class="cat-bar-right">
+                  <span class="cat-bar-pct">${c.share}%</span>
+                  <span class="cat-bar-sum">${c.amount}</span>
+                </div>
+              </div>
+              <div class="cat-track">
+                <div class="cat-fill" style="width:${widthPct}%; background:${color};"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
       }
 
-      drawDonut3D(cats);
       drawBarsChart(analData.monthly || []);
     }
 
@@ -814,112 +847,6 @@
       } catch (err) {
         document.getElementById('catLegend').innerHTML = `<div class="loading">Ошибка: ${err.message}</div>`;
       }
-    }
-
-    function shadeHex(hex, percent) {
-      const num = parseInt(hex.replace('#', ''), 16);
-      const amt = Math.round(2.55 * percent);
-      const R = Math.min(255, Math.max(0, (num >> 16) + amt));
-      const G = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + amt));
-      const B = Math.min(255, Math.max(0, (num & 0x0000FF) + amt));
-      return '#' + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
-    }
-
-    function drawDonut3D(cats) {
-      const canvas = document.getElementById('donut3dCanvas');
-      const ctx = canvas.getContext('2d');
-      const w = canvas.width;
-      const h = canvas.height;
-      ctx.clearRect(0, 0, w, h);
-
-      const cx = w / 2;
-      const cy = h * 0.46;
-      const rx = 215;
-      const ry = 128;
-      const innerRx = 112;
-      const innerRy = 66;
-      const depth = 38;
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.ellipse(cx, cy + depth + 10, rx * 0.96, ry * 0.96, 0, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(31, 36, 51, 0.14)';
-      ctx.fill();
-      ctx.restore();
-
-      if (!cats || !cats.length) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-        ctx.fillStyle = '#e6e8f2';
-        ctx.fill();
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, innerRx, innerRy, 0, 0, Math.PI * 2);
-        ctx.fillStyle = '#ffffff';
-        ctx.fill();
-        ctx.fillStyle = '#6e768f';
-        ctx.font = 'bold 22px -apple-system, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('Нет трат', cx, cy + 8);
-        ctx.restore();
-        return;
-      }
-
-      const total = cats.reduce((s, c) => s + Math.max(0, c.amountNum), 0) || 1;
-      let startAngle = -Math.PI / 2;
-
-      const slices = cats.map((c, idx) => {
-        const sweep = (Math.max(0, c.amountNum) / total) * Math.PI * 2;
-        const endAngle = startAngle + sweep;
-        const baseColor = PALETTE[idx % PALETTE.length];
-        const sl = { start: startAngle, end: endAngle, color: baseColor, share: c.share };
-        startAngle = endAngle;
-        return sl;
-      });
-
-      for (let z = depth; z >= 1; z--) {
-        slices.forEach(sl => {
-          if (sl.end - sl.start <= 0.002) return;
-          ctx.beginPath();
-          ctx.ellipse(cx, cy + z, rx, ry, 0, sl.start, sl.end, false);
-          ctx.ellipse(cx, cy + z, innerRx, innerRy, 0, sl.end, sl.start, true);
-          ctx.closePath();
-          ctx.fillStyle = shadeHex(sl.color, -26);
-          ctx.fill();
-        });
-      }
-
-      slices.forEach(sl => {
-        if (sl.end - sl.start <= 0.002) return;
-        const grad = ctx.createRadialGradient(cx - 35, cy - 35, innerRx * 0.6, cx, cy, rx * 1.05);
-        grad.addColorStop(0, shadeHex(sl.color, 18));
-        grad.addColorStop(0.7, sl.color);
-        grad.addColorStop(1, shadeHex(sl.color, -14));
-
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, rx, ry, 0, sl.start, sl.end, false);
-        ctx.ellipse(cx, cy, innerRx, innerRy, 0, sl.end, sl.start, true);
-        ctx.closePath();
-        ctx.fillStyle = grad;
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = 'rgba(255,255,255,0.65)';
-        ctx.stroke();
-      });
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 18px -apple-system, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      slices.forEach(sl => {
-        if (sl.share < 6) return;
-        const mid = (sl.start + sl.end) / 2;
-        const mrX = (rx + innerRx) * 0.52;
-        const mrY = (ry + innerRy) * 0.52;
-        const px = cx + Math.cos(mid) * mrX;
-        const py = cy + Math.sin(mid) * mrY;
-        ctx.fillText(`${Math.round(sl.share)}%`, px, py);
-      });
     }
 
     function drawBarsChart(series) {
