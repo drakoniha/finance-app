@@ -733,4 +733,285 @@
         expData = await apiCall({ action: 'add', amount: amt, cat });
         renderExpenses();
         toast.textContent = `✓ Повторила: −${item.amount}${cat ? ' · ' + cat : ''}`;
-        setTimeout(() => { toast.textContent = ''; }, 25
+        setTimeout(() => { toast.textContent = ''; }, 2500);
+      } catch (err) {
+        toast.className = 'toast err';
+        toast.textContent = 'Ошибка: ' + err.message;
+        btn.disabled = false;
+      }
+    }
+
+    async function submitEntry() {
+      const amtEl = document.getElementById('expAmount');
+      const catEl = document.getElementById('expCat');
+      const btn = document.getElementById('btnSaveExp');
+      const toast = document.getElementById('expToast');
+
+      const amt = amtEl.value.trim();
+      const cat = catEl.value.trim();
+      if (!amt || Number(amt) <= 0) {
+        toast.className = 'toast err';
+        toast.textContent = 'Введи сумму больше нуля';
+        return;
+      }
+
+      const isTopup = entryMode === 'topup';
+      btn.disabled = true;
+      btn.textContent = isTopup ? 'Добавляю…' : 'Записываю…';
+      toast.className = 'toast';
+      toast.textContent = '';
+
+      try {
+        if (isTopup) {
+          expData = await apiCall({ action: 'topup', amount: amt, source: cat });
+          toast.textContent = `✓ Добавила +${Number(amt).toLocaleString('ru-RU')} ₽`;
+        } else {
+          expData = await apiCall({ action: 'add', amount: amt, cat });
+          toast.textContent = '✓ Записала в таблицу';
+        }
+        renderExpenses();
+        amtEl.value = '';
+        catEl.value = '';
+        setTimeout(() => { toast.textContent = ''; }, 2500);
+      } catch (err) {
+        toast.className = 'toast err';
+        toast.textContent = 'Ошибка: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = isTopup ? 'Добавить пополнение' : 'Записать трату';
+      }
+    }
+
+    function renderDist() {
+      if (!distData) return;
+      const sel = document.getElementById('monthSelect');
+      sel.innerHTML = distData.months.map(m =>
+        `<option value="${m}" ${m === distData.month ? 'selected' : ''}>${m}</option>`
+      ).join('');
+
+      document.getElementById('left5').textContent = distData.left5;
+      document.getElementById('left20').textContent = distData.left20;
+      renderDistList();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById('tab5').classList.toggle('active', tab === 5);
+      document.getElementById('tab20').classList.toggle('active', tab === 20);
+      renderDistList();
+    }
+
+    function renderDistList() {
+      if (!distData) return;
+      const items = currentTab === 5 ? distData.items5 : distData.items20;
+      const header = currentTab === 5 ? distData.header5 : distData.header20;
+
+      let html = `<div class="subhead">${header}</div>`;
+      if (!items.length) {
+        html += '<div class="loading">В этом блоке нет платежей</div>';
+      } else {
+        items.forEach(it => {
+          html += `
+            <label class="item ${it.checked ? 'done' : ''}" id="row_${currentTab}_${it.index}">
+              <input type="checkbox" ${it.checked ? 'checked' : ''}
+                onchange="onToggle(${currentTab}, ${it.index}, this)">
+              <div class="info">
+                <div class="name">${it.name}</div>
+                ${it.comment ? `<div class="comment">${it.comment}</div>` : ''}
+              </div>
+              <div class="amount">${it.amount}</div>
+            </label>`;
+        });
+      }
+      document.getElementById('listContainer').innerHTML = html;
+    }
+
+    async function onToggle(block, index, checkbox) {
+      const checked = checkbox.checked;
+      const row = document.getElementById(`row_${block}_${index}`);
+      if (row) row.classList.toggle('done', checked);
+
+      const list = block === 5 ? distData.items5 : distData.items20;
+      const item = list.find(x => x.index === index);
+      if (item) item.checked = checked;
+
+      try {
+        const res = await apiCall({ action: 'toggle', block, index, checked });
+        document.getElementById('left5').textContent = res.left5;
+        document.getElementById('left20').textContent = res.left20;
+        if (res.expenses) {
+          expData = res.expenses;
+          renderExpenses();
+        }
+      } catch (err) {
+        checkbox.checked = !checked;
+        if (row) row.classList.toggle('done', !checked);
+      }
+    }
+
+    function changeMonth() {
+      const m = document.getElementById('monthSelect').value;
+      document.getElementById('listContainer').innerHTML = '<div class="loading">Загружаю данные…</div>';
+      load(m, analData ? analData.selectedMonth : null);
+    }
+
+    // === АНАЛИТИКА: ПОЛОСКИ ПРОГРЕССА И СТОЛБИКИ ===
+
+    function renderAnalytics() {
+      if (!analData) return;
+      const sel = document.getElementById('analMonthSelect');
+      if (analData.months && analData.months.length) {
+        sel.innerHTML = analData.months.map(m =>
+          `<option value="${m}" ${m === analData.selectedMonth ? 'selected' : ''}>${m}</option>`
+        ).join('');
+      }
+      document.getElementById('analSpent').textContent = analData.totalSpent || '0 ₽';
+      document.getElementById('analAvail').textContent = analData.totalAvail || '0 ₽';
+      document.getElementById('donutTitle').textContent = analData.rangeStr
+        ? `Траты по категориям (${analData.rangeStr})`
+        : 'Траты по категориям';
+
+      const cats = analData.categories || [];
+      const legendEl = document.getElementById('catLegend');
+      if (!cats.length) {
+        legendEl.innerHTML = '<div class="loading">За этот цикл трат пока нет</div>';
+      } else {
+        legendEl.innerHTML = cats.map((c, i) => {
+          const color = PALETTE[i % PALETTE.length];
+          const widthPct = Math.min(100, Math.max(2, Number(c.share) || 0));
+          return `
+            <div class="cat-bar-item">
+              <div class="cat-bar-head">
+                <div class="cat-bar-left">
+                  <span>${c.emoji}</span>
+                  <span class="cat-bar-name">${c.name}</span>
+                </div>
+                <div class="cat-bar-right">
+                  <span class="cat-bar-pct">${c.share}%</span>
+                  <span class="cat-bar-sum">${c.amount}</span>
+                </div>
+              </div>
+              <div class="cat-track">
+                <div class="cat-fill" style="width:${widthPct}%; background:${color};"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      drawBarsChart(analData.monthly || []);
+    }
+
+    async function changeAnalyticsMonth() {
+      const m = document.getElementById('analMonthSelect').value;
+      document.getElementById('catLegend').innerHTML = '<div class="loading">Считаю аналитику…</div>';
+      try {
+        analData = await apiCall({ action: 'analytics', month: m });
+        renderAnalytics();
+      } catch (err) {
+        document.getElementById('catLegend').innerHTML = `<div class="loading">Ошибка: ${err.message}</div>`;
+      }
+    }
+
+    function drawBarsChart(series) {
+      const canvas = document.getElementById('barsCanvas');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      if (!series || !series.length) {
+        ctx.fillStyle = '#6e768f';
+        ctx.font = '600 20px -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Недостаточно данных по месяцам', w / 2, h / 2);
+        return;
+      }
+
+      ctx.font = '600 17px -apple-system, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#dee1f9';
+      ctx.fillRect(24, 14, 18, 18);
+      ctx.fillStyle = '#1f2433';
+      ctx.fillText('Доступно', 48, 29);
+
+      ctx.fillStyle = '#4c5c92';
+      ctx.fillRect(160, 14, 18, 18);
+      ctx.fillStyle = '#1f2433';
+      ctx.fillText('Потрачено', 184, 29);
+
+      const topPad = 62;
+      const bottomPad = 46;
+      const chartH = h - topPad - bottomPad;
+      const maxVal = Math.max(1000, ...series.map(d => Math.max(d.availNum, d.spentNum)));
+
+      ctx.strokeStyle = '#e6e8f2';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(20, topPad + chartH);
+      ctx.lineTo(w - 20, topPad + chartH);
+      ctx.stroke();
+
+      const slotW = (w - 40) / series.length;
+      const barW = Math.min(36, slotW * 0.28);
+
+      series.forEach((d, i) => {
+        const centerX = 20 + slotW * (i + 0.5);
+        const availH = Math.max(4, (d.availNum / maxVal) * chartH);
+        const spentH = Math.max(4, (d.spentNum / maxVal) * chartH);
+        const baseY = topPad + chartH;
+
+        ctx.fillStyle = '#c8cef4';
+        ctx.fillRect(centerX - barW - 3, baseY - availH, barW, availH);
+
+        ctx.fillStyle = '#4c5c92';
+        ctx.fillRect(centerX + 3, baseY - spentH, barW, spentH);
+
+        ctx.fillStyle = '#1f2433';
+        ctx.font = 'bold 14px -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${Math.round(d.spentNum / 1000 * 10) / 10}к`, centerX + 3 + barW / 2, baseY - spentH - 8);
+
+        ctx.fillStyle = '#6e768f';
+        ctx.font = '600 16px -apple-system, sans-serif';
+        ctx.fillText(d.shortLabel, centerX, h - 16);
+      });
+    }
+
+    // === КОПИЛКИ: ТОЛЬКО БАЛАНС НА ТЕКУЩУЮ ДАТУ ===
+
+    function renderSavings() {
+      if (!savData) return;
+      document.getElementById('savTotal').textContent = savData.totalBalance || '0 ₽';
+      document.getElementById('savDateBadge').textContent = savData.dateLabel || '';
+      document.getElementById('savSub').textContent =
+        `Начислено процентов: +${savData.totalInterest} (дней с начислением: ${savData.accrualDays})`;
+
+      const p = savData.pillow;
+      document.getElementById('pillowCard').innerHTML = `
+        <div class="card-title">🛡️ Подушка</div>
+        <div class="piggy-top">
+          <div class="piggy-bal">${p.balance}</div>
+          <div class="piggy-pct">+${p.interest} %</div>
+        </div>
+        <div class="piggy-sub">Вложено: ${p.base}</div>`;
+
+      const f = savData.fund;
+      document.getElementById('fundCard').innerHTML = `
+        <div class="card-title">✨ Фонд</div>
+        <div class="piggy-top">
+          <div class="piggy-bal">${f.balance}</div>
+          <div class="piggy-pct">+${f.interest} %</div>
+        </div>
+        <div class="piggy-sub">Вложено: ${f.base}</div>`;
+    }
+
+    if (!getKey()) {
+      showAuth();
+    } else {
+      document.getElementById('appRoot').classList.remove('hidden');
+      load();
+    }
+  </script>
+</body>
+</html>
