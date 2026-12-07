@@ -1359,12 +1359,15 @@
         </div>
       </div>
 
+      <div class="card" id="passiveCard">
+        <div class="card-title">☀️ Пассивный доход (пока ты спала)</div>
+        <div id="passiveBox"><div class="loading">Загрузка…</div></div>
+      </div>
+
       <div class="card">
         <div class="card-title" id="donutTitle">Траты по категориям</div>
         <div class="cat-list" id="catLegend"><div class="loading">Загрузка…</div></div>
       </div>
-
-
     </div>
 
     <div id="screenSav" class="screen hidden">
@@ -1559,8 +1562,9 @@
         </div>
         <div class="kpis">
           <div class="kpi">
-            <div class="kpi-label">Всего за 3 года</div>
+            <div class="kpi-label" id="portCalPeriodLbl">Всего за 3 года</div>
             <div class="kpi-val" id="portCal3y">—</div>
+            <div class="cal-sub" id="portCalBreakdown"></div>
           </div>
           <div class="kpi">
             <div class="kpi-label">В среднем в месяц</div>
@@ -1636,8 +1640,9 @@
         </div>
         <div class="kpis">
           <div class="kpi">
-            <div class="kpi-label">Прогноз (3 года)</div>
+            <div class="kpi-label" id="expCalPeriodLbl">Прогноз (3 года)</div>
             <div class="kpi-val" id="expCal3y">—</div>
+            <div class="cal-sub" id="expCalBreakdown"></div>
           </div>
           <div class="kpi">
             <div class="kpi-label">Среднее в месяц</div>
@@ -1799,6 +1804,7 @@
     let expData = null;
     let analData = null;
     let savData = null;
+    let passiveData = null;
     let debtsData = null;
     let cashbackData = [];
     let currentTab = 5;
@@ -1900,6 +1906,7 @@
           distribution: distData,
           analytics: analData,
           savings: savData,
+          passive: passiveData,
           debts: debtsData
         }));
       } catch (err) {}
@@ -1916,6 +1923,7 @@
         distData = data.distribution || null;
         analData = data.analytics || null;
         savData = data.savings || null;
+        passiveData = data.passive || null;
         debtsData = data.debts || null;
         renderExpenses();
         renderCashback();
@@ -2208,6 +2216,7 @@
         renderRoulette();
         renderSavings();
         renderAnalyticsSummary();
+      renderPassiveCard();
         saveLocalCache();
         const label = target === 'pillow' ? 'Подушку' : 'Фонд';
         toast.textContent = `✓ +${state.amount} ₽ отправлено в ${label}`;
@@ -2273,6 +2282,7 @@
         distData = data.distribution;
         analData = data.analytics;
         savData = data.savings;
+        passiveData = data.passive;
         debtsData = data.debts;
         renderExpenses();
         renderCashback();
@@ -2521,6 +2531,42 @@
     }
 
     // === АНАЛИТИКА, «ИНФЛЯЦИЯ ПРИВЫЧЕК» И ДОСКА ДОСТИЖЕНИЙ ===
+
+    function renderPassiveCard() {
+      const box = document.getElementById('passiveBox');
+      if (!box) return;
+      if (!passiveData) {
+        box.innerHTML = '<div class="debt-sub">Загружаю данные…</div>';
+        return;
+      }
+      const amortRow = passiveData.amortNum > 0
+        ? `<div class="summary-row"><span class="summary-lbl">Амортизация / погашения (возврат тела)</span><span class="summary-val">${escapeHtml(passiveData.amortTotal)}</span></div>`
+        : '';
+      box.innerHTML = `
+        <div class="piggy-top" style="margin-bottom:10px;">
+          <div class="piggy-bal">${escapeHtml(passiveData.total)}</div>
+          <div class="piggy-pct">+${escapeHtml(passiveData.perDay)} / день</div>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-row">
+            <span class="summary-lbl">Проценты по копилкам (13%)</span>
+            <span class="summary-val pos">+${escapeHtml(passiveData.savInterest)}</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-lbl">Купоны и дивиденды (факт)</span>
+            <span class="summary-val pos">+${escapeHtml(passiveData.couponsTotal)}</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-lbl">В т.ч. Портфели / Эксперимент</span>
+            <span class="summary-val">${escapeHtml(passiveData.portCoupons)} / ${escapeHtml(passiveData.expCoupons)}</span>
+          </div>
+          ${amortRow}
+          <div class="summary-row">
+            <span class="summary-lbl">Сейчас капает в день (13% + купоны)</span>
+            <span class="summary-val">${escapeHtml(passiveData.savDaily)} + ${escapeHtml(passiveData.invDaily)}</span>
+          </div>
+        </div>`;
+    }
 
     function renderAnalyticsSummary() {
       if (!analData) return;
@@ -2873,14 +2919,14 @@
         </div>
         <div class="piggy-sub">Вложено: ${f.base}${unallocText}</div>`;
 
-      const g = savData.gifts || { balance: '0 ₽', inTotal: '0 ₽', outTotal: '0 ₽' };
+      const g = savData.gifts || { balance: '0 ₽', base: '0 ₽', interest: '0 ₽' };
       document.getElementById('giftsCard').innerHTML = `
-        <div class="card-title">🎁 Подарки (конверт)</div>
+        <div class="card-title">🎁 Подарки (конверт · 13%)</div>
         <div class="piggy-top">
           <div class="piggy-bal">${g.balance}</div>
-          <div class="pay-date-pill">без %</div>
+          <div class="piggy-pct">+${g.interest} %</div>
         </div>
-        <div class="piggy-sub">Отложено: ${g.inTotal} · Потрачено: ${g.outTotal}</div>`;
+        <div class="piggy-sub">Вложено: ${g.base}</div>`;
 
       const goalsEl = document.getElementById('fundGoalsList');
       const goals = savData.goals || [];
@@ -3588,11 +3634,20 @@
     function renderPortfolioCalendar() {
       if (!portData || !portData.calendar) return;
       const cal = portData.calendar;
-      document.getElementById('portCal3y').textContent = cal.total3y || '—';
-      document.getElementById('portCalAvg').textContent = cal.avgMonth || '—';
-
       const yr = document.getElementById('portCalYear').value;
       const list = (cal.months || []).filter(m => yr === 'all' || m.year === yr);
+
+      const sumTotal = list.reduce((acc, m) => acc + (Number(m.totalNum) || 0), 0);
+      const sumCoup = list.reduce((acc, m) => acc + (Number(m.couponsNum) || 0), 0);
+      const sumRed = list.reduce((acc, m) => acc + (Number(m.redemptionsNum) || 0), 0);
+      const avgM = list.length ? sumTotal / list.length : 0;
+
+      document.getElementById('portCalPeriodLbl').textContent = yr === 'all' ? 'Всего за 3 года' : `Итого за ${yr} г.`;
+      document.getElementById('portCal3y').textContent = list.length ? formatRubJs(sumTotal) : (cal.total3y || '—');
+      document.getElementById('portCalBreakdown').textContent = list.length
+        ? `Куп/див: ${formatRubJs(sumCoup)} · Погаш: ${formatRubJs(sumRed)}`
+        : '';
+      document.getElementById('portCalAvg').textContent = list.length ? formatRubJs(avgM) : (cal.avgMonth || '—');
       const el = document.getElementById('portCalList');
       if (!list.length) {
         el.innerHTML = '<div class="debt-sub">Нет выплат за выбранный период</div>';
@@ -3650,11 +3705,17 @@
     function renderExpCalendar() {
       if (!expPortData || !expPortData.calendar) return;
       const cal = expPortData.calendar;
-      document.getElementById('expCal3y').textContent = cal.total3y || '—';
-      document.getElementById('expCalAvg').textContent = cal.avgMonth || '—';
-
       const yr = document.getElementById('expCalYear').value;
       const list = (cal.months || []).filter(m => yr === 'all' || m.year === yr);
+
+      const sumPlan = list.reduce((acc, m) => acc + (Number(m.planNum) || 0), 0);
+      const sumFact = list.reduce((acc, m) => acc + (Number(m.factNum) || 0), 0);
+      const avgM = list.length ? sumPlan / list.length : 0;
+
+      document.getElementById('expCalPeriodLbl').textContent = yr === 'all' ? 'Прогноз (3 года)' : `Итого за ${yr} г.`;
+      document.getElementById('expCal3y').textContent = list.length ? formatRubJs(sumPlan) : (cal.total3y || '—');
+      document.getElementById('expCalBreakdown').textContent = sumFact > 0 ? `Факт: ${formatRubExactJs(sumFact)}` : '';
+      document.getElementById('expCalAvg').textContent = list.length ? formatRubJs(avgM) : (cal.avgMonth || '—');
       const el = document.getElementById('expCalList');
       if (!list.length) {
         el.innerHTML = '<div class="debt-sub">Нет выплат за выбранный период</div>';
