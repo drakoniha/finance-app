@@ -206,6 +206,18 @@
       font-size: 12px;
       opacity: 0.88;
     }
+    .hero-pace {
+      margin-top: 7px;
+      font-size: 12px;
+      opacity: 0.94;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pace-good { color: #a7f3d0; font-weight: 700; }
+    .pace-over { color: #fecaca; font-weight: 700; }
 
     .card {
       background: var(--card);
@@ -623,12 +635,12 @@
     .cat-list {
       display: flex;
       flex-direction: column;
-      gap: 13px;
+      gap: 14px;
     }
     .cat-bar-item {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
     .cat-bar-head {
       display: flex;
@@ -677,6 +689,16 @@
       border-radius: 99px;
       transition: width 0.35s ease;
     }
+    .cat-avg-line {
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .avg-up { color: var(--warn); font-weight: 700; }
+    .avg-down { color: var(--topup); font-weight: 700; }
 
     /* Доска достижений (Ачивки) */
     .ach-head {
@@ -1224,7 +1246,7 @@
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbz5Fs3oC45TXGsJdiUEuHwo7q4cIzRarGT4KMEieiZYeB_BY4aXrWfzjHYhHKRHMRrXYg/exec';
     const DEFAULT_SECRET = '1409';
-    const CACHE_KEY = 'fin_app_cache_v2';
+    const CACHE_KEY = 'fin_app_cache_v3';
     const ROULETTE_KEY = 'fin_roulette_v1';
 
     const PALETTE = [
@@ -1269,6 +1291,14 @@
       if (mod10 === 1 && mod100 !== 11) return 'день';
       if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'дня';
       return 'дней';
+    }
+
+    function pluralTx(n) {
+      const mod10 = n % 10;
+      const mod100 = n % 100;
+      if (mod10 === 1 && mod100 !== 11) return 'трата';
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'траты';
+      return 'трат';
     }
 
     function formatCalmDaysText(pillowBalance) {
@@ -1610,7 +1640,7 @@
       toast.textContent = '';
 
       let ticks = 0;
-      const finalAmount = (Math.floor(Math.random() * 30) + 1) * 10; // 10..300 с шагом 10
+      const finalAmount = (Math.floor(Math.random() * 30) + 1) * 10;
 
       const timer = setInterval(() => {
         ticks++;
@@ -1739,6 +1769,17 @@
         ? `<div class="hero-sub">Всего до ${expData.endMonthShort}: <b>${expData.remMonth}</b> · +${expData.life20} придёт ${expData.payday20Short}</div>`
         : `<div class="hero-sub">Цикл: ${expData.cycleMonth} (полный бюджет на руках)</div>`;
 
+      // «Сколько я стою себе в день»: План vs Факт
+      const planDayNum = Number(expData.perDayNum) || parseAmountText(expData.perDay);
+      const factDayNum = Number(expData.actualPerDayNum) || 0;
+      const factDayStr = expData.actualPerDay || formatRubJs(factDayNum);
+      const paceClass = factDayNum <= planDayNum ? 'pace-good' : 'pace-over';
+      const paceLine = `
+        <div class="hero-pace">
+          <span>⚖️ В день · план: ${expData.perDay}</span>
+          <span class="${paceClass}">факт: ${factDayStr}/день</span>
+        </div>`;
+
       hero.innerHTML = `
         <div class="hero-label">Осталось на руках до ${expData.untilShort}</div>
         <div class="hero-top">
@@ -1749,7 +1790,8 @@
         <div class="hero-meta">
           <span>Доступно сейчас: ${expData.availNow}</span>
           <span>Потрачено: ${expData.spent}</span>
-        </div>`;
+        </div>
+        ${paceLine}`;
 
       const listEl = document.getElementById('recentList');
       if (!expData.recent || !expData.recent.length) {
@@ -1942,7 +1984,7 @@
       load(m, analData ? analData.selectedMonth : null);
     }
 
-    // === АНАЛИТИКА И ДОСКА ДОСТИЖЕНИЙ ===
+    // === АНАЛИТИКА, «ИНФЛЯЦИЯ ПРИВЫЧЕК» И ДОСКА ДОСТИЖЕНИЙ ===
 
     function renderAnalyticsSummary() {
       if (!analData) return;
@@ -2195,21 +2237,39 @@
         legendEl.innerHTML = cats.map((c, i) => {
           const color = PALETTE[i % PALETTE.length];
           const widthPct = Math.min(100, Math.max(2, Number(c.share) || 0));
+
+          // «Инфляция привычек»: число трат, средний чек и % к прошлому циклу
+          let avgMetaHtml = '';
+          if (c.count && c.avg) {
+            let diffPart = '';
+            if (c.avgDiffPct !== null && c.avgDiffPct !== undefined) {
+              if (c.avgDiffPct > 0) {
+                diffPart = `<span class="avg-up">(↑ +${c.avgDiffPct}% к прошлому)</span>`;
+              } else if (c.avgDiffPct < 0) {
+                diffPart = `<span class="avg-down">(↓ −${Math.abs(c.avgDiffPct)}% к прошлому)</span>`;
+              } else {
+                diffPart = `<span>(без изменений)</span>`;
+              }
+            }
+            avgMetaHtml = `<div class="cat-avg-line">${c.count} ${pluralTx(c.count)} · ср. чек ${escapeHtml(c.avg)} ${diffPart}</div>`;
+          }
+
           return `
             <div class="cat-bar-item">
               <div class="cat-bar-head">
                 <div class="cat-bar-left">
                   <span>${c.emoji}</span>
-                  <span class="cat-bar-name">${c.name}</span>
+                  <span class="cat-bar-name">${escapeHtml(c.name)}</span>
                 </div>
                 <div class="cat-bar-right">
                   <span class="cat-bar-pct">${c.share}%</span>
-                  <span class="cat-bar-sum">${c.amount}</span>
+                  <span class="cat-bar-sum">${escapeHtml(c.amount)}</span>
                 </div>
               </div>
               <div class="cat-track">
                 <div class="cat-fill" style="width:${widthPct}%; background:${color};"></div>
               </div>
+              ${avgMetaHtml}
             </div>
           `;
         }).join('');
