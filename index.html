@@ -1400,6 +1400,7 @@
         <select id="savTargetSelect" class="full-select">
           <option value="pillow">🛡️ Подушка</option>
           <option value="fund">✨ Фонд</option>
+          <option value="gifts">🎁 Подарки</option>
         </select>
 
         <div class="input-row">
@@ -1418,6 +1419,11 @@
 
       <div class="card" id="fundCard">
         <div class="card-title">✨ Фонд</div>
+        <div class="loading">Загрузка…</div>
+      </div>
+
+      <div class="card" id="giftsCard">
+        <div class="card-title">🎁 Подарки (конверт)</div>
         <div class="loading">Загрузка…</div>
       </div>
 
@@ -2497,6 +2503,10 @@
           expData = res.expenses;
           renderExpenses();
         }
+        if (res.savings) {
+          savData = res.savings;
+          renderSavings();
+        }
         saveLocalCache();
       } catch (err) {
         checkbox.checked = !checked;
@@ -2863,6 +2873,15 @@
         </div>
         <div class="piggy-sub">Вложено: ${f.base}${unallocText}</div>`;
 
+      const g = savData.gifts || { balance: '0 ₽', inTotal: '0 ₽', outTotal: '0 ₽' };
+      document.getElementById('giftsCard').innerHTML = `
+        <div class="card-title">🎁 Подарки (конверт)</div>
+        <div class="piggy-top">
+          <div class="piggy-bal">${g.balance}</div>
+          <div class="pay-date-pill">без %</div>
+        </div>
+        <div class="piggy-sub">Отложено: ${g.inTotal} · Потрачено: ${g.outTotal}</div>`;
+
       const goalsEl = document.getElementById('fundGoalsList');
       const goals = savData.goals || [];
       if (!goals.length) {
@@ -2891,7 +2910,7 @@
       } else {
         opsEl.innerHTML = ops.map(o => `
           <div class="recent-item">
-            <div class="recent-emoji">${o.target === 'pillow' ? '🛡️' : '✨'}</div>
+            <div class="recent-emoji">${o.target === 'pillow' ? '🛡️' : (o.target === 'gifts' ? '🎁' : '✨')}</div>
             <div class="recent-info">
               <div class="recent-cat">${escapeHtml(o.targetLabel)}${o.note ? ' · ' + escapeHtml(o.note) : ''}</div>
               <div class="recent-dt">${escapeHtml(o.date)}</div>
@@ -3006,7 +3025,7 @@
         saveLocalCache();
         amtEl.value = '';
         noteEl.value = '';
-        const label = target === 'pillow' ? 'Подушка' : 'Фонд';
+        const label = target === 'pillow' ? 'Подушка' : (target === 'gifts' ? 'Подарки' : 'Фонд');
         toast.textContent = isIn ? `✓ Пополнила «${label}»` : `✓ Записала снятие с «${label}»`;
         setTimeout(() => { toast.textContent = ''; }, 2500);
       } catch (err) {
