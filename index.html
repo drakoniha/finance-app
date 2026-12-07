@@ -467,12 +467,6 @@
       opacity: 0.65;
     }
 
-    canvas.bar-canvas {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-
     .summary-card {
       background: var(--card);
       border: 1.5px solid var(--border);
@@ -594,6 +588,101 @@
       height: 100%;
       border-radius: 99px;
       transition: width 0.35s ease;
+    }
+
+    /* Доска достижений (Ачивки) */
+    .ach-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .ach-counter {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--topup);
+      background: var(--topup-bg);
+      padding: 4px 10px;
+      border-radius: 12px;
+      white-space: nowrap;
+    }
+    .ach-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .ach-card {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      opacity: 0.72;
+      transition: opacity 0.2s ease;
+    }
+    .ach-card.unlocked {
+      background: var(--card);
+      border-color: var(--topup);
+      opacity: 1;
+      box-shadow: var(--shadow);
+    }
+    .ach-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .ach-icon {
+      font-size: 20px;
+      line-height: 1;
+    }
+    .ach-card:not(.unlocked) .ach-icon {
+      filter: grayscale(0.75);
+    }
+    .ach-check {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--topup);
+      background: var(--topup-bg);
+      padding: 2px 6px;
+      border-radius: 8px;
+    }
+    .ach-pct {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .ach-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+    }
+    .ach-desc {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.3;
+      flex: 1;
+    }
+    .ach-track {
+      width: 100%;
+      height: 5px;
+      background: var(--track);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+    .ach-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--primary);
+    }
+    .ach-card.unlocked .ach-fill {
+      background: var(--topup);
     }
 
     .piggy-top {
@@ -881,9 +970,15 @@
         <div class="cat-list" id="catLegend"><div class="loading">Загрузка…</div></div>
       </div>
 
-      <div class="card">
-        <div class="card-title">По месяцам: доступно vs потрачено</div>
-        <canvas id="barsCanvas" class="bar-canvas" width="680" height="400"></canvas>
+      <div class="card" id="achCard">
+        <div class="ach-head">
+          <div class="card-title" style="margin-bottom:0;">🏆 Достижения</div>
+          <div class="ach-counter" id="achCounter">0 из 14</div>
+        </div>
+        <div class="cat-track">
+          <div class="cat-fill" id="achTotalBar" style="width:0%; background:var(--topup);"></div>
+        </div>
+        <div class="ach-grid" id="achGrid"><div class="loading">Загрузка…</div></div>
       </div>
     </div>
 
@@ -1043,7 +1138,6 @@
         if (key === 'долг борису') return [20];
         if (key === 'кредит мужа (сбербанк)') return [7];
         if (key === 'рассрочка (супер сплит)') {
-          // В декабре 2026 и январе 2027 — 2 и 17 числа, дальше — только 2 число
           if ((year === 2026 && monthIdx === 11) || (year === 2027 && monthIdx === 0)) {
             return [2, 17];
           }
@@ -1052,7 +1146,6 @@
         return [];
       }
 
-      // Проверяем текущий месяц и следующие 3 месяца
       for (let offset = 0; offset <= 3; offset++) {
         const probe = new Date(today.getFullYear(), today.getMonth() + offset, 1);
         const y = probe.getFullYear();
@@ -1123,9 +1216,6 @@
       if (btn) btn.textContent = isDark ? '☀️' : '🌙';
       const meta = document.getElementById('metaThemeColor');
       if (meta) meta.setAttribute('content', isDark ? '#11131a' : '#4c5c92');
-      if (analData && !document.getElementById('screenAnal').classList.contains('hidden')) {
-        drawBarsChart(analData.monthly || []);
-      }
     }
 
     function initTheme() {
@@ -1212,8 +1302,8 @@
       document.getElementById('headerTitle').textContent = SCREEN_TITLES[name] || 'Финансы 2.0';
       document.getElementById('navDropdown').classList.add('hidden');
 
-      if (name === 'anal' && analData) {
-        drawBarsChart(analData.monthly || []);
+      if (name === 'anal') {
+        renderAchievements();
       }
       if (name === 'debt') {
         onDebtSelectChange();
@@ -1497,7 +1587,7 @@
       load(m, analData ? analData.selectedMonth : null);
     }
 
-    // === АНАЛИТИКА ===
+    // === АНАЛИТИКА И ДОСКА ДОСТИЖЕНИЙ ===
 
     function renderAnalyticsSummary() {
       if (!analData) return;
@@ -1572,6 +1662,160 @@
       }
     }
 
+    function renderAchievements() {
+      const gridEl = document.getElementById('achGrid');
+      const counterEl = document.getElementById('achCounter');
+      const totalBarEl = document.getElementById('achTotalBar');
+      if (!gridEl) return;
+
+      const debtPct = debtsData ? (Number(debtsData.totalPct) || 0) : 0;
+      const debtItems = (debtsData && debtsData.items) ? debtsData.items : [];
+      const debtJournal = (debtsData && debtsData.journal) ? debtsData.journal : [];
+      const closedCount = debtItems.filter(d => Number(d.remNum) <= 0).length;
+      const borisItem = debtItems.find(d => (d.name || '').toLowerCase().includes('борис'));
+      const borisPct = borisItem ? (Number(borisItem.pct) || 0) : 0;
+      const borisClosed = borisItem ? Number(borisItem.remNum) <= 0 : false;
+      const allDebtsClosed = debtsData && Number(debtsData.totalRemNum) <= 0;
+
+      const pillowBal = savData && savData.pillow ? (Number(savData.pillow.balanceNum) || 0) : 0;
+      const fundBal = savData && savData.fund ? (Number(savData.fund.balanceNum) || 0) : 0;
+      const totalSav = pillowBal + fundBal;
+      const goals = (savData && savData.goals) ? savData.goals : [];
+      const maxGoalPct = goals.length ? Math.max(...goals.map(g => Number(g.pct) || 0)) : 0;
+
+      const availNum = analData ? parseAmountText(analData.totalAvail) : 0;
+      const spentNum = analData ? (Number(analData.totalSpentNum) || parseAmountText(analData.totalSpent)) : 0;
+      const cycleInPlus = availNum > 0 && spentNum > 0 && spentNum <= availNum;
+      const cats = (analData && analData.categories) ? analData.categories : [];
+      const hasMp = cats.some(c => {
+        const n = (c.name || '').toLowerCase();
+        return n.includes('маркетплейс') || n.includes('wb') || n.includes('ozon');
+      });
+      const noMpInCycle = analData && spentNum > 0 && !hasMp;
+
+      const list = [
+        {
+          icon: '🏁',
+          title: 'Первый шаг',
+          desc: 'Внесён первый платёж в журнал долгов',
+          unlocked: debtJournal.length > 0,
+          pct: debtJournal.length > 0 ? 100 : 0
+        },
+        {
+          icon: '📉',
+          title: 'Минус 10%',
+          desc: 'Погашено 10% от общего долга',
+          unlocked: debtPct >= 10,
+          pct: Math.min(100, Math.round((debtPct / 10) * 100))
+        },
+        {
+          icon: '🔥',
+          title: 'Четверть пути',
+          desc: 'Погашено 25% от общего долга',
+          unlocked: debtPct >= 25,
+          pct: Math.min(100, Math.round((debtPct / 25) * 100))
+        },
+        {
+          icon: '⛰️',
+          title: 'Экватор',
+          desc: 'Половина всех долгов позади',
+          unlocked: debtPct >= 50,
+          pct: Math.min(100, Math.round((debtPct / 50) * 100))
+        },
+        {
+          icon: '🎯',
+          title: 'Первый закрытый',
+          desc: 'Один из кредитов доведён до 0 ₽',
+          unlocked: closedCount > 0,
+          pct: closedCount > 0 ? 100 : Math.min(99, Math.round(Math.max(0, ...debtItems.map(d => Number(d.pct) || 0))))
+        },
+        {
+          icon: '🤝',
+          title: 'Расчёт с Борисом',
+          desc: 'Личный долг полностью закрыт',
+          unlocked: borisClosed,
+          pct: borisClosed ? 100 : Math.min(99, Math.round(borisPct))
+        },
+        {
+          icon: '🕊️',
+          title: 'Полная свобода',
+          desc: 'Общий остаток всех долгов — 0 ₽',
+          unlocked: Boolean(allDebtsClosed),
+          pct: allDebtsClosed ? 100 : Math.min(99, Math.round(debtPct))
+        },
+        {
+          icon: '🛡️',
+          title: 'Подушка 50к',
+          desc: 'Накоплено 50 000 ₽ в Подушке',
+          unlocked: pillowBal >= 50000,
+          pct: Math.min(100, Math.round((pillowBal / 50000) * 100))
+        },
+        {
+          icon: '🏰',
+          title: 'Подушка 100к',
+          desc: 'Накоплено 100 000 ₽ в Подушке',
+          unlocked: pillowBal >= 100000,
+          pct: Math.min(100, Math.round((pillowBal / 100000) * 100))
+        },
+        {
+          icon: '💎',
+          title: 'Свои 100к',
+          desc: 'В Подушке и Фонде вместе 100 000 ₽',
+          unlocked: totalSav >= 100000,
+          pct: Math.min(100, Math.round((totalSav / 100000) * 100))
+        },
+        {
+          icon: '✨',
+          title: 'Первая мечта',
+          desc: 'Создан первый конверт-цель в Фонде',
+          unlocked: goals.length > 0,
+          pct: goals.length > 0 ? 100 : 0
+        },
+        {
+          icon: '🎉',
+          title: 'Цель собрана',
+          desc: 'Конверт в Фонде заполнен на 100%',
+          unlocked: maxGoalPct >= 100,
+          pct: Math.min(100, Math.round(maxGoalPct))
+        },
+        {
+          icon: '💚',
+          title: 'Цикл в плюсе',
+          desc: 'Траты цикла не превышают бюджет',
+          unlocked: cycleInPlus,
+          pct: cycleInPlus ? 100 : 0
+        },
+        {
+          icon: '🛍️',
+          title: 'Без маркетплейсов',
+          desc: '0 ₽ на маркетплейсы в этом цикле',
+          unlocked: Boolean(noMpInCycle),
+          pct: noMpInCycle ? 100 : 0
+        }
+      ];
+
+      const unlockedCount = list.filter(a => a.unlocked).length;
+      const totalPct = Math.round((unlockedCount / list.length) * 100);
+      counterEl.textContent = `${unlockedCount} из ${list.length}`;
+      totalBarEl.style.width = `${totalPct}%`;
+
+      gridEl.innerHTML = list.map(a => `
+        <div class="ach-card ${a.unlocked ? 'unlocked' : ''}">
+          <div class="ach-top">
+            <span class="ach-icon">${a.icon}</span>
+            ${a.unlocked
+              ? '<span class="ach-check">✓</span>'
+              : `<span class="ach-pct">${a.pct}%</span>`}
+          </div>
+          <div class="ach-title">${escapeHtml(a.title)}</div>
+          <div class="ach-desc">${escapeHtml(a.desc)}</div>
+          <div class="ach-track">
+            <div class="ach-fill" style="width:${a.unlocked ? 100 : a.pct}%;"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
     function renderAnalytics() {
       if (!analData) return;
       const sel = document.getElementById('analMonthSelect');
@@ -1616,7 +1860,7 @@
         }).join('');
       }
 
-      drawBarsChart(analData.monthly || []);
+      renderAchievements();
     }
 
     async function changeAnalyticsMonth() {
@@ -1629,78 +1873,6 @@
       } catch (err) {
         document.getElementById('catLegend').innerHTML = `<div class="loading">Ошибка: ${err.message}</div>`;
       }
-    }
-
-    function drawBarsChart(series) {
-      const canvas = document.getElementById('barsCanvas');
-      const ctx = canvas.getContext('2d');
-      const w = canvas.width;
-      const h = canvas.height;
-      ctx.clearRect(0, 0, w, h);
-
-      const isDark = document.body.classList.contains('dark');
-      const textColor = isDark ? '#eef1fa' : '#1f2433';
-      const mutedColor = isDark ? '#9aa2bc' : '#6e768f';
-      const axisColor = isDark ? '#2a3042' : '#e6e8f2';
-      const availColor = isDark ? '#323e61' : '#c8cef4';
-      const spentColor = isDark ? '#7d95e6' : '#4c5c92';
-
-      if (!series || !series.length) {
-        ctx.fillStyle = mutedColor;
-        ctx.font = '600 20px -apple-system, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('Недостаточно данных по месяцам', w / 2, h / 2);
-        return;
-      }
-
-      ctx.font = '600 17px -apple-system, sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillStyle = availColor;
-      ctx.fillRect(24, 14, 18, 18);
-      ctx.fillStyle = textColor;
-      ctx.fillText('Доступно', 48, 29);
-
-      ctx.fillStyle = spentColor;
-      ctx.fillRect(160, 14, 18, 18);
-      ctx.fillStyle = textColor;
-      ctx.fillText('Потрачено', 184, 29);
-
-      const topPad = 62;
-      const bottomPad = 46;
-      const chartH = h - topPad - bottomPad;
-      const maxVal = Math.max(1000, ...series.map(d => Math.max(d.availNum, d.spentNum)));
-
-      ctx.strokeStyle = axisColor;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(20, topPad + chartH);
-      ctx.lineTo(w - 20, topPad + chartH);
-      ctx.stroke();
-
-      const slotW = (w - 40) / series.length;
-      const barW = Math.min(36, slotW * 0.28);
-
-      series.forEach((d, i) => {
-        const centerX = 20 + slotW * (i + 0.5);
-        const availH = Math.max(4, (d.availNum / maxVal) * chartH);
-        const spentH = Math.max(4, (d.spentNum / maxVal) * chartH);
-        const baseY = topPad + chartH;
-
-        ctx.fillStyle = availColor;
-        ctx.fillRect(centerX - barW - 3, baseY - availH, barW, availH);
-
-        ctx.fillStyle = spentColor;
-        ctx.fillRect(centerX + 3, baseY - spentH, barW, spentH);
-
-        ctx.fillStyle = textColor;
-        ctx.font = 'bold 14px -apple-system, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(`${Math.round(d.spentNum / 1000 * 10) / 10}к`, centerX + 3 + barW / 2, baseY - spentH - 8);
-
-        ctx.fillStyle = mutedColor;
-        ctx.font = '600 16px -apple-system, sans-serif';
-        ctx.fillText(d.shortLabel, centerX, h - 16);
-      });
     }
 
     // === КОПИЛКИ: ОПЕРАЦИИ, СВЕРКА С БАНКОМ И ЦЕЛИ ФОНДА ===
@@ -1790,6 +1962,8 @@
           </div>
         `).join('');
       }
+
+      renderAchievements();
     }
 
     async function submitPillowFact() {
@@ -2018,6 +2192,8 @@
           </div>
         `).join('');
       }
+
+      renderAchievements();
     }
 
     async function deleteDebtItem(rowNum, amtStr, nameStr, btn) {
