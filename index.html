@@ -957,6 +957,212 @@
     }
 
     .loading { text-align: center; padding: 32px 0; color: var(--muted); font-size: 14px; }
+
+    /* === ИНВЕСТИЦИИ: ПОРТФЕЛИ И ЭКСПЕРИМЕНТ === */
+    .inv-toolbar {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .inv-hero-btn {
+      flex: 1;
+      min-width: 90px;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      padding: 9px 10px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: center;
+    }
+    .inv-hero-btn:active { background: rgba(255,255,255,0.28); }
+    .inv-hero-btn:disabled { opacity: 0.55; cursor: default; }
+    .subtabs-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .subtabs-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .subtab {
+      border: none;
+      padding: 9px 6px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--soft);
+      color: var(--primary);
+      cursor: pointer;
+      text-align: center;
+    }
+    .subtab.active { background: #4c5c92; color: #fff; }
+    body.dark .subtab.active { background: #5a6eb0; }
+
+    /* Сворачиваемые счета-аккордеоны */
+    .acc-card {
+      background: var(--card);
+      border-radius: 16px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .acc-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .acc-head:active { background: var(--bg); }
+    .acc-left { min-width: 0; }
+    .acc-name { font-size: 15px; font-weight: 700; color: var(--text); }
+    .acc-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .acc-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .acc-sum { font-size: 15px; font-weight: 800; color: var(--primary); text-align: right; }
+    .acc-arrow { font-size: 12px; color: var(--muted); transition: transform 0.2s ease; }
+    .acc-arrow.open { transform: rotate(180deg); }
+    .acc-body {
+      padding: 0 14px 12px;
+      border-top: 1px solid var(--border);
+    }
+    .pos-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .pos-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .pos-info { min-width: 0; flex: 1; }
+    .pos-name { font-size: 14px; font-weight: 600; color: var(--text); }
+    .pos-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .pos-right { text-align: right; flex-shrink: 0; }
+    .pos-val { font-size: 14px; font-weight: 700; color: var(--text); }
+    .pos-qty { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .rebal-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 8px;
+      background: var(--topup-bg);
+      color: var(--topup);
+    }
+    .rebal-tag.sell {
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+    .rebal-tag.hold {
+      background: var(--soft);
+      color: var(--primary);
+    }
+
+    .cal-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+    .cal-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .cal-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .cal-sum { font-weight: 700; color: var(--topup); white-space: nowrap; text-align: right; }
+
+    .plan-card {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .plan-card:last-child { border-bottom: none; padding-bottom: 0; }
+    .plan-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .plan-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .plan-check input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--topup);
+    }
+    .plan-lines {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+    .plan-lines b { color: var(--text); }
+
+    /* Модальные окна для операций и переводов */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 19, 26, 0.55);
+      z-index: 200;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 10px;
+    }
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: var(--menu-shadow);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .preview-box {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+    }
+    .preview-val { font-size: 16px; font-weight: 800; color: var(--primary); }
+    .preview-val.pos { color: var(--topup); }
+    .preview-val.neg { color: var(--warn); }
+
   </style>
 </head>
 <body>
@@ -977,6 +1183,8 @@
         <button class="menu-item" id="navAnal" onclick="switchScreen('anal')">📊 Аналитика</button>
         <button class="menu-item" id="navSav" onclick="switchScreen('sav')">🏦 Копилка</button>
         <button class="menu-item" id="navDebt" onclick="switchScreen('debt')">💳 Долги</button>
+        <button class="menu-item" id="navPort" onclick="switchScreen('port')">📈 Портфели</button>
+        <button class="menu-item" id="navExpPort" onclick="switchScreen('expport')">🧪 Эксперимент</button>
       </div>
     </div>
 
@@ -1241,6 +1449,268 @@
         <div id="debtJournalList"><div class="loading">Загрузка…</div></div>
       </div>
     </div>
+
+    <!-- ЭКРАН 6: ПОРТФЕЛИ -->
+    <div id="screenPort" class="screen hidden">
+      <div class="hero">
+        <div class="hero-label">Общий капитал портфелей</div>
+        <div class="hero-top">
+          <div class="hero-val" id="portTotal">—</div>
+          <div class="day-pill" id="portCountBadge">—</div>
+        </div>
+        <div class="hero-sub" id="portPricesInfo">Загружаю данные…</div>
+        <div class="inv-toolbar">
+          <button class="inv-hero-btn" onclick="openInvOpModal('portfolio')">+ Операция</button>
+          <button class="inv-hero-btn" onclick="openTransferModal()">⇄ Перевод</button>
+          <button class="inv-hero-btn" id="btnPortPrices" onclick="refreshPrices('portfolio')">↻ Цены</button>
+        </div>
+      </div>
+
+      <div class="subtabs-3">
+        <button class="subtab active" id="portTabSum" onclick="switchPortTab('sum')">Сводка</button>
+        <button class="subtab" id="portTabPos" onclick="switchPortTab('pos')">Позиции</button>
+        <button class="subtab" id="portTabCal" onclick="switchPortTab('cal')">Календарь</button>
+      </div>
+
+      <div id="portPaneSum">
+        <div class="card">
+          <div class="card-title">⚖️ Трекер ребалансировки</div>
+          <div id="portRebalList"><div class="loading">Загрузка…</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">📈 Динамика роста</div>
+          <div id="portGrowthBox"><div class="loading">Загрузка…</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">🧾 Последние операции</div>
+          <div id="portJournalList"><div class="loading">Загрузка…</div></div>
+        </div>
+      </div>
+
+      <div id="portPanePos" class="hidden">
+        <div id="portAccountsList"><div class="loading">Загрузка позиций…</div></div>
+      </div>
+
+      <div id="portPaneCal" class="hidden">
+        <div class="top-bar">
+          <div class="title">Год выплат</div>
+          <select id="portCalYear" onchange="renderPortfolioCalendar()">
+            <option value="all">Все годы</option>
+            <option value="2027">2027</option>
+            <option value="2028">2028</option>
+            <option value="2029">2029</option>
+          </select>
+        </div>
+        <div class="kpis">
+          <div class="kpi">
+            <div class="kpi-label">Всего за 3 года</div>
+            <div class="kpi-val" id="portCal3y">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">В среднем в месяц</div>
+            <div class="kpi-val" id="portCalAvg">—</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">📅 Выплаты по месяцам</div>
+          <div id="portCalList"><div class="loading">Загрузка…</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ЭКРАН 7: ЭКСПЕРИМЕНТ -->
+    <div id="screenExpPort" class="screen hidden">
+      <div class="hero">
+        <div class="hero-label">Экспериментальный портфель (ИИС-3)</div>
+        <div class="hero-top">
+          <div class="hero-val" id="expPortTotal">—</div>
+          <div class="day-pill" id="expPortCountBadge">—</div>
+        </div>
+        <div class="hero-sub" id="expPortPricesInfo">Загружаю данные…</div>
+        <div class="inv-toolbar">
+          <button class="inv-hero-btn" onclick="openInvOpModal('experiment')">+ Операция</button>
+          <button class="inv-hero-btn" id="btnExpPrices" onclick="refreshPrices('experiment')">↻ Цены</button>
+        </div>
+      </div>
+
+      <div class="subtabs-4">
+        <button class="subtab active" id="expTabSum" onclick="switchExpTab('sum')">Сводка</button>
+        <button class="subtab" id="expTabPos" onclick="switchExpTab('pos')">Позиции</button>
+        <button class="subtab" id="expTabCal" onclick="switchExpTab('cal')">Календарь</button>
+        <button class="subtab" id="expTabPlan" onclick="switchExpTab('plan')">План</button>
+      </div>
+
+      <div id="expPaneSum">
+        <div class="card">
+          <div class="card-title">📊 Ключевые метрики</div>
+          <div class="summary-grid" id="expMetricsList"><div class="loading">Загрузка…</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">⚖️ Факт vs Цель (60/25/10/5)</div>
+          <div id="expRebalList"><div class="loading">Загрузка…</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">🧾 Последние операции</div>
+          <div id="expJournalList"><div class="loading">Загрузка…</div></div>
+        </div>
+      </div>
+
+      <div id="expPanePos" class="hidden">
+        <div class="card">
+          <div class="card-title">📦 Открытые позиции</div>
+          <div id="expPositionsList"><div class="loading">Загрузка…</div></div>
+        </div>
+      </div>
+
+      <div id="expPaneCal" class="hidden">
+        <div class="top-bar">
+          <div class="title">Год выплат</div>
+          <select id="expCalYear" onchange="renderExpCalendar()">
+            <option value="all">Все годы</option>
+            <option value="2027">2027</option>
+            <option value="2028">2028</option>
+            <option value="2029">2029</option>
+          </select>
+        </div>
+        <div class="kpis">
+          <div class="kpi">
+            <div class="kpi-label">Прогноз (3 года)</div>
+            <div class="kpi-val" id="expCal3y">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Среднее в месяц</div>
+            <div class="kpi-val" id="expCalAvg">—</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">📅 Помесячный календарь (План / Факт)</div>
+          <div id="expCalList"><div class="loading">Загрузка…</div></div>
+        </div>
+      </div>
+
+      <div id="expPanePlan" class="hidden">
+        <div class="card">
+          <div class="card-title">📝 План покупок по месяцам</div>
+          <div class="toast" id="expPlanToast" style="margin-top:0; margin-bottom:6px;"></div>
+          <div id="expPlanList"><div class="loading">Загрузка…</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- МОДАЛКА: НОВАЯ ИНВЕСТ-ОПЕРАЦИЯ -->
+    <div id="invOpModal" class="modal-backdrop hidden" onclick="closeModalsOnBackdrop(event, 'invOpModal')">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <div class="modal-title" id="invOpModalTitle">Новая операция</div>
+          <button class="action-btn del-btn" onclick="closeInvModals()">✕</button>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Тип операции</label>
+          <select id="invOpType" class="full-select" style="margin-bottom:0;" onchange="onInvOpTypeChange()">
+            <option value="Покупка">📈 Покупка</option>
+            <option value="Продажа">📉 Продажа</option>
+            <option value="Пополнение">➕ Пополнение счёта</option>
+            <option value="Вывод">➖ Вывод со счёта</option>
+            <option value="Купон">💵 Купон</option>
+            <option value="Дивиденд">💰 Дивиденд</option>
+            <option value="Амортизация">🔄 Амортизация / Погашение</option>
+            <option value="Корректировка кэша">⚖️ Корректировка кэша (RUB)</option>
+          </select>
+        </div>
+
+        <div class="field-group" id="invAccGroup">
+          <label class="field-label">Счёт</label>
+          <select id="invOpAccount" class="full-select" style="margin-bottom:0;" onchange="populateInvTickerSelect()"></select>
+        </div>
+
+        <div id="invSecGroup">
+          <div class="field-group">
+            <label class="field-label">Бумага</label>
+            <select id="invOpTickerSel" class="full-select" style="margin-bottom:0;" onchange="onInvTickerSelectChange()"></select>
+          </div>
+          <div id="invNewSecFields" class="hidden">
+            <div class="input-row-equal">
+              <input type="text" id="invNewTicker" placeholder="Тикер / ISIN">
+              <input type="text" id="invNewName" placeholder="Название бумаги">
+            </div>
+            <select id="invNewClass" class="full-select"></select>
+          </div>
+        </div>
+
+        <div id="invTradeFields">
+          <div class="input-row-equal">
+            <div class="field-group" style="margin-bottom:0;">
+              <label class="field-label">Количество, шт.</label>
+              <input type="number" inputmode="decimal" id="invOpQty" placeholder="1" oninput="updateInvPreview()">
+            </div>
+            <div class="field-group" style="margin-bottom:0;">
+              <label class="field-label">Цена за 1 шт., ₽</label>
+              <input type="number" inputmode="decimal" id="invOpPrice" placeholder="0,00" oninput="updateInvPreview()">
+            </div>
+          </div>
+          <div class="input-row-equal" style="margin-top:8px;">
+            <div class="field-group" style="margin-bottom:0;">
+              <label class="field-label">Комиссия, ₽</label>
+              <input type="number" inputmode="decimal" id="invOpComm" placeholder="0" value="0" oninput="updateInvPreview()">
+            </div>
+            <div class="field-group" style="margin-bottom:0;">
+              <label class="field-label">НКД, ₽</label>
+              <input type="number" inputmode="decimal" id="invOpNkd" placeholder="0" value="0" oninput="updateInvPreview()">
+            </div>
+          </div>
+        </div>
+
+        <div id="invAmountField" class="field-group hidden">
+          <label class="field-label" id="invAmountLabel">Сумма, ₽</label>
+          <input type="number" inputmode="decimal" id="invOpAmount" placeholder="0,00" oninput="updateInvPreview()">
+        </div>
+
+        <div class="field-group" style="margin-top:8px;">
+          <label class="field-label">Комментарий (необязательно)</label>
+          <input type="text" id="invOpNote" placeholder="Комментарий">
+        </div>
+
+        <div class="preview-box" id="invPreviewBox">
+          <span>Итого по счёту (RUB):</span>
+          <span class="preview-val" id="invPreviewVal">0,00 ₽</span>
+        </div>
+
+        <button class="btn-primary" id="btnSaveInvOp" onclick="submitInvOp()">Сохранить операцию</button>
+        <div class="toast" id="invOpToast"></div>
+      </div>
+    </div>
+
+    <!-- МОДАЛКА: ПЕРЕВОД МЕЖДУ СЧЕТАМИ (RUB) -->
+    <div id="invTransferModal" class="modal-backdrop hidden" onclick="closeModalsOnBackdrop(event, 'invTransferModal')">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <div class="modal-title">⇄ Перевод между счетами (RUB)</div>
+          <button class="action-btn del-btn" onclick="closeInvModals()">✕</button>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Откуда</label>
+          <select id="trFromAcc" class="full-select" style="margin-bottom:0;"></select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Куда</label>
+          <select id="trToAcc" class="full-select" style="margin-bottom:0;"></select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Сумма перевода, ₽</label>
+          <input type="number" inputmode="decimal" id="trAmount" placeholder="0,00">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Комментарий (необязательно)</label>
+          <input type="text" id="trNote" placeholder="Например: на докупку ОФЗ">
+        </div>
+
+        <button class="btn-primary" id="btnSaveTransfer" onclick="submitTransfer()">Перевести</button>
+        <div class="toast" id="trToast"></div>
+      </div>
+    </div>
+
   </div>
 
   <script>
@@ -2673,6 +3143,603 @@
       } finally {
         btn.disabled = false;
         btn.textContent = 'Записать платёж';
+      }
+    }
+
+
+    // === ИНВЕСТИЦИИ: ПОРТФЕЛИ И ЭКСПЕРИМЕНТ ===
+    const INV_CACHE_KEY = 'fin_inv_cache_v1';
+    let portData = null;
+    let expPortData = null;
+    let activeInvScope = 'portfolio';
+    let openPortAccounts = {};
+
+    SCREEN_TITLES.port = '📈 Портфели';
+    SCREEN_TITLES.expport = '🧪 Эксперимент';
+
+    const _origSwitchScreen = switchScreen;
+    switchScreen = function(name) {
+      document.getElementById('screenPort').classList.toggle('hidden', name !== 'port');
+      document.getElementById('screenExpPort').classList.toggle('hidden', name !== 'expport');
+      document.getElementById('navPort').classList.toggle('active', name === 'port');
+      document.getElementById('navExpPort').classList.toggle('active', name === 'expport');
+      _origSwitchScreen(name);
+
+      if (name === 'port') loadPortfolio();
+      if (name === 'expport') loadExperiment();
+    };
+
+    function formatRubExactJs(num) {
+      const val = Number(num) || 0;
+      const sign = val < 0 ? '−' : '';
+      const fixed = Math.abs(val).toFixed(2);
+      const parts = fixed.split('.');
+      const intStr = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      return `${sign}${intStr},${parts[1]} ₽`;
+    }
+
+    function saveInvCache() {
+      try {
+        localStorage.setItem(INV_CACHE_KEY, JSON.stringify({ port: portData, exp: expPortData }));
+      } catch (err) {}
+    }
+
+    function restoreInvCache() {
+      try {
+        const raw = localStorage.getItem(INV_CACHE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.port) { portData = parsed.port; renderPortfolio(); }
+        if (parsed.exp) { expPortData = parsed.exp; renderExperiment(); }
+      } catch (err) {}
+    }
+    restoreInvCache();
+
+    async function loadPortfolio() {
+      if (portData) renderPortfolio();
+      setSyncing(true);
+      try {
+        portData = await apiCall({ action: 'portfolio' });
+        renderPortfolio();
+        saveInvCache();
+      } catch (err) {
+        if (!portData) {
+          document.getElementById('portPricesInfo').textContent = 'Ошибка: ' + err.message;
+        }
+      } finally {
+        setSyncing(false);
+      }
+    }
+
+    async function loadExperiment() {
+      if (expPortData) renderExperiment();
+      setSyncing(true);
+      try {
+        expPortData = await apiCall({ action: 'experiment' });
+        renderExperiment();
+        saveInvCache();
+      } catch (err) {
+        if (!expPortData) {
+          document.getElementById('expPortPricesInfo').textContent = 'Ошибка: ' + err.message;
+        }
+      } finally {
+        setSyncing(false);
+      }
+    }
+
+    function switchPortTab(tab) {
+      document.getElementById('portPaneSum').classList.toggle('hidden', tab !== 'sum');
+      document.getElementById('portPanePos').classList.toggle('hidden', tab !== 'pos');
+      document.getElementById('portPaneCal').classList.toggle('hidden', tab !== 'cal');
+      document.getElementById('portTabSum').classList.toggle('active', tab === 'sum');
+      document.getElementById('portTabPos').classList.toggle('active', tab === 'pos');
+      document.getElementById('portTabCal').classList.toggle('active', tab === 'cal');
+    }
+
+    function switchExpTab(tab) {
+      document.getElementById('expPaneSum').classList.toggle('hidden', tab !== 'sum');
+      document.getElementById('expPanePos').classList.toggle('hidden', tab !== 'pos');
+      document.getElementById('expPaneCal').classList.toggle('hidden', tab !== 'cal');
+      document.getElementById('expPanePlan').classList.toggle('hidden', tab !== 'plan');
+      document.getElementById('expTabSum').classList.toggle('active', tab === 'sum');
+      document.getElementById('expTabPos').classList.toggle('active', tab === 'pos');
+      document.getElementById('expTabCal').classList.toggle('active', tab === 'cal');
+      document.getElementById('expTabPlan').classList.toggle('active', tab === 'plan');
+    }
+
+    function toggleAcc(idx) {
+      openPortAccounts[idx] = !openPortAccounts[idx];
+      const body = document.getElementById('accBody_' + idx);
+      const arrow = document.getElementById('accArrow_' + idx);
+      if (body) body.classList.toggle('hidden', !openPortAccounts[idx]);
+      if (arrow) arrow.classList.toggle('open', Boolean(openPortAccounts[idx]));
+    }
+
+    function renderRebalHtml(list) {
+      if (!list || !list.length) return '<div class="debt-sub">Нет данных ребалансировки</div>';
+      return list.map(r => {
+        const recLow = (r.rec || '').toLowerCase();
+        const tagCls = recLow.includes('сократ') ? 'sell' : (recLow.includes('держ') ? 'hold' : '');
+        return `
+          <div class="pos-row">
+            <div class="pos-info">
+              <div class="pos-name">${escapeHtml(r.name)}</div>
+              <div class="pos-sub">Факт: ${r.curPct}% · Цель: ${r.tgtPct}% · ${escapeHtml(r.curSum)}</div>
+            </div>
+            <div class="pos-right">
+              <div class="pos-val">${escapeHtml(r.diffRub)}</div>
+              <div style="margin-top:3px;"><span class="rebal-tag ${tagCls}">${escapeHtml(r.rec)}</span></div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderInvJournalHtml(list) {
+      if (!list || !list.length) return '<div class="debt-sub">Операций пока нет</div>';
+      return list.map(j => `
+        <div class="recent-item">
+          <div class="recent-info">
+            <div class="recent-cat">${escapeHtml(j.op)} · ${escapeHtml(j.asset)}${j.qty ? ' (' + j.qty + ' шт.)' : ''}</div>
+            <div class="recent-dt">${escapeHtml(j.date)} · ${escapeHtml(j.account)}${j.note ? ' · ' + escapeHtml(j.note) : ''}</div>
+          </div>
+          <div class="recent-amt" style="color:${j.sumNum >= 0 ? 'var(--topup)' : 'var(--text)'}">${escapeHtml(j.sum)}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderPortfolio() {
+      if (!portData) return;
+      document.getElementById('portTotal').textContent = portData.total || '—';
+      document.getElementById('portCountBadge').textContent = `${portData.positionsCount || 0} поз.`;
+      document.getElementById('portPricesInfo').textContent = portData.lastPricesAt
+        ? `Цены обновлены: ${portData.lastPricesAt}`
+        : 'Нажми «↻ Цены», чтобы обновить котировки с MOEX';
+
+      document.getElementById('portRebalList').innerHTML = renderRebalHtml(portData.rebalancing);
+
+      const gr = portData.growth || {};
+      const grEl = document.getElementById('portGrowthBox');
+      let grHtml = `
+        <div class="summary-grid" style="margin-bottom:10px;">
+          <div class="summary-row"><span class="summary-lbl">Накопленный приток</span><span class="summary-val">${escapeHtml(gr.totalInflow || '—')}</span></div>
+          <div class="summary-row"><span class="summary-lbl">Реальный рост (P&L)</span><span class="summary-val ${gr.pnlNum >= 0 ? 'pos' : 'neg'}">${escapeHtml(gr.pnl || '—')} ${gr.yieldPct ? '(' + escapeHtml(gr.yieldPct) + ')' : ''}</span></div>
+        </div>`;
+      if (gr.months && gr.months.length) {
+        grHtml += gr.months.slice(-6).reverse().map(m => `
+          <div class="cal-row">
+            <div><b>${escapeHtml(m.period)}</b><div class="cal-sub">Приток: ${escapeHtml(m.inflow)} · Капитал: ${escapeHtml(m.cap)}</div></div>
+            <div class="cal-sum" style="color:${m.pnlNum >= 0 ? 'var(--topup)' : 'var(--warn)'}">${escapeHtml(m.pnl)}<div class="cal-sub">${escapeHtml(m.retPct)}</div></div>
+          </div>
+        `).join('');
+      }
+      grEl.innerHTML = grHtml;
+
+      document.getElementById('portJournalList').innerHTML = renderInvJournalHtml(portData.journal);
+
+      // Сворачиваемые счета-аккордеоны
+      const accEl = document.getElementById('portAccountsList');
+      const accs = portData.accounts || [];
+      if (!accs.length) {
+        accEl.innerHTML = '<div class="card"><div class="loading">Нет открытых позиций</div></div>';
+      } else {
+        accEl.innerHTML = accs.map((acc, idx) => {
+          const isOpen = Boolean(openPortAccounts[idx]);
+          const itemsHtml = acc.items.map(it => `
+            <div class="pos-row">
+              <div class="pos-info">
+                <div class="pos-name">${escapeHtml(it.name)}</div>
+                <div class="pos-sub">${escapeHtml(it.ticker)} · ${escapeHtml(it.assetClass)} · ${escapeHtml(it.price)}${it.nkdNum > 0 ? ' + НКД ' + escapeHtml(it.nkd) : ''}</div>
+              </div>
+              <div class="pos-right">
+                <div class="pos-val">${escapeHtml(it.value)}</div>
+                <div class="pos-qty">${it.qty} шт.</div>
+              </div>
+            </div>
+          `).join('');
+          return `
+            <div class="acc-card">
+              <div class="acc-head" onclick="toggleAcc(${idx})">
+                <div class="acc-left">
+                  <div class="acc-name">${escapeHtml(acc.name)}</div>
+                  <div class="acc-meta">${acc.count} поз. · ${acc.share}% портфеля</div>
+                </div>
+                <div class="acc-right">
+                  <div class="acc-sum">${escapeHtml(acc.total)}</div>
+                  <span class="acc-arrow ${isOpen ? 'open' : ''}" id="accArrow_${idx}">▼</span>
+                </div>
+              </div>
+              <div class="acc-body ${isOpen ? '' : 'hidden'}" id="accBody_${idx}">${itemsHtml}</div>
+            </div>`;
+        }).join('');
+      }
+
+      renderPortfolioCalendar();
+    }
+
+    function renderPortfolioCalendar() {
+      if (!portData || !portData.calendar) return;
+      const cal = portData.calendar;
+      document.getElementById('portCal3y').textContent = cal.total3y || '—';
+      document.getElementById('portCalAvg').textContent = cal.avgMonth || '—';
+
+      const yr = document.getElementById('portCalYear').value;
+      const list = (cal.months || []).filter(m => yr === 'all' || m.year === yr);
+      const el = document.getElementById('portCalList');
+      if (!list.length) {
+        el.innerHTML = '<div class="debt-sub">Нет выплат за выбранный период</div>';
+        return;
+      }
+      el.innerHTML = list.map(m => `
+        <div class="cal-row">
+          <div>
+            <b>${escapeHtml(m.label)}</b>
+            <div class="cal-sub">Купоны/див.: ${escapeHtml(m.coupons)} · Погаш.: ${escapeHtml(m.redemptions)}</div>
+          </div>
+          <div class="cal-sum">${escapeHtml(m.total)}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderExperiment() {
+      if (!expPortData) return;
+      document.getElementById('expPortTotal').textContent = expPortData.total || '—';
+      document.getElementById('expPortCountBadge').textContent = `${expPortData.positionsCount || 0} поз.`;
+      document.getElementById('expPortPricesInfo').textContent = expPortData.lastPricesAt
+        ? `Цены обновлены: ${expPortData.lastPricesAt}`
+        : 'Нажми «↻ Цены», чтобы обновить котировки с MOEX';
+
+      const mEl = document.getElementById('expMetricsList');
+      const metrics = expPortData.metrics || [];
+      mEl.innerHTML = metrics.length
+        ? metrics.map(m => `<div class="summary-row"><span class="summary-lbl">${escapeHtml(m.label)}</span><span class="summary-val">${escapeHtml(m.value)}</span></div>`).join('')
+        : '<div class="debt-sub">Нет метрик</div>';
+
+      document.getElementById('expRebalList').innerHTML = renderRebalHtml(expPortData.rebalancing);
+      document.getElementById('expJournalList').innerHTML = renderInvJournalHtml(expPortData.journal);
+
+      const posEl = document.getElementById('expPositionsList');
+      const positions = expPortData.positions || [];
+      posEl.innerHTML = positions.length
+        ? positions.map(it => `
+          <div class="pos-row">
+            <div class="pos-info">
+              <div class="pos-name">${escapeHtml(it.name)}</div>
+              <div class="pos-sub">${escapeHtml(it.ticker)} · ${escapeHtml(it.assetClass)} · ${escapeHtml(it.price)}${it.nkdNum > 0 ? ' + НКД ' + escapeHtml(it.nkd) : ''}</div>
+            </div>
+            <div class="pos-right">
+              <div class="pos-val">${escapeHtml(it.value)}</div>
+              <div class="pos-qty">${it.qty} шт.</div>
+            </div>
+          </div>`).join('')
+        : '<div class="debt-sub">Нет открытых позиций</div>';
+
+      renderExpCalendar();
+      renderExpPlan();
+    }
+
+    function renderExpCalendar() {
+      if (!expPortData || !expPortData.calendar) return;
+      const cal = expPortData.calendar;
+      document.getElementById('expCal3y').textContent = cal.total3y || '—';
+      document.getElementById('expCalAvg').textContent = cal.avgMonth || '—';
+
+      const yr = document.getElementById('expCalYear').value;
+      const list = (cal.months || []).filter(m => yr === 'all' || m.year === yr);
+      const el = document.getElementById('expCalList');
+      if (!list.length) {
+        el.innerHTML = '<div class="debt-sub">Нет выплат за выбранный период</div>';
+        return;
+      }
+      el.innerHTML = list.map(m => `
+        <div class="cal-row">
+          <div>
+            <b>${escapeHtml(m.label)}</b>
+            <div class="cal-sub">Куп: ${escapeHtml(m.coupons)} · Аморт: ${escapeHtml(m.amort)} · Див: ${escapeHtml(m.divs)}</div>
+          </div>
+          <div class="cal-sum">
+            <div>${escapeHtml(m.plan)}</div>
+            <div class="cal-sub">Факт: ${escapeHtml(m.fact)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderExpPlan() {
+      const el = document.getElementById('expPlanList');
+      const rows = (expPortData && expPortData.planRows) ? expPortData.planRows : [];
+      if (!rows.length) {
+        el.innerHTML = '<div class="debt-sub">План покупок пуст</div>';
+        return;
+      }
+      el.innerHTML = rows.map(r => `
+        <div class="plan-card">
+          <div class="plan-top">
+            <label class="plan-check">
+              <input type="checkbox" ${r.bought ? 'checked' : ''} onchange="saveExpPlan(${r.row}, this.checked, null)">
+              <span>${escapeHtml(r.month)}</span>
+            </label>
+            <span class="rebal-tag ${r.bought ? '' : 'hold'}">${r.bought ? 'Куплено' : escapeHtml(r.cash)}</span>
+          </div>
+          <div class="plan-lines">
+            ${r.stocks && r.stocks !== '—' ? `<div><b>Акции:</b> ${escapeHtml(r.stocks)}</div>` : ''}
+            ${r.bonds && r.bonds !== '—' ? `<div><b>Облигации:</b> ${escapeHtml(r.bonds)}</div>` : ''}
+            ${r.gold && r.gold !== '—' ? `<div><b>Золото:</b> ${escapeHtml(r.gold)}</div>` : ''}
+            ${r.tmon && r.tmon !== '—' ? `<div><b>TMON:</b> ${escapeHtml(r.tmon)}</div>` : ''}
+          </div>
+          <div class="sync-row" style="margin-top:4px;">
+            <input type="number" inputmode="decimal" id="expFact_${r.row}" placeholder="Факт. оценка портфеля, ₽" value="${parseAmountText(r.fact) || ''}">
+            <button class="small-btn" onclick="saveExpPlan(${r.row}, true, document.getElementById('expFact_${r.row}').value)">Сохранить</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function saveExpPlan(row, bought, factVal) {
+      const toast = document.getElementById('expPlanToast');
+      toast.className = 'toast';
+      toast.textContent = 'Сохраняю…';
+      try {
+        const params = { action: 'expplan', row: row, bought: String(Boolean(bought)) };
+        if (factVal !== null && factVal !== undefined && String(factVal).trim() !== '') {
+          params.fact = factVal;
+        }
+        expPortData = await apiCall(params);
+        renderExperiment();
+        saveInvCache();
+        toast.textContent = '✓ Сохранено в таблицу';
+        setTimeout(() => { toast.textContent = ''; }, 2000);
+      } catch (err) {
+        toast.className = 'toast err';
+        toast.textContent = 'Ошибка: ' + err.message;
+      }
+    }
+
+    async function refreshPrices(scope) {
+      const btn = document.getElementById(scope === 'experiment' ? 'btnExpPrices' : 'btnPortPrices');
+      const info = document.getElementById(scope === 'experiment' ? 'expPortPricesInfo' : 'portPricesInfo');
+      if (btn) btn.disabled = true;
+      if (info) info.textContent = 'Обновляю котировки и НКД с MOEX…';
+      setSyncing(true);
+      try {
+        const res = await apiCall({ action: 'refreshprices', scope: scope });
+        if (scope === 'experiment') {
+          expPortData = res;
+          renderExperiment();
+        } else {
+          portData = res;
+          renderPortfolio();
+        }
+        saveInvCache();
+      } catch (err) {
+        if (info) info.textContent = 'Ошибка обновления цен: ' + err.message;
+      } finally {
+        if (btn) btn.disabled = false;
+        setSyncing(false);
+      }
+    }
+
+    // === МОДАЛКИ ОПЕРАЦИЙ И ПЕРЕВОДОВ ===
+
+    function closeInvModals() {
+      document.getElementById('invOpModal').classList.add('hidden');
+      document.getElementById('invTransferModal').classList.add('hidden');
+    }
+
+    function closeModalsOnBackdrop(ev, id) {
+      if (ev.target && ev.target.id === id) closeInvModals();
+    }
+
+    function openInvOpModal(scope) {
+      activeInvScope = scope;
+      document.getElementById('invOpModalTitle').textContent =
+        scope === 'experiment' ? '🧪 Операция (Эксперимент)' : '📈 Операция (Портфели)';
+      document.getElementById('invOpToast').textContent = '';
+      document.getElementById('invOpQty').value = '';
+      document.getElementById('invOpPrice').value = '';
+      document.getElementById('invOpComm').value = '0';
+      document.getElementById('invOpNkd').value = '0';
+      document.getElementById('invOpAmount').value = '';
+      document.getElementById('invOpNote').value = '';
+      document.getElementById('invNewTicker').value = '';
+      document.getElementById('invNewName').value = '';
+
+      const accGroup = document.getElementById('invAccGroup');
+      const accSel = document.getElementById('invOpAccount');
+      const clsSel = document.getElementById('invNewClass');
+
+      if (scope === 'experiment') {
+        accGroup.classList.add('hidden');
+        accSel.innerHTML = '<option value="Эксперимент">Эксперимент</option>';
+        clsSel.innerHTML = ['Акции РФ', 'Облигации', 'Золото', 'Кэш']
+          .map(c => `<option value="${c}">${c}</option>`).join('');
+      } else {
+        accGroup.classList.remove('hidden');
+        const accNames = (portData && portData.accountNames && portData.accountNames.length)
+          ? portData.accountNames
+          : ['Основной', 'ИИС-3', 'Умеренный', 'Агрессивный', 'Золотой счёт'];
+        accSel.innerHTML = accNames.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+        clsSel.innerHTML = ['Акции', 'Фонды акций', 'ОФЗ', 'Корп. облигации и ВДО', 'Ликвидность и золото']
+          .map(c => `<option value="${c}">${c}</option>`).join('');
+      }
+
+      document.getElementById('invOpType').value = 'Покупка';
+      populateInvTickerSelect();
+      onInvOpTypeChange();
+      document.getElementById('invOpModal').classList.remove('hidden');
+    }
+
+    function populateInvTickerSelect() {
+      const sel = document.getElementById('invOpTickerSel');
+      const accName = document.getElementById('invOpAccount').value;
+      let items = [];
+      if (activeInvScope === 'experiment') {
+        items = (expPortData && expPortData.positions) ? expPortData.positions : [];
+      } else if (portData && portData.accounts) {
+        const found = portData.accounts.find(a => a.name === accName);
+        items = found ? found.items : [];
+      }
+      const nonCash = items.filter(it => (it.ticker || '').toUpperCase() !== 'RUB');
+      let opts = nonCash.map(it =>
+        `<option value="${escapeHtml(it.ticker)}" data-name="${escapeHtml(it.name)}" data-price="${it.priceNum}">${escapeHtml(it.name)} (${escapeHtml(it.ticker)})</option>`
+      ).join('');
+      opts += '<option value="__NEW__">+ Новая бумага…</option>';
+      sel.innerHTML = opts;
+      onInvTickerSelectChange();
+    }
+
+    function onInvTickerSelectChange() {
+      const sel = document.getElementById('invOpTickerSel');
+      const isNew = sel.value === '__NEW__';
+      document.getElementById('invNewSecFields').classList.toggle('hidden', !isNew);
+      if (!isNew && sel.selectedOptions && sel.selectedOptions[0]) {
+        const p = sel.selectedOptions[0].getAttribute('data-price');
+        if (p && Number(p) > 0 && !document.getElementById('invOpPrice').value) {
+          document.getElementById('invOpPrice').value = p;
+        }
+      }
+      updateInvPreview();
+    }
+
+    function onInvOpTypeChange() {
+      const t = document.getElementById('invOpType').value;
+      const isTrade = (t === 'Покупка' || t === 'Продажа');
+      const needsSec = isTrade || (t === 'Купон' || t === 'Дивиденд' || t === 'Амортизация');
+      document.getElementById('invSecGroup').classList.toggle('hidden', !needsSec);
+      document.getElementById('invTradeFields').classList.toggle('hidden', !isTrade);
+      document.getElementById('invAmountField').classList.toggle('hidden', isTrade);
+      document.getElementById('invAmountLabel').textContent =
+        t === 'Корректировка кэша' ? 'Новый точный остаток кэша (RUB), ₽' : 'Сумма, ₽';
+      updateInvPreview();
+    }
+
+    function updateInvPreview() {
+      const t = document.getElementById('invOpType').value;
+      const valEl = document.getElementById('invPreviewVal');
+      let total = 0;
+
+      if (t === 'Покупка') {
+        const q = Number(document.getElementById('invOpQty').value) || 0;
+        const p = Number(document.getElementById('invOpPrice').value) || 0;
+        const c = Number(document.getElementById('invOpComm').value) || 0;
+        const n = Number(document.getElementById('invOpNkd').value) || 0;
+        total = -(q * p + c + n);
+      } else if (t === 'Продажа') {
+        const q = Number(document.getElementById('invOpQty').value) || 0;
+        const p = Number(document.getElementById('invOpPrice').value) || 0;
+        const c = Number(document.getElementById('invOpComm').value) || 0;
+        const n = Number(document.getElementById('invOpNkd').value) || 0;
+        total = q * p + n - c;
+      } else if (t === 'Вывод') {
+        total = -(Number(document.getElementById('invOpAmount').value) || 0);
+      } else {
+        total = Number(document.getElementById('invOpAmount').value) || 0;
+      }
+
+      valEl.textContent = (total > 0 && t !== 'Корректировка кэша' ? '+' : '') + formatRubExactJs(total);
+      valEl.className = 'preview-val ' + (total > 0 ? 'pos' : (total < 0 ? 'neg' : ''));
+    }
+
+    async function submitInvOp() {
+      const opType = document.getElementById('invOpType').value;
+      const account = document.getElementById('invOpAccount').value;
+      const sel = document.getElementById('invOpTickerSel');
+      const isNew = sel.value === '__NEW__';
+      const ticker = isNew ? document.getElementById('invNewTicker').value.trim() : sel.value;
+      const secName = isNew
+        ? document.getElementById('invNewName').value.trim()
+        : (sel.selectedOptions && sel.selectedOptions[0] ? sel.selectedOptions[0].getAttribute('data-name') || '' : '');
+      const assetClass = isNew ? document.getElementById('invNewClass').value : '';
+
+      const btn = document.getElementById('btnSaveInvOp');
+      const toast = document.getElementById('invOpToast');
+      btn.disabled = true;
+      btn.textContent = 'Сохраняю…';
+      toast.className = 'toast';
+      toast.textContent = '';
+
+      try {
+        const res = await apiCall({
+          action: 'invop',
+          scope: activeInvScope,
+          opType: opType,
+          account: account,
+          ticker: ticker,
+          secName: secName,
+          assetClass: assetClass,
+          qty: document.getElementById('invOpQty').value,
+          price: document.getElementById('invOpPrice').value,
+          comm: document.getElementById('invOpComm').value,
+          nkd: document.getElementById('invOpNkd').value,
+          amount: document.getElementById('invOpAmount').value,
+          note: document.getElementById('invOpNote').value.trim()
+        });
+        if (activeInvScope === 'experiment') {
+          expPortData = res;
+          renderExperiment();
+        } else {
+          portData = res;
+          renderPortfolio();
+        }
+        saveInvCache();
+        closeInvModals();
+      } catch (err) {
+        toast.className = 'toast err';
+        toast.textContent = 'Ошибка: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Сохранить операцию';
+      }
+    }
+
+    function openTransferModal() {
+      const accNames = (portData && portData.accountNames && portData.accountNames.length)
+        ? portData.accountNames
+        : ['Основной', 'ИИС-3', 'Умеренный', 'Агрессивный', 'Золотой счёт'];
+      const opts = accNames.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+      document.getElementById('trFromAcc').innerHTML = opts;
+      document.getElementById('trToAcc').innerHTML = opts;
+      if (accNames.length > 1) document.getElementById('trToAcc').selectedIndex = 1;
+      document.getElementById('trAmount').value = '';
+      document.getElementById('trNote').value = '';
+      document.getElementById('trToast').textContent = '';
+      document.getElementById('invTransferModal').classList.remove('hidden');
+    }
+
+    async function submitTransfer() {
+      const fromAcc = document.getElementById('trFromAcc').value;
+      const toAcc = document.getElementById('trToAcc').value;
+      const amount = document.getElementById('trAmount').value.trim();
+      const note = document.getElementById('trNote').value.trim();
+      const btn = document.getElementById('btnSaveTransfer');
+      const toast = document.getElementById('trToast');
+
+      if (fromAcc === toAcc) {
+        toast.className = 'toast err';
+        toast.textContent = 'Выбери разные счета';
+        return;
+      }
+      if (!amount || Number(amount) <= 0) {
+        toast.className = 'toast err';
+        toast.textContent = 'Введи сумму больше нуля';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Перевожу…';
+      toast.className = 'toast';
+      toast.textContent = '';
+
+      try {
+        portData = await apiCall({ action: 'invtransfer', fromAcc, toAcc, amount, note });
+        renderPortfolio();
+        saveInvCache();
+        closeInvModals();
+      } catch (err) {
+        toast.className = 'toast err';
+        toast.textContent = 'Ошибка: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Перевести';
       }
     }
 
