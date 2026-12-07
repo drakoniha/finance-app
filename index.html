@@ -335,6 +335,94 @@
     }
     .toast.err { color: var(--warn); }
 
+    /* Шпаргалка кэшбэков на главном экране */
+    .cb-toggle-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .cb-toggle-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .cb-arrow {
+      font-size: 12px;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+    }
+    .cb-arrow.open { transform: rotate(180deg); }
+    .cb-body {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .cb-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .cb-item:last-child { border-bottom: none; }
+    .cb-bank {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .cb-cats {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    /* Копилка-рулетка */
+    .roulette-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .roulette-val {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.5px;
+      min-width: 96px;
+    }
+    .roulette-val.won {
+      color: var(--topup);
+    }
+    .roulette-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* Дни спокойствия в Подушке */
+    .calm-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 8px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--soft);
+      color: var(--primary);
+    }
+
     .recent-item {
       display: flex;
       align-items: center;
@@ -734,6 +822,10 @@
       background: var(--primary);
       color: #fff;
     }
+    .small-btn:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
     .goal-item {
       padding: 10px 0;
       border-bottom: 1px solid var(--border);
@@ -872,6 +964,25 @@
         <div class="hero-val">—</div>
       </div>
 
+      <div class="card" style="padding:12px 14px;">
+        <div class="cb-toggle-bar" onclick="toggleCashbackCard()">
+          <div class="cb-toggle-left">
+            <span>💳 Кэшбэки месяца</span>
+            <span class="pay-date-pill today hidden" id="cbLastDayBadge">🔔 Заполнить кэшбэки</span>
+          </div>
+          <span class="cb-arrow" id="cbArrow">▼</span>
+        </div>
+        <div class="cb-body hidden" id="cbBody">
+          <div id="cbList"><div class="debt-sub">Добавь категории кэшбэка по картам на этот месяц</div></div>
+          <div class="input-row" style="margin-top:10px;">
+            <input type="text" id="cbBankInput" placeholder="Банк / карта">
+            <input type="text" id="cbCatsInput" placeholder="Категории (напр. 5% аптеки, такси)">
+          </div>
+          <button class="small-btn" id="btnSaveCb" style="width:100%;" onclick="submitCashback()">+ Сохранить карту</button>
+          <div class="toast" id="cbToast"></div>
+        </div>
+      </div>
+
       <div class="card">
         <div class="mode-switch">
           <button class="mode-btn active exp-mode" id="modeExp" onclick="setEntryMode('exp')">− Трата</button>
@@ -992,6 +1103,20 @@
         <div class="hero-sub" id="savSub">Загрузка…</div>
       </div>
 
+      <div class="card" id="rouletteCard">
+        <div class="card-title">🎲 Копилка-рулетка дня (10–300 ₽)</div>
+        <div class="roulette-row">
+          <div class="roulette-val" id="rouletteVal">? ₽</div>
+          <button class="small-btn" id="btnSpinRoulette" onclick="spinRoulette()">🎲 Крутить</button>
+        </div>
+        <div class="debt-sub" id="rouletteSub">Случайная сумма с шагом 10 ₽ — можно крутить 1 раз в день</div>
+        <div class="roulette-actions hidden" id="rouletteActions">
+          <button class="small-btn" onclick="applyRoulette('pillow')">+ В Подушку</button>
+          <button class="small-btn" onclick="applyRoulette('fund')">+ В Фонд</button>
+        </div>
+        <div class="toast" id="rouletteToast"></div>
+      </div>
+
       <div class="card">
         <div class="mode-switch">
           <button class="mode-btn active topup-mode" id="savModeIn" onclick="setSavMode('in')">+ Пополнение</button>
@@ -1099,7 +1224,8 @@
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbz5Fs3oC45TXGsJdiUEuHwo7q4cIzRarGT4KMEieiZYeB_BY4aXrWfzjHYhHKRHMRrXYg/exec';
     const DEFAULT_SECRET = '1409';
-    const CACHE_KEY = 'fin_app_cache_v1';
+    const CACHE_KEY = 'fin_app_cache_v2';
+    const ROULETTE_KEY = 'fin_roulette_v1';
 
     const PALETTE = [
       '#5c73b8', '#26a69a', '#ffa726', '#ef5350',
@@ -1120,10 +1246,43 @@
     let analData = null;
     let savData = null;
     let debtsData = null;
+    let cashbackData = [];
     let currentTab = 5;
     let entryMode = 'exp';
     let savMode = 'in';
     let lastSummaryText = '';
+
+    function getTodayYMD() {
+      const d = new Date();
+      return `${d.getFullYear()}-${('0' + (d.getMonth() + 1)).slice(-2)}-${('0' + d.getDate()).slice(-2)}`;
+    }
+
+    function isLastDayOfMonth() {
+      const now = new Date();
+      const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      return tomorrow.getDate() === 1;
+    }
+
+    function pluralDays(n) {
+      const mod10 = n % 10;
+      const mod100 = n % 100;
+      if (mod10 === 1 && mod100 !== 11) return 'день';
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'дня';
+      return 'дней';
+    }
+
+    function formatCalmDaysText(pillowBalance) {
+      const monthlyLife = 130000;
+      const dailyLife = monthlyLife / 30;
+      const days = Math.max(0, Math.floor((Number(pillowBalance) || 0) / dailyLife));
+      if (days >= 30) {
+        const months = Math.floor(days / 30);
+        const remDays = days % 30;
+        const part = remDays > 0 ? `${months} мес. ${remDays} дн.` : `${months} мес.`;
+        return `Запас на ${part} спокойствия (${days} дн.)`;
+      }
+      return `Запас на ${days} ${pluralDays(days)} спокойствия`;
+    }
 
     // Справочный расчёт даты следующего списания банком (ни на что не влияет)
     function getNextBankPaymentBadge(debtName) {
@@ -1175,6 +1334,7 @@
       try {
         localStorage.setItem(CACHE_KEY, JSON.stringify({
           expenses: expData,
+          cashback: cashbackData,
           distribution: distData,
           analytics: analData,
           savings: savData,
@@ -1190,11 +1350,13 @@
         const data = JSON.parse(raw);
         if (!data || !data.expenses) return false;
         expData = data.expenses;
+        cashbackData = Array.isArray(data.cashback) ? data.cashback : [];
         distData = data.distribution || null;
         analData = data.analytics || null;
         savData = data.savings || null;
         debtsData = data.debts || null;
         renderExpenses();
+        renderCashback();
         if (distData) renderDist();
         if (analData) renderAnalytics();
         if (savData) renderSavings();
@@ -1305,8 +1467,193 @@
       if (name === 'anal') {
         renderAchievements();
       }
+      if (name === 'sav') {
+        renderRoulette();
+      }
       if (name === 'debt') {
         onDebtSelectChange();
+      }
+    }
+
+    // === ШПАРГАЛКА КЭШБЭКОВ ===
+
+    function toggleCashbackCard() {
+      const body = document.getElementById('cbBody');
+      const arrow = document.getElementById('cbArrow');
+      const isHidden = body.classList.toggle('hidden');
+      arrow.classList.toggle('open', !isHidden);
+    }
+
+    function renderCashback() {
+      const badge = document.getElementById('cbLastDayBadge');
+      if (badge) badge.classList.toggle('hidden', !isLastDayOfMonth());
+
+      const listEl = document.getElementById('cbList');
+      if (!listEl) return;
+
+      if (!cashbackData || !cashbackData.length) {
+        listEl.innerHTML = '<div class="debt-sub">Добавь категории кэшбэка по картам на этот месяц</div>';
+        return;
+      }
+
+      listEl.innerHTML = cashbackData.map(item => `
+        <div class="cb-item">
+          <div>
+            <div class="cb-bank">${escapeHtml(item.bank)}</div>
+            <div class="cb-cats">${escapeHtml(item.cats)}</div>
+          </div>
+          <button class="action-btn del-btn" title="Удалить" onclick="deleteCashback('${escapeHtml(item.id)}', this)">✕</button>
+        </div>
+      `).join('');
+    }
+
+    async function submitCashback() {
+      const bankEl = document.getElementById('cbBankInput');
+      const catsEl = document.getElementById('cbCatsInput');
+      const btn = document.getElementById('btnSaveCb');
+      const toast = document.getElementById('cbToast');
+
+      const bank = bankEl.value.trim();
+      const cats = catsEl.value.trim();
+      if (!bank || !cats) {
+        toast.className = 'toast err';
+        toast.textContent = 'Заполни банк и категории';
+        return;
+      }
+
+      btn.disabled = true;
+      toast.className = 'toast';
+      toast.textContent = 'Сохраняю…';
+
+      try {
+        cashbackData = await apiCall({ action: 'addcb', bank, cats });
+        bankEl.value = '';
+        catsEl.value = '';
+        renderCashback();
+        saveLocalCache();
+        toast.textContent = '✓ Сохранено';
+        setTimeout(() => { toast.textContent = ''; }, 2000);
+      } catch (err) {
+        toast.className = 'toast err';
+        toast.textContent = 'Ошибка: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function deleteCashback(id, btn) {
+      btn.disabled = true;
+      try {
+        cashbackData = await apiCall({ action: 'delcb', id });
+        renderCashback();
+        saveLocalCache();
+      } catch (err) {
+        btn.disabled = false;
+      }
+    }
+
+    // === КОПИЛКА-РУЛЕТКА (10–300 ₽, ШАГ 10 ₽, РАЗ В ДЕНЬ) ===
+
+    function getRouletteState() {
+      try {
+        const raw = localStorage.getItem(ROULETTE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.date === getTodayYMD()) return parsed;
+      } catch (err) {}
+      return null;
+    }
+
+    function saveRouletteState(state) {
+      try {
+        localStorage.setItem(ROULETTE_KEY, JSON.stringify(state));
+      } catch (err) {}
+    }
+
+    function renderRoulette() {
+      const valEl = document.getElementById('rouletteVal');
+      const btn = document.getElementById('btnSpinRoulette');
+      const subEl = document.getElementById('rouletteSub');
+      const actionsEl = document.getElementById('rouletteActions');
+      if (!valEl) return;
+
+      const state = getRouletteState();
+      if (!state) {
+        valEl.textContent = '? ₽';
+        valEl.classList.remove('won');
+        btn.disabled = false;
+        btn.textContent = '🎲 Крутить';
+        subEl.textContent = 'Случайная сумма с шагом 10 ₽ — можно крутить 1 раз в день';
+        actionsEl.classList.add('hidden');
+      } else {
+        valEl.textContent = `${state.amount} ₽`;
+        valEl.classList.add('won');
+        btn.disabled = true;
+        btn.textContent = '✓ На сегодня всё';
+        if (state.saved) {
+          subEl.textContent = `Сегодня выпало ${state.amount} ₽ — уже отправлено в копилку!`;
+          actionsEl.classList.add('hidden');
+        } else {
+          subEl.textContent = `Сегодня выпало ${state.amount} ₽! Куда закинем?`;
+          actionsEl.classList.remove('hidden');
+        }
+      }
+    }
+
+    function spinRoulette() {
+      if (getRouletteState()) return;
+      const valEl = document.getElementById('rouletteVal');
+      const btn = document.getElementById('btnSpinRoulette');
+      const toast = document.getElementById('rouletteToast');
+
+      btn.disabled = true;
+      toast.textContent = '';
+
+      let ticks = 0;
+      const finalAmount = (Math.floor(Math.random() * 30) + 1) * 10; // 10..300 с шагом 10
+
+      const timer = setInterval(() => {
+        ticks++;
+        const fake = (Math.floor(Math.random() * 30) + 1) * 10;
+        valEl.textContent = `${fake} ₽`;
+        if (ticks >= 12) {
+          clearInterval(timer);
+          saveRouletteState({ date: getTodayYMD(), amount: finalAmount, saved: false });
+          renderRoulette();
+        }
+      }, 55);
+    }
+
+    async function applyRoulette(target) {
+      const state = getRouletteState();
+      if (!state || state.saved || !state.amount) return;
+
+      const toast = document.getElementById('rouletteToast');
+      const actionsEl = document.getElementById('rouletteActions');
+      actionsEl.classList.add('hidden');
+      toast.className = 'toast';
+      toast.textContent = 'Записываю в копилку…';
+
+      try {
+        savData = await apiCall({
+          action: 'savop',
+          target: target,
+          type: 'in',
+          amount: state.amount,
+          note: 'Копилка-рулетка'
+        });
+        saveRouletteState({ ...state, saved: true });
+        renderRoulette();
+        renderSavings();
+        renderAnalyticsSummary();
+        saveLocalCache();
+        const label = target === 'pillow' ? 'Подушку' : 'Фонд';
+        toast.textContent = `✓ +${state.amount} ₽ отправлено в ${label}`;
+        setTimeout(() => { toast.textContent = ''; }, 2500);
+      } catch (err) {
+        actionsEl.classList.remove('hidden');
+        toast.className = 'toast err';
+        toast.textContent = 'Ошибка: ' + err.message;
       }
     }
 
@@ -1334,6 +1681,8 @@
 
     async function load(month, analyticsMonth) {
       const hasCache = restoreLocalCache();
+      renderCashback();
+      renderRoulette();
       setSyncing(true);
 
       if (!month && !analyticsMonth) {
@@ -1342,8 +1691,12 @@
             if (fastRes && fastRes.expenses) {
               expData = fastRes.expenses;
               renderExpenses();
-              saveLocalCache();
             }
+            if (fastRes && Array.isArray(fastRes.cashback)) {
+              cashbackData = fastRes.cashback;
+              renderCashback();
+            }
+            saveLocalCache();
           })
           .catch(() => {});
       }
@@ -1354,11 +1707,13 @@
         if (analyticsMonth) params.analyticsMonth = analyticsMonth;
         const data = await apiCall(params);
         expData = data.expenses;
+        cashbackData = Array.isArray(data.cashback) ? data.cashback : [];
         distData = data.distribution;
         analData = data.analytics;
         savData = data.savings;
         debtsData = data.debts;
         renderExpenses();
+        renderCashback();
         renderDist();
         renderAnalytics();
         renderSavings();
@@ -1875,7 +2230,7 @@
       }
     }
 
-    // === КОПИЛКИ: ОПЕРАЦИИ, СВЕРКА С БАНКОМ И ЦЕЛИ ФОНДА ===
+    // === КОПИЛКИ: ПОДУШКА В ДНЯХ СПОКОЙСТВИЯ, СВЕРКА И ЦЕЛИ ФОНДА ===
 
     function setSavMode(mode) {
       savMode = mode;
@@ -1897,6 +2252,7 @@
         `Начислено процентов: +${savData.totalInterest} (дней с начислением: ${savData.accrualDays})`;
 
       const p = savData.pillow;
+      const calmText = formatCalmDaysText(p.balanceNum);
       document.getElementById('pillowCard').innerHTML = `
         <div class="card-title">🛡️ Подушка</div>
         <div class="piggy-top">
@@ -1904,6 +2260,7 @@
           <div class="piggy-pct">+${p.interest} %</div>
         </div>
         <div class="piggy-sub">Вложено: ${p.base}</div>
+        <div class="calm-pill">🧘 ${escapeHtml(calmText)}</div>
         <div class="sync-row">
           <input type="number" inputmode="decimal" id="pillowFactInput" placeholder="Факт. баланс в банке, ₽">
           <button class="small-btn" onclick="submitPillowFact()">Сверить</button>
