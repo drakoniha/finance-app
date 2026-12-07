@@ -1163,6 +1163,59 @@
     .preview-val.pos { color: var(--topup); }
     .preview-val.neg { color: var(--warn); }
 
+
+    /* Ближайшие выплаты и SVG-график роста */
+    .up-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .up-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .up-info { min-width: 0; flex: 1; }
+    .up-name { font-size: 13.5px; font-weight: 700; color: var(--text); }
+    .up-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .up-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .up-amt { font-size: 13.5px; font-weight: 800; color: var(--topup); white-space: nowrap; }
+    .paid-btn {
+      border: 1px solid var(--topup);
+      background: var(--topup-bg);
+      color: var(--topup);
+      padding: 6px 9px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .paid-btn:active { background: var(--topup); color: #fff; }
+    .paid-btn:disabled { opacity: 0.5; cursor: default; }
+    .chart-wrap {
+      margin: 6px 0 12px;
+      padding: 10px 8px 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .chart-legend {
+      display: flex;
+      gap: 14px;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      padding-left: 4px;
+    }
+    .chart-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
   </style>
 </head>
 <body>
@@ -1311,16 +1364,7 @@
         <div class="cat-list" id="catLegend"><div class="loading">Загрузка…</div></div>
       </div>
 
-      <div class="card" id="achCard">
-        <div class="ach-head">
-          <div class="card-title" style="margin-bottom:0;">🏆 Достижения</div>
-          <div class="ach-counter" id="achCounter">0 из 14</div>
-        </div>
-        <div class="cat-track">
-          <div class="cat-fill" id="achTotalBar" style="width:0%; background:var(--topup);"></div>
-        </div>
-        <div class="ach-grid" id="achGrid"><div class="loading">Загрузка…</div></div>
-      </div>
+
     </div>
 
     <div id="screenSav" class="screen hidden">
@@ -1474,6 +1518,11 @@
 
       <div id="portPaneSum">
         <div class="card">
+          <div class="card-title">🔔 5 ближайших выплат</div>
+          <div class="toast" id="portUpToast" style="margin-top:0; margin-bottom:4px;"></div>
+          <div id="portUpcomingList"><div class="loading">Загрузка…</div></div>
+        </div>
+        <div class="card">
           <div class="card-title">⚖️ Трекер ребалансировки</div>
           <div id="portRebalList"><div class="loading">Загрузка…</div></div>
         </div>
@@ -1483,6 +1532,7 @@
         </div>
         <div class="card">
           <div class="card-title">🧾 Последние операции</div>
+          <div class="toast" id="portJournalToast" style="margin-top:0; margin-bottom:4px;"></div>
           <div id="portJournalList"><div class="loading">Загрузка…</div></div>
         </div>
       </div>
@@ -1542,6 +1592,11 @@
 
       <div id="expPaneSum">
         <div class="card">
+          <div class="card-title">🔔 5 ближайших выплат</div>
+          <div class="toast" id="expUpToast" style="margin-top:0; margin-bottom:4px;"></div>
+          <div id="expUpcomingList"><div class="loading">Загрузка…</div></div>
+        </div>
+        <div class="card">
           <div class="card-title">📊 Ключевые метрики</div>
           <div class="summary-grid" id="expMetricsList"><div class="loading">Загрузка…</div></div>
         </div>
@@ -1551,6 +1606,7 @@
         </div>
         <div class="card">
           <div class="card-title">🧾 Последние операции</div>
+          <div class="toast" id="expJournalToast" style="margin-top:0; margin-bottom:4px;"></div>
           <div id="expJournalList"><div class="loading">Загрузка…</div></div>
         </div>
       </div>
@@ -3274,17 +3330,169 @@
       }).join('');
     }
 
-    function renderInvJournalHtml(list) {
-      if (!list || !list.length) return '<div class="debt-sub">Операций пока нет</div>';
-      return list.map(j => `
-        <div class="recent-item">
-          <div class="recent-info">
-            <div class="recent-cat">${escapeHtml(j.op)} · ${escapeHtml(j.asset)}${j.qty ? ' (' + j.qty + ' шт.)' : ''}</div>
-            <div class="recent-dt">${escapeHtml(j.date)} · ${escapeHtml(j.account)}${j.note ? ' · ' + escapeHtml(j.note) : ''}</div>
+    function renderUpcomingHtml(list, scope) {
+      if (!list || !list.length) return '<div class="debt-sub">Ближайших выплат не найдено</div>';
+      return list.map((u, idx) => {
+        const dText = u.daysLeft === 0 ? 'сегодня' : (u.daysLeft < 0 ? `${Math.abs(u.daysLeft)} дн. назад` : `через ${u.daysLeft} дн.`);
+        return `
+          <div class="up-row">
+            <div class="up-info">
+              <div class="up-name">${escapeHtml(u.name)}</div>
+              <div class="up-sub">${escapeHtml(u.date)} (${dText}) · ${escapeHtml(u.type)} · ${escapeHtml(u.account)}</div>
+            </div>
+            <div class="up-right">
+              <div class="up-amt">+${escapeHtml(u.amount)}</div>
+              <button class="paid-btn" onclick="markPayoutPaid('${scope}', ${idx}, this)">✓ Пришло</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    async function markPayoutPaid(scope, idx, btn) {
+      const list = scope === 'experiment' ? (expPortData && expPortData.upcoming) : (portData && portData.upcoming);
+      if (!list || !list[idx]) return;
+      const u = list[idx];
+      const edited = prompt(`Подтверди сумму выплаты «${u.name}» (${u.type}), ₽:`, String(u.amountNum));
+      if (edited === null) return;
+      const num = parseFloat(String(edited).replace(',', '.'));
+      if (isNaN(num) || num <= 0) return;
+
+      const toast = document.getElementById(scope === 'experiment' ? 'expUpToast' : 'portUpToast');
+      btn.disabled = true;
+      toast.className = 'toast';
+      toast.textContent = 'Записываю выплату…';
+      try {
+        const res = await apiCall({
+          action: 'invpaid',
+          scope: scope,
+          payoutId: u.id,
+          account: u.account,
+          ticker: u.ticker,
+          secName: u.name,
+          opType: u.type,
+          amount: num
+        });
+        if (scope === 'experiment') {
+          expPortData = res;
+          renderExperiment();
+        } else {
+          portData = res;
+          renderPortfolio();
+        }
+        saveInvCache();
+        toast.textContent = `✓ Записала +${formatRubExactJs(num)}`;
+        setTimeout(() => { toast.textContent = ''; }, 2500);
+      } catch (err) {
+        toast.className = 'toast err';
+        toast.textContent = 'Ошибка: ' + err.message;
+        btn.disabled = false;
+      }
+    }
+
+    function renderGrowthChartSvg(months) {
+      if (!months || months.length < 2) return '';
+      const pts = months.slice(-12);
+      const W = 320, H = 148, padL = 44, padR = 12, padT = 14, padB = 24;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const allVals = [];
+      pts.forEach(m => {
+        if (m.capNum > 0) allVals.push(m.capNum);
+        if (m.cumInflowNum > 0) allVals.push(m.cumInflowNum);
+      });
+      if (!allVals.length) return '';
+
+      const minV = Math.min(...allVals) * 0.92;
+      const maxV = Math.max(...allVals) * 1.05;
+      const span = Math.max(1, maxV - minV);
+
+      const xOf = (i) => padL + (pts.length === 1 ? plotW / 2 : (i / (pts.length - 1)) * plotW);
+      const yOf = (v) => padT + plotH - ((v - minV) / span) * plotH;
+
+      const capCoords = pts.map((m, i) => [xOf(i), yOf(m.capNum || 0)]);
+      const infCoords = pts.map((m, i) => [xOf(i), yOf(m.cumInflowNum || 0)]);
+
+      const capPath = capCoords.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+      const areaPath = `${capPath} L${capCoords[capCoords.length - 1][0].toFixed(1)},${(padT + plotH).toFixed(1)} L${capCoords[0][0].toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
+      const infPath = infCoords.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+
+      const fmtK = (v) => v >= 1000 ? `${Math.round(v / 1000)}к` : String(Math.round(v));
+      const midV = (minV + maxV) / 2;
+
+      const xLabels = pts.map((m, i) => {
+        const shortM = String(m.period || '').slice(0, 3);
+        return `<text x="${xOf(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="10" fill="var(--muted)">${escapeHtml(shortM)}</text>`;
+      }).join('');
+
+      const dots = capCoords.map((p) =>
+        `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.2" fill="var(--primary)" stroke="var(--card)" stroke-width="1.5"/>`
+      ).join('');
+
+      return `
+        <div class="chart-wrap">
+          <div class="chart-legend">
+            <span><span class="chart-dot" style="background:var(--primary);"></span>Капитал</span>
+            <span><span class="chart-dot" style="background:var(--topup);"></span>Вложено (приток)</span>
           </div>
-          <div class="recent-amt" style="color:${j.sumNum >= 0 ? 'var(--topup)' : 'var(--text)'}">${escapeHtml(j.sum)}</div>
-        </div>
-      `).join('');
+          <svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block; overflow:visible;">
+            <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="var(--border)" stroke-dasharray="2,3"/>
+            <line x1="${padL}" y1="${(padT + plotH / 2).toFixed(1)}" x2="${W - padR}" y2="${(padT + plotH / 2).toFixed(1)}" stroke="var(--border)" stroke-dasharray="2,3"/>
+            <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--border)"/>
+            <text x="${padL - 5}" y="${padT + 4}" text-anchor="end" font-size="9.5" fill="var(--muted)">${fmtK(maxV)}</text>
+            <text x="${padL - 5}" y="${(padT + plotH / 2 + 3).toFixed(1)}" text-anchor="end" font-size="9.5" fill="var(--muted)">${fmtK(midV)}</text>
+            <text x="${padL - 5}" y="${padT + plotH + 3}" text-anchor="end" font-size="9.5" fill="var(--muted)">${fmtK(minV)}</text>
+            <path d="${areaPath}" fill="var(--primary)" opacity="0.12"/>
+            <path d="${infPath}" fill="none" stroke="var(--topup)" stroke-width="2" stroke-dasharray="4,3"/>
+            <path d="${capPath}" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+            ${dots}
+            ${xLabels}
+          </svg>
+        </div>`;
+    }
+
+    function renderInvJournalHtml(list, scope) {
+      if (!list || !list.length) return '<div class="debt-sub">Операций пока нет</div>';
+      return list.map(j => {
+        const lbl = `${j.op} ${j.asset} (${j.sum})`.replace(/'/g, '');
+        return `
+          <div class="recent-item">
+            <div class="recent-info">
+              <div class="recent-cat">${escapeHtml(j.op)} · ${escapeHtml(j.asset)}${j.qty ? ' (' + j.qty + ' шт.)' : ''}</div>
+              <div class="recent-dt">${escapeHtml(j.date)} · ${escapeHtml(j.account)}${j.note ? ' · ' + escapeHtml(j.note) : ''}</div>
+            </div>
+            <div class="recent-amt" style="color:${j.sumNum >= 0 ? 'var(--topup)' : 'var(--text)'}">${escapeHtml(j.sum)}</div>
+            <div class="recent-actions">
+              <button class="action-btn del-btn" title="Удалить операцию" onclick="deleteInvOp('${scope}', ${j.row}, '${escapeHtml(lbl)}', this)">✕</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    async function deleteInvOp(scope, rowNum, label, btn) {
+      if (!rowNum) return;
+      if (!confirm(`Удалить операцию «${label}» с откатом позиций и кэша?`)) return;
+      const toast = document.getElementById(scope === 'experiment' ? 'expJournalToast' : 'portJournalToast');
+      btn.disabled = true;
+      toast.className = 'toast';
+      toast.textContent = 'Удаляю…';
+      try {
+        const res = await apiCall({ action: 'delinvop', scope: scope, row: rowNum });
+        if (scope === 'experiment') {
+          expPortData = res;
+          renderExperiment();
+        } else {
+          portData = res;
+          renderPortfolio();
+        }
+        saveInvCache();
+        toast.textContent = '✓ Операция удалена';
+        setTimeout(() => { toast.textContent = ''; }, 2000);
+      } catch (err) {
+        toast.className = 'toast err';
+        toast.textContent = 'Ошибка: ' + err.message;
+        btn.disabled = false;
+      }
     }
 
     function renderPortfolio() {
@@ -3295,6 +3503,7 @@
         ? `Цены обновлены: ${portData.lastPricesAt}`
         : 'Нажми «↻ Цены», чтобы обновить котировки с MOEX';
 
+      document.getElementById('portUpcomingList').innerHTML = renderUpcomingHtml(portData.upcoming, 'portfolio');
       document.getElementById('portRebalList').innerHTML = renderRebalHtml(portData.rebalancing);
 
       const gr = portData.growth || {};
@@ -3305,6 +3514,7 @@
           <div class="summary-row"><span class="summary-lbl">Реальный рост (P&L)</span><span class="summary-val ${gr.pnlNum >= 0 ? 'pos' : 'neg'}">${escapeHtml(gr.pnl || '—')} ${gr.yieldPct ? '(' + escapeHtml(gr.yieldPct) + ')' : ''}</span></div>
         </div>`;
       if (gr.months && gr.months.length) {
+        grHtml += renderGrowthChartSvg(gr.months);
         grHtml += gr.months.slice(-6).reverse().map(m => `
           <div class="cal-row">
             <div><b>${escapeHtml(m.period)}</b><div class="cal-sub">Приток: ${escapeHtml(m.inflow)} · Капитал: ${escapeHtml(m.cap)}</div></div>
@@ -3314,7 +3524,7 @@
       }
       grEl.innerHTML = grHtml;
 
-      document.getElementById('portJournalList').innerHTML = renderInvJournalHtml(portData.journal);
+      document.getElementById('portJournalList').innerHTML = renderInvJournalHtml(portData.journal, 'portfolio');
 
       // Сворачиваемые счета-аккордеоны
       const accEl = document.getElementById('portAccountsList');
@@ -3394,8 +3604,9 @@
         ? metrics.map(m => `<div class="summary-row"><span class="summary-lbl">${escapeHtml(m.label)}</span><span class="summary-val">${escapeHtml(m.value)}</span></div>`).join('')
         : '<div class="debt-sub">Нет метрик</div>';
 
+      document.getElementById('expUpcomingList').innerHTML = renderUpcomingHtml(expPortData.upcoming, 'experiment');
       document.getElementById('expRebalList').innerHTML = renderRebalHtml(expPortData.rebalancing);
-      document.getElementById('expJournalList').innerHTML = renderInvJournalHtml(expPortData.journal);
+      document.getElementById('expJournalList').innerHTML = renderInvJournalHtml(expPortData.journal, 'experiment');
 
       const posEl = document.getElementById('expPositionsList');
       const positions = expPortData.positions || [];
