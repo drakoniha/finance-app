@@ -941,8 +941,8 @@
     }
     .wall-grid {
       display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: 4px;
+      grid-template-columns: repeat(23, 1fr);
+      gap: 3px;
       margin-top: 8px;
     }
     .wall-sq {
@@ -3095,6 +3095,8 @@
 
       const totalSquares = Math.max(1, Math.ceil(totalStartNum / step));
       const closedSquares = Math.min(totalSquares, Math.floor(totalClosedNum / step));
+      const cols = Math.max(12, Math.ceil(totalSquares / 5));
+      gridEl.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
 
       subEl.textContent = `1 квадрат = ${formatRubJs(step)} · закрыто ${closedSquares} из ${totalSquares}`;
 
