@@ -3193,6 +3193,10 @@
             <span class="summary-val pos">+${escapeHtml(passiveData.savInterest)}</span>
           </div>
           <div class="summary-row">
+            <span class="summary-lbl">Проценты с кредиток (13%)</span>
+            <span class="summary-val pos">+${escapeHtml(passiveData.ccInterest || '0,00 ₽')}</span>
+          </div>
+          <div class="summary-row">
             <span class="summary-lbl">Купоны и дивиденды (факт)</span>
             <span class="summary-val pos">+${escapeHtml(passiveData.couponsTotal)}</span>
           </div>
