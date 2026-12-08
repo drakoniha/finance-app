@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <meta name="theme-color" id="metaThemeColor" content="#1b1f2b">
+  <meta name="theme-color" id="metaThemeColor" content="#4c5c92">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2224,13 +2224,20 @@
       toast.textContent = 'Записываю в копилку…';
 
       try {
-        savData = await apiCall({
+        const res = await apiCall({
           action: 'savop',
           target: target,
           type: 'in',
           amount: state.amount,
-          note: 'Копилка-рулетка'
+          note: 'Копилка-рулетка',
+          fromLife: 'true'
         });
+        if (res && res.expenses) {
+          expData = res.expenses;
+          delete res.expenses;
+          renderExpenses();
+        }
+        savData = res;
         saveRouletteState({ ...state, saved: true });
         renderRoulette();
         renderSavings();
@@ -2606,6 +2613,45 @@
             <span class="summary-lbl">Сейчас капает в день (13% + купоны)</span>
             <span class="summary-val">${escapeHtml(passiveData.savDaily)} + ${escapeHtml(passiveData.invDaily)}</span>
           </div>
+        </div>
+        ${renderPassiveGoalHtml(passiveData.perMonthNum)}
+      `;
+    }
+
+    function getPassiveGoal() {
+      const saved = Number(localStorage.getItem('fin_passive_goal_v1'));
+      return (saved && saved > 0) ? saved : 50000;
+    }
+
+    function editPassiveGoal() {
+      const cur = getPassiveGoal();
+      const inp = prompt('Цель пассивного дохода в месяц, ₽:', String(cur));
+      if (inp === null) return;
+      const val = parseAmountText(inp);
+      if (val > 0) {
+        localStorage.setItem('fin_passive_goal_v1', String(Math.round(val)));
+        renderPassiveCard();
+      }
+    }
+
+    function renderPassiveGoalHtml(perMonthNum) {
+      const curMonth = Number(perMonthNum) || 0;
+      const goal = getPassiveGoal();
+      const pct = goal > 0 ? Math.min(100, Math.round((curMonth / goal) * 1000) / 10) : 0;
+      const reqCap = Math.round((goal * 12) / 0.13);
+      return `
+        <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
+          <div class="goal-head" style="margin-bottom:5px;">
+            <span style="font-size:12.5px; color:var(--muted);">🎯 Цель: <b>${formatRubJs(goal)}/мес.</b></span>
+            <div class="goal-right">
+              <span style="font-size:12.5px; color:var(--topup);">${formatRubJs(curMonth)} (${pct}%)</span>
+              <button class="action-btn" style="width:24px; height:24px; font-size:12px;" title="Изменить цель" onclick="editPassiveGoal()">✏️</button>
+            </div>
+          </div>
+          <div class="cat-track">
+            <div class="cat-fill" style="width:${Math.max(1.5, pct)}%; background:var(--topup);"></div>
+          </div>
+          <div class="cal-sub" style="margin-top:5px;">Ориентир капитала под цель (~13%): ~${formatRubJs(reqCap)}</div>
         </div>`;
     }
 
