@@ -1805,6 +1805,97 @@
       </div>
     </div>
 
+    <!-- МОДАЛКА: ГРАФИК ПЛАТЕЖЕЙ СПЛИТ -->
+    <div id="splitModal" class="modal-backdrop hidden" onclick="if(event.target.id==='splitModal') closeSplitModal()">
+      <div class="modal-sheet" style="max-height:88vh; display:flex; flex-direction:column;">
+        <div class="modal-head" style="flex-shrink:0;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <button class="action-btn" onclick="closeSplitModal()" title="Назад" style="font-size:16px;">‹</button>
+            <div class="modal-title" style="margin:0;">График платежей Сплит</div>
+          </div>
+          <button class="action-btn" onclick="openSplitAddModal()" title="Добавить платёж" style="background:var(--accent); color:#fff; width:32px; height:32px; border-radius:10px; font-size:20px; font-weight:700; display:flex; align-items:center; justify-content:center;">+</button>
+        </div>
+        <div id="splitModalSub" style="font-size:12px; color:var(--muted); margin:-4px 0 10px; flex-shrink:0;"></div>
+        <div class="toast" id="splitToast" style="margin:0 0 8px; flex-shrink:0;"></div>
+        <div id="splitScheduleList" style="overflow-y:auto; flex:1; padding-right:2px;"></div>
+      </div>
+    </div>
+
+    <!-- МОДАЛКА: ДОБАВИТЬ ПЛАТЁЖ СПЛИТ -->
+    <div id="splitAddModal" class="modal-backdrop hidden" onclick="if(event.target.id==='splitAddModal') closeSplitAddModal()">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <div class="modal-title">Новый платёж Сплит</div>
+          <button class="action-btn del-btn" onclick="closeSplitAddModal()">✕</button>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Дата первого платежа</label>
+          <input type="date" id="splitAddDate" class="full-input" onchange="updateSplitAddPreview()">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Сумма платежа, ₽</label>
+          <input type="number" id="splitAddAmount" class="full-input" inputmode="decimal" step="0.01" placeholder="Например, 1500" oninput="updateSplitAddPreview()">
+        </div>
+        <div class="grid-2" style="gap:10px; margin-bottom:10px;">
+          <div class="field-group" style="margin-bottom:0;">
+            <label class="field-label">Количество частей (необяз.)</label>
+            <input type="number" id="splitAddParts" class="full-input" inputmode="numeric" min="1" max="36" placeholder="1 (единичный)" oninput="updateSplitAddPreview()">
+          </div>
+          <div class="field-group" style="margin-bottom:0;">
+            <label class="field-label">Интервал (необяз.)</label>
+            <select id="splitAddInterval" class="full-select" style="margin-bottom:0;" onchange="updateSplitAddPreview()">
+              <option value="2w">Каждые 2 недели</option>
+              <option value="1m">Раз в месяц</option>
+            </select>
+          </div>
+        </div>
+        <div id="splitAddPreview" style="font-size:12px; color:var(--muted); margin:6px 0 12px; line-height:1.4;"></div>
+        <div class="toast" id="splitAddToast" style="margin:0 0 8px;"></div>
+        <button class="btn-primary" id="btnSplitAddSave" onclick="submitSplitAdd()">Добавить в график</button>
+      </div>
+    </div>
+
+    <!-- МОДАЛКА: ПОДТВЕРЖДЕНИЕ ДЛЯ ТЕКУЩЕГО ЦИКЛА -->
+    <div id="splitConfirmModal" class="modal-backdrop hidden" onclick="if(event.target.id==='splitConfirmModal') cancelSplitConfirm()">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <div class="modal-title">Изменение в текущем цикле</div>
+          <button class="action-btn del-btn" onclick="cancelSplitConfirm()">✕</button>
+        </div>
+        <div id="splitConfirmDesc" style="font-size:13.5px; line-height:1.45; margin-bottom:12px;"></div>
+        <div class="field-group">
+          <label class="field-label">Откуда списать / куда направить разницу:</label>
+          <div style="display:flex; flex-direction:column; gap:8px;" id="splitCoverOptions">
+            <label style="display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; background:var(--card-soft); cursor:pointer;">
+              <input type="radio" name="splitCoverSource" value="pillow" checked>
+              <div>
+                <div style="font-weight:600; font-size:13.5px;">Из Подушки</div>
+                <div id="splitCoverPillowHint" style="font-size:12px; color:var(--muted);"></div>
+              </div>
+            </label>
+            <label style="display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; background:var(--card-soft); cursor:pointer;">
+              <input type="radio" name="splitCoverSource" value="life">
+              <div>
+                <div style="font-weight:600; font-size:13.5px;">Из бюджета «На жизнь»</div>
+                <div id="splitCoverLifeHint" style="font-size:12px; color:var(--muted);"></div>
+              </div>
+            </label>
+            <label style="display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; background:var(--card-soft); cursor:pointer;">
+              <input type="radio" name="splitCoverSource" value="none">
+              <div>
+                <div style="font-weight:600; font-size:13.5px;">Только обновить график</div>
+                <div style="font-size:12px; color:var(--muted);">Подушку и лимит «На жизнь» не менять</div>
+              </div>
+            </label>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:14px;">
+          <button class="btn-secondary" style="flex:1;" onclick="cancelSplitConfirm()">Отмена</button>
+          <button class="btn-primary" style="flex:1;" id="btnSplitConfirmOk" onclick="confirmSplitPendingAction()">ОК</button>
+        </div>
+      </div>
+    </div>
+
     <!-- МОДАЛКА: НОВАЯ ИНВЕСТ-ОПЕРАЦИЯ -->
     <div id="invOpModal" class="modal-backdrop hidden" onclick="closeModalsOnBackdrop(event, 'invOpModal')">
       <div class="modal-sheet">
@@ -3865,15 +3956,16 @@
             ? `<span class="pay-date-pill ${payBadge.isToday ? 'today' : ''}">${payBadge.text}</span>`
             : '';
 
+          const isSplit = (d.name || '').toLowerCase().includes('сплит');
           return `
-            <div class="card">
+            <div class="card" ${isSplit ? 'onclick="openSplitModal()" style="cursor:pointer;"' : ''}>
               <div class="debt-head">
                 <div>
                   <div class="debt-title-row">
                     <span class="debt-name">${escapeHtml(d.name)}</span>
                     ${payPillHtml}
                   </div>
-                  <div class="debt-sub">${escapeHtml(d.creditor)}${d.rate ? ' · ставка ' + escapeHtml(d.rate) : ''}</div>
+                  <div class="debt-sub">${escapeHtml(d.creditor)}${d.rate ? ' · ставка ' + escapeHtml(d.rate) : ''}${isSplit ? ' · <span style="color:var(--accent);font-weight:600;">График платежей ›</span>' : ''}</div>
                 </div>
                 <div class="debt-badge ${isClosed ? 'closed' : ''}">
                   ${isClosed ? 'Закрыт' : 'закрытие: ' + escapeHtml(d.closeMonth)}
@@ -4542,6 +4634,290 @@
     }
 
     // === МОДАЛКИ ОПЕРАЦИЙ И ПЕРЕВОДОВ ===
+
+
+    // === ГРАФИК ПЛАТЕЖЕЙ СПЛИТ ===
+    const SPLIT_RU_MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+    let splitEditingDate = null;
+    let splitPendingConfirm = null;
+
+    function getSplitCycleMonthClient(ymd) {
+      const m = String(ymd || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return '';
+      let y = Number(m[1]), mo = Number(m[2]) - 1, d = Number(m[3]);
+      if (d < 5) {
+        mo -= 1;
+        if (mo < 0) { mo = 11; y -= 1; }
+      }
+      return SPLIT_RU_MONTHS[mo] + ' ' + y;
+    }
+
+    function addDaysYmdClient(ymd, days) {
+      const m = String(ymd || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0);
+      dt.setDate(dt.getDate() + days);
+      const mm = String(dt.getMonth() + 1).padStart(2, '0');
+      const dd = String(dt.getDate()).padStart(2, '0');
+      return `${dt.getFullYear()}-${mm}-${dd}`;
+    }
+
+    function addMonthsYmdClient(ymd, monthsToAdd) {
+      const m = String(ymd || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      const origY = Number(m[1]), origM = Number(m[2]) - 1, origD = Number(m[3]);
+      const targetM = origM + monthsToAdd;
+      const y = origY + Math.floor(targetM / 12);
+      const mo = ((targetM % 12) + 12) % 12;
+      const lastD = new Date(y, mo + 1, 0).getDate();
+      const dd = String(Math.min(origD, lastD)).padStart(2, '0');
+      const mm = String(mo + 1).padStart(2, '0');
+      return `${y}-${mm}-${dd}`;
+    }
+
+    function formatRubClient(val) {
+      const num = Math.round(Number(val) * 100) / 100;
+      return num.toLocaleString('ru-RU', { minimumFractionDigits: num % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 }) + ' ₽';
+    }
+
+    function openSplitModal() {
+      splitEditingDate = null;
+      document.getElementById('splitToast').textContent = '';
+      document.getElementById('splitModal').classList.remove('hidden');
+      renderSplitSchedule();
+    }
+
+    function closeSplitModal() {
+      document.getElementById('splitModal').classList.add('hidden');
+      splitEditingDate = null;
+    }
+
+    function renderSplitSchedule() {
+      const sched = (debtsData && debtsData.splitSchedule) ? debtsData.splitSchedule : { items: [], currentCycleMonth: '', currentCycleTotal: 0 };
+      const items = sched.items || [];
+      const curCycle = (sched.currentCycleMonth || '').toLowerCase();
+      document.getElementById('splitModalSub').textContent =
+        `Текущий цикл (${sched.currentCycleMonth || '—'}): ${formatRubClient(sched.currentCycleTotal || 0)} · Всего дат: ${items.length}`;
+
+      const listEl = document.getElementById('splitScheduleList');
+      if (!items.length) {
+        listEl.innerHTML = '<div class="loading">Платежей в графике пока нет</div>';
+        return;
+      }
+
+      let html = '';
+      let lastYear = null;
+      items.forEach(it => {
+        if (it.year !== lastYear) {
+          if (lastYear !== null) html += '<div style="height:8px;"></div>';
+          if (items[0].year !== it.year || it.year > 2026) {
+            html += `<div style="font-size:15px; font-weight:700; margin:10px 0 6px; color:var(--text);">${it.year} год</div>`;
+          }
+          lastYear = it.year;
+        }
+        const isCur = (it.cycleMonth || '').toLowerCase() === curCycle;
+        const isEditing = splitEditingDate === it.dateYmd;
+        html += `
+          <div style="display:flex; align-items:center; gap:10px; padding:10px 8px; border-bottom:1px solid var(--border); ${isCur ? 'background:rgba(92,115,184,0.08); border-radius:10px;' : ''}">
+            <div style="width:36px; text-align:center; flex-shrink:0;">
+              <div style="font-size:15px; font-weight:700; line-height:1.1;">${it.day}</div>
+              <div style="font-size:11px; color:var(--muted);">${escapeHtml(it.monthShort)}</div>
+            </div>
+            <div style="flex:1; min-width:0;">
+              <div style="font-size:13.5px; font-weight:600;">Общий платёж</div>
+              <div style="font-size:11px; color:${isCur ? 'var(--accent)' : 'var(--muted)'};">${escapeHtml(it.cycleMonth)}${isCur ? ' · текущий цикл' : ''}</div>
+            </div>
+            ${isEditing ? `
+              <div style="display:flex; align-items:center; gap:4px;">
+                <input type="number" id="splitEditInput" value="${it.amount}" step="0.01" inputmode="decimal" style="width:86px; padding:6px 8px; border-radius:8px; border:1px solid var(--accent); background:var(--card-soft); color:var(--text); font-size:13.5px; text-align:right;">
+                <button class="action-btn" style="color:var(--topup); font-weight:700;" onclick="requestEditSplit('${it.dateYmd}', ${it.amount}, '${escapeHtml(it.cycleMonth)}')" title="Сохранить">✓</button>
+                <button class="action-btn" onclick="splitEditingDate=null; renderSplitSchedule();" title="Отмена">✕</button>
+              </div>
+            ` : `
+              <div style="display:flex; align-items:center; gap:6px;">
+                <div style="font-size:14px; font-weight:700; white-space:nowrap;">${escapeHtml(it.amountFormatted)}</div>
+                <button class="action-btn" onclick="startEditSplit('${it.dateYmd}')" title="Изменить сумму" style="font-size:13px;">✎</button>
+                <button class="action-btn del-btn" onclick="requestDeleteSplit('${it.dateYmd}', ${it.amount}, '${escapeHtml(it.cycleMonth)}')" title="Удалить">✕</button>
+              </div>
+            `}
+          </div>
+        `;
+      });
+      listEl.innerHTML = html;
+      if (splitEditingDate) {
+        const inp = document.getElementById('splitEditInput');
+        if (inp) { inp.focus(); inp.select(); }
+      }
+    }
+
+    function startEditSplit(dateYmd) {
+      splitEditingDate = dateYmd;
+      renderSplitSchedule();
+    }
+
+    function openSplitAddModal() {
+      const now = new Date();
+      const defDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 14);
+      const ymd = `${defDate.getFullYear()}-${String(defDate.getMonth()+1).padStart(2,'0')}-${String(defDate.getDate()).padStart(2,'0')}`;
+      document.getElementById('splitAddDate').value = ymd;
+      document.getElementById('splitAddAmount').value = '';
+      document.getElementById('splitAddParts').value = '';
+      document.getElementById('splitAddInterval').value = '2w';
+      document.getElementById('splitAddToast').textContent = '';
+      document.getElementById('splitAddModal').classList.remove('hidden');
+      updateSplitAddPreview();
+    }
+
+    function closeSplitAddModal() {
+      document.getElementById('splitAddModal').classList.add('hidden');
+    }
+
+    function computeSplitAddDates(firstDate, parts, interval) {
+      const dates = [];
+      for (let i = 0; i < parts; i++) {
+        dates.push(i === 0 ? firstDate : (interval === '1m' ? addMonthsYmdClient(firstDate, i) : addDaysYmdClient(firstDate, i * 14)));
+      }
+      return dates;
+    }
+
+    function updateSplitAddPreview() {
+      const firstDate = document.getElementById('splitAddDate').value;
+      const amt = parseFloat(document.getElementById('splitAddAmount').value) || 0;
+      const parts = Math.max(1, Math.min(36, parseInt(document.getElementById('splitAddParts').value, 10) || 1));
+      const interval = document.getElementById('splitAddInterval').value;
+      const prevEl = document.getElementById('splitAddPreview');
+      if (!firstDate || amt <= 0) {
+        prevEl.textContent = 'Укажи дату первого платежа и сумму. Если дата уже есть в графике, сумма прибавится к ней.';
+        return;
+      }
+      const dates = computeSplitAddDates(firstDate, parts, interval);
+      const curCycle = (debtsData && debtsData.splitSchedule && debtsData.splitSchedule.currentCycleMonth) || '';
+      let curDelta = 0;
+      const labels = dates.map(d => {
+        if (curCycle && getSplitCycleMonthClient(d).toLowerCase() === curCycle.toLowerCase()) curDelta += amt;
+        const p = d.split('-');
+        return `${p[2]}.${p[1]}`;
+      });
+      const shown = labels.slice(0, 6).join(', ') + (labels.length > 6 ? ` и ещё ${labels.length - 6}` : '');
+      let msg = `Будет добавлено: ${parts} ${parts === 1 ? 'платёж' : (parts < 5 ? 'платежа' : 'платежей')} по ${formatRubClient(amt)} (${shown}).`;
+      if (curDelta > 0) msg += ` В текущий цикл (${curCycle}) попадёт +${formatRubClient(curDelta)}.`;
+      prevEl.textContent = msg;
+    }
+
+    function showSplitCycleConfirm(cycleMonth, delta, pendingObj) {
+      splitPendingConfirm = pendingObj;
+      const absStr = formatRubClient(Math.abs(delta));
+      const signWord = delta > 0 ? 'увеличится на' : 'уменьшится на';
+      const impactSign = delta > 0 ? '−' : '+';
+      document.getElementById('splitConfirmDesc').innerHTML =
+        `Платёж по Сплиту в текущем цикле (<b>${escapeHtml(cycleMonth)}</b>) ${signWord} <b>${absStr}</b>.`;
+      document.getElementById('splitCoverPillowHint').textContent =
+        delta > 0 ? `Спишется ${absStr} (Подушка уменьшится на ${absStr})` : `Вернётся ${absStr} (Подушка увеличится на ${absStr})`;
+      document.getElementById('splitCoverLifeHint').textContent =
+        delta > 0 ? `Лимит на жизнь уменьшится на ${absStr}` : `Лимит на жизнь увеличится на ${absStr}`;
+      document.querySelector('input[name="splitCoverSource"][value="pillow"]').checked = true;
+      document.getElementById('splitConfirmModal').classList.remove('hidden');
+    }
+
+    function cancelSplitConfirm() {
+      document.getElementById('splitConfirmModal').classList.add('hidden');
+      splitPendingConfirm = null;
+    }
+
+    async function confirmSplitPendingAction() {
+      if (!splitPendingConfirm) return;
+      const checked = document.querySelector('input[name="splitCoverSource"]:checked');
+      const coverSource = checked ? checked.value : 'pillow';
+      const job = splitPendingConfirm;
+      document.getElementById('splitConfirmModal').classList.add('hidden');
+      splitPendingConfirm = null;
+      await executeSplitApi(job.params, coverSource, job.isAdd);
+    }
+
+    function submitSplitAdd() {
+      const firstDate = document.getElementById('splitAddDate').value;
+      const amt = parseFloat(document.getElementById('splitAddAmount').value);
+      const parts = Math.max(1, Math.min(36, parseInt(document.getElementById('splitAddParts').value, 10) || 1));
+      const interval = document.getElementById('splitAddInterval').value;
+      const toast = document.getElementById('splitAddToast');
+      if (!firstDate) { toast.className = 'toast err'; toast.textContent = 'Укажи дату первого платежа'; return; }
+      if (!amt || amt <= 0) { toast.className = 'toast err'; toast.textContent = 'Введи сумму больше нуля'; return; }
+
+      const dates = computeSplitAddDates(firstDate, parts, interval);
+      const curCycle = (debtsData && debtsData.splitSchedule && debtsData.splitSchedule.currentCycleMonth) || '';
+      let curDelta = 0;
+      dates.forEach(d => {
+        if (curCycle && getSplitCycleMonthClient(d).toLowerCase() === curCycle.toLowerCase()) curDelta += amt;
+      });
+      curDelta = Math.round(curDelta * 100) / 100;
+
+      const params = { action: 'splitadd', firstDate, amount: amt, parts, interval };
+      if (curDelta !== 0) {
+        showSplitCycleConfirm(curCycle, curDelta, { params, isAdd: true });
+      } else {
+        executeSplitApi(params, 'none', true);
+      }
+    }
+
+    function requestEditSplit(dateYmd, oldAmount, cycleMonth) {
+      const inp = document.getElementById('splitEditInput');
+      const newAmt = parseFloat(inp ? inp.value : oldAmount);
+      const toast = document.getElementById('splitToast');
+      if (isNaN(newAmt) || newAmt < 0) {
+        toast.className = 'toast err';
+        toast.textContent = 'Введи корректную сумму';
+        return;
+      }
+      const delta = Math.round((newAmt - oldAmount) * 100) / 100;
+      if (Math.abs(delta) < 0.01) {
+        splitEditingDate = null;
+        renderSplitSchedule();
+        return;
+      }
+      const curCycle = (debtsData && debtsData.splitSchedule && debtsData.splitSchedule.currentCycleMonth) || '';
+      const params = { action: 'splitedit', dateYmd, amount: newAmt };
+      if (curCycle && cycleMonth.toLowerCase() === curCycle.toLowerCase()) {
+        showSplitCycleConfirm(curCycle, delta, { params, isAdd: false });
+      } else {
+        executeSplitApi(params, 'none', false);
+      }
+    }
+
+    function requestDeleteSplit(dateYmd, oldAmount, cycleMonth) {
+      const curCycle = (debtsData && debtsData.splitSchedule && debtsData.splitSchedule.currentCycleMonth) || '';
+      const params = { action: 'splitdel', dateYmd };
+      if (curCycle && cycleMonth.toLowerCase() === curCycle.toLowerCase()) {
+        showSplitCycleConfirm(curCycle, -oldAmount, { params, isAdd: false });
+      } else {
+        if (!confirm(`Удалить платёж ${formatRubClient(oldAmount)} за ${dateYmd}?`)) return;
+        executeSplitApi(params, 'none', false);
+      }
+    }
+
+    async function executeSplitApi(params, coverSource, isAdd) {
+      const toast = document.getElementById(isAdd ? 'splitAddToast' : 'splitToast');
+      toast.className = 'toast';
+      toast.textContent = 'Сохраняю…';
+      try {
+        const res = await apiCall({ ...params, coverSource });
+        if (res && res.debts) debtsData = res.debts;
+        if (res && res.savings) savingsData = res.savings;
+        if (res && res.expenses) appData = res.expenses;
+        splitEditingDate = null;
+        if (isAdd) closeSplitAddModal();
+        renderSplitSchedule();
+        renderDebts();
+        if (typeof renderSavings === 'function') renderSavings();
+        if (typeof renderExpenses === 'function') renderExpenses();
+        if (typeof renderAnalyticsSummary === 'function') renderAnalyticsSummary();
+        saveLocalCache();
+        const mainToast = document.getElementById('splitToast');
+        mainToast.className = 'toast ok';
+        mainToast.textContent = '✓ График обновлён';
+        setTimeout(() => { mainToast.textContent = ''; }, 2500);
+      } catch (err) {
+        toast.className = 'toast err';
+        toast.textContent = 'Ошибка: ' + err.message;
+      }
+    }
 
     function closeInvModals() {
       document.getElementById('invOpModal').classList.add('hidden');
