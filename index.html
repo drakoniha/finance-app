@@ -1251,6 +1251,16 @@
       font-size: 12.5px;
     }
     .seg-item { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .soft-banner {
+      background: var(--today-bg);
+      color: var(--today-text);
+      border-radius: 11px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
   </style>
 </head>
 <body>
@@ -1335,6 +1345,25 @@
       </div>
 
       <div class="card" style="padding:12px 14px;">
+        <div class="cb-toggle-bar" onclick="toggleResCard()">
+          <div class="cb-toggle-left">
+            <span>🔒 Бронь внутри цикла</span>
+            <span class="pay-date-pill hidden" id="resBadge">0 ₽</span>
+          </div>
+          <span class="cb-arrow" id="resArrow">▼</span>
+        </div>
+        <div class="cb-body hidden" id="resBody">
+          <div id="resList"><div class="debt-sub">Замороженные суммы вычитаются из дневного лимита</div></div>
+          <div class="input-row" style="margin-top:10px;">
+            <input type="number" inputmode="decimal" id="resAmountInput" placeholder="Сумма, ₽">
+            <input type="text" id="resNoteInput" placeholder="На что (напр. Врач)">
+          </div>
+          <button class="small-btn" id="btnSaveRes" style="width:100%;" onclick="submitReservation()">+ Заморозить сумму</button>
+          <div class="toast" id="resToast"></div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:12px 14px;">
         <div class="cb-toggle-bar" onclick="toggleRevCard()">
           <div class="cb-toggle-left">
             <span>🔍 Ревизия карты</span>
@@ -1412,6 +1441,16 @@
         </div>
       </div>
 
+      <div class="card" id="netWorthCard">
+        <div class="card-title">📈 Выход в плюс (Чистый капитал)</div>
+        <div id="netWorthBox"><div class="loading">Загрузка…</div></div>
+      </div>
+
+      <div class="card" id="taxDedCard">
+        <div class="card-title">🏛️ Налоговый вычет 13%</div>
+        <div id="taxDedBox"><div class="loading">Загрузка…</div></div>
+      </div>
+
       <div class="card" id="rubleSplitCard">
         <div class="card-title">🥧 Куда уходят каждые 100 ₽ дохода</div>
         <div id="rubleSplitBox"><div class="loading">Загрузка…</div></div>
@@ -1462,6 +1501,8 @@
           <option value="pillow">🛡️ Подушка</option>
           <option value="fund">✨ Фонд</option>
           <option value="gifts">🎁 Подарки</option>
+          <option value="usd">💵 Валютная карта ($)</option>
+          <option value="pds">🏛️ ПДС (Т-Банк)</option>
         </select>
 
         <div class="input-row">
@@ -1480,6 +1521,16 @@
 
       <div class="card" id="fundCard">
         <div class="card-title">✨ Фонд</div>
+        <div class="loading">Загрузка…</div>
+      </div>
+
+      <div class="card" id="usdCard">
+        <div class="card-title">💵 Валютная карта (USD)</div>
+        <div class="loading">Загрузка…</div>
+      </div>
+
+      <div class="card" id="pdsCard">
+        <div class="card-title">🏛️ ПДС (Т-Банк)</div>
         <div class="loading">Загрузка…</div>
       </div>
 
@@ -1873,6 +1924,8 @@
     let savData = null;
     let passiveData = null;
     let rubleSplitData = null;
+    let taxDedData = null;
+    let netWorthData = null;
     let debtsData = null;
     let cashbackData = [];
     let currentTab = 5;
@@ -1976,6 +2029,8 @@
           savings: savData,
           passive: passiveData,
           rubleSplit: rubleSplitData,
+          taxDeduction: taxDedData,
+          netWorth: netWorthData,
           debts: debtsData
         }));
       } catch (err) {}
@@ -1994,6 +2049,8 @@
         savData = data.savings || null;
         passiveData = data.passive || null;
         rubleSplitData = data.rubleSplit || null;
+        taxDedData = data.taxDeduction || null;
+        netWorthData = data.netWorth || null;
         debtsData = data.debts || null;
         renderExpenses();
         renderCashback();
@@ -2361,6 +2418,8 @@
         savData = data.savings;
         passiveData = data.passive;
         rubleSplitData = data.rubleSplit;
+        taxDedData = data.taxDeduction;
+        netWorthData = data.netWorth;
         debtsData = data.debts;
         renderExpenses();
         renderCashback();
@@ -2430,11 +2489,12 @@
         ${subLine}
         <div class="hero-meta">
           <span>${expData.startShort ? 'Доступно с ' + expData.startShort : 'Доступно'}: ${expData.availNow}</span>
-          <span>Потрачено: ${expData.spent}</span>
+          <span>Потрачено: ${expData.spent}${expData.reservedSumNum > 0 ? ' · 🔒 ' + expData.reservedSum : ''}</span>
         </div>
         ${paceLine}
         ${renderDayGridHtml(expData.dayGrid)}`;
 
+      renderReservations();
       const listEl = document.getElementById('recentList');
       if (!expData.recent || !expData.recent.length) {
         listEl.innerHTML = '<div class="loading">Пока нет записей</div>';
@@ -2781,6 +2841,257 @@
       }).join('');
     }
 
+
+    // === БРОНЬ ВНУТРИ ЦИКЛА ===
+    function toggleResCard() {
+      const body = document.getElementById('resBody');
+      const arrow = document.getElementById('resArrow');
+      const isHidden = body.classList.toggle('hidden');
+      arrow.classList.toggle('open', !isHidden);
+    }
+
+    function renderReservations() {
+      const listEl = document.getElementById('resList');
+      const badge = document.getElementById('resBadge');
+      if (!listEl || !expData) return;
+      const list = expData.reservations || [];
+      if (badge) {
+        badge.textContent = expData.reservedSum || '0 ₽';
+        badge.classList.toggle('hidden', !(expData.reservedSumNum > 0));
+      }
+      if (!list.length) {
+        listEl.innerHTML = '<div class="debt-sub">Замороженные суммы вычитаются из дневного лимита</div>';
+        return;
+      }
+      listEl.innerHTML = list.map(r => `
+        <div class="cb-item">
+          <div>
+            <div class="cb-bank">${escapeHtml(r.note)}</div>
+            <div class="cb-cats">${formatRubJs(r.amount)}</div>
+          </div>
+          <button class="action-btn del-btn" title="Разморозить" onclick="deleteReservation('${escapeHtml(r.id)}', this)">✕</button>
+        </div>
+      `).join('');
+    }
+
+    async function submitReservation() {
+      const amtEl = document.getElementById('resAmountInput');
+      const noteEl = document.getElementById('resNoteInput');
+      const btn = document.getElementById('btnSaveRes');
+      const toast = document.getElementById('resToast');
+      const amt = amtEl.value.trim();
+      const note = noteEl.value.trim();
+      if (!amt || Number(amt) <= 0) {
+        toast.className = 'toast err';
+        toast.textContent = 'Введи сумму больше нуля';
+        return;
+      }
+      btn.disabled = true;
+      toast.className = 'toast';
+      toast.textContent = 'Замораживаю…';
+      try {
+        expData = await apiCall({ action: 'addres', amount: amt, note });
+        amtEl.value = '';
+        noteEl.value = '';
+        renderExpenses();
+        saveLocalCache();
+        toast.textContent = '✓ Сумма забронирована';
+        setTimeout(() => { toast.textContent = ''; }, 2000);
+      } catch (err) {
+        toast.className = 'toast err';
+        toast.textContent = 'Ошибка: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function deleteReservation(id, btn) {
+      btn.disabled = true;
+      try {
+        expData = await apiCall({ action: 'delres', id });
+        renderExpenses();
+        saveLocalCache();
+      } catch (err) {
+        btn.disabled = false;
+      }
+    }
+
+    // === ОБНОВЛЕНИЕ АКТУАЛЬНОГО БАЛАНСА ПДС ===
+    async function submitPdsFact() {
+      const inp = document.getElementById('pdsFactInput');
+      const toast = document.getElementById('pdsFactToast');
+      const val = inp ? inp.value.trim() : '';
+      if (!val || Number(val) < 0) {
+        toast.className = 'toast err';
+        toast.textContent = 'Введи актуальный баланс ПДС';
+        return;
+      }
+      toast.className = 'toast';
+      toast.textContent = 'Обновляю таблицу…';
+      try {
+        savData = await apiCall({ action: 'pdsfact', factAmount: val });
+        renderSavings();
+        saveLocalCache();
+        document.getElementById('pdsFactToast').textContent = '✓ Баланс ПДС обновлён';
+      } catch (err) {
+        toast.className = 'toast err';
+        toast.textContent = 'Ошибка: ' + err.message;
+      }
+    }
+
+    // === НАЛОГОВЫЙ ВЫЧЕТ 13% ===
+    function renderTaxDedCard() {
+      const box = document.getElementById('taxDedBox');
+      if (!box) return;
+      if (!taxDedData) {
+        box.innerHTML = '<div class="debt-sub">Загружаю данные…</div>';
+        return;
+      }
+      const t = taxDedData;
+      const bannerHtml = t.nearLimit
+        ? `<div class="soft-banner">💡 Взносы в ИИС-3 и ПДС почти достигли годового лимита 400 000 ₽ — до потолка осталось ${escapeHtml(t.longTermRem)}</div>`
+        : '';
+      const manualHtml = (t.manualItems && t.manualItems.length)
+        ? t.manualItems.map(m => `
+            <div class="cb-item">
+              <div>
+                <div class="cb-bank">${escapeHtml(m.note)}</div>
+                <div class="cb-cats">${m.type === 'exp_med' ? 'Дорогостоящее лечение' : 'Соц. вычет (лимит 150к)'} · ${formatRubJs(m.amount)}</div>
+              </div>
+              <button class="action-btn del-btn" onclick="deleteManualDed('${escapeHtml(m.id)}', this)">✕</button>
+            </div>
+          `).join('')
+        : '';
+
+      box.innerHTML = `
+        ${bannerHtml}
+        <div class="piggy-top" style="margin-bottom:10px;">
+          <div class="piggy-bal">${escapeHtml(t.totalTax)}</div>
+          <div class="piggy-pct">к возврату за ${t.year} г.</div>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-row">
+            <span class="summary-lbl">ИИС-3 + ПДС (из 400к)</span>
+            <span class="summary-val">${escapeHtml(t.longTermTotal)} → <b style="color:var(--topup);">+${escapeHtml(t.longTermTax)}</b></span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-lbl">ИИС Портфели / Эксп. / ПДС</span>
+            <span class="summary-val" style="font-size:12px;">${escapeHtml(t.iisPort)} / ${escapeHtml(t.iisExp)} / ${escapeHtml(t.pdsBase)}</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-lbl">Медицина / соц. (из 150к)</span>
+            <span class="summary-val">${escapeHtml(t.socTotal)} → <b style="color:var(--topup);">+${escapeHtml(t.socTax)}</b></span>
+          </div>
+          ${t.expMedTotal !== '0 ₽' ? `<div class="summary-row"><span class="summary-lbl">Дорогостоящее лечение</span><span class="summary-val">${escapeHtml(t.expMedTotal)} → <b style="color:var(--topup);">+${escapeHtml(t.expMedTax)}</b></span></div>` : ''}
+        </div>
+        ${manualHtml ? `<div style="margin-top:8px; border-top:1px solid var(--border);">${manualHtml}</div>` : ''}
+        <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
+          <select id="dedTypeSel" class="full-select" style="margin-bottom:8px; padding:9px 10px; font-size:13.5px;">
+            <option value="med">🏥 Медицина / Обучение / Фитнес (лимит 150к)</option>
+            <option value="exp_med">🩺 Дорогостоящее лечение (без лимита)</option>
+          </select>
+          <div class="input-row" style="margin-bottom:8px;">
+            <input type="number" inputmode="decimal" id="dedAmtInp" placeholder="Сумма, ₽">
+            <input type="text" id="dedNoteInp" placeholder="Клиника / услуга">
+          </div>
+          <button class="small-btn" style="width:100%;" onclick="submitManualDed()">+ Добавить расход на вычет</button>
+          <div class="toast" id="dedToast"></div>
+        </div>`;
+    }
+
+    async function submitManualDed() {
+      const type = document.getElementById('dedTypeSel').value;
+      const amtEl = document.getElementById('dedAmtInp');
+      const noteEl = document.getElementById('dedNoteInp');
+      const toast = document.getElementById('dedToast');
+      const amt = amtEl.value.trim();
+      const note = noteEl.value.trim();
+      if (!amt || Number(amt) <= 0) {
+        toast.className = 'toast err';
+        toast.textContent = 'Введи сумму расхода';
+        return;
+      }
+      toast.className = 'toast';
+      toast.textContent = 'Сохраняю…';
+      try {
+        taxDedData = await apiCall({ action: 'addded', type, amount: amt, note });
+        renderTaxDedCard();
+        saveLocalCache();
+      } catch (err) {
+        toast.className = 'toast err';
+        toast.textContent = 'Ошибка: ' + err.message;
+      }
+    }
+
+    async function deleteManualDed(id, btn) {
+      btn.disabled = true;
+      try {
+        taxDedData = await apiCall({ action: 'delded', id });
+        renderTaxDedCard();
+        saveLocalCache();
+      } catch (err) {
+        btn.disabled = false;
+      }
+    }
+
+    // === ОБЩАЯ КРИВАЯ «ВЫХОД В ПЛЮС» ===
+    function renderNetWorthCard() {
+      const box = document.getElementById('netWorthBox');
+      if (!box) return;
+      if (!netWorthData) {
+        box.innerHTML = '<div class="debt-sub">Загружаю данные…</div>';
+        return;
+      }
+      const nw = netWorthData;
+      const pts = nw.history || [];
+      let chartSvg = '';
+      if (pts.length >= 1) {
+        const W = 320, H = 128, padL = 46, padR = 12, padT = 14, padB = 22;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const vals = pts.map(p => p.net);
+        vals.push(0);
+        const minV = Math.min(...vals);
+        const maxV = Math.max(...vals);
+        const span = Math.max(1000, maxV - minV);
+        const xOf = (i) => padL + (pts.length === 1 ? plotW / 2 : (i / (pts.length - 1)) * plotW);
+        const yOf = (v) => padT + plotH - ((v - minV) / span) * plotH;
+        const yZero = yOf(0);
+        const coords = pts.map((p, i) => [xOf(i), yOf(p.net)]);
+        const pathD = coords.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+        const fmtK = (v) => (v < 0 ? '−' : '') + (Math.abs(v) >= 1000 ? `${Math.round(Math.abs(v) / 1000)}к` : String(Math.round(Math.abs(v))));
+        const dots = coords.map((p, i) =>
+          `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" fill="${pts[i].net >= 0 ? 'var(--topup)' : 'var(--warn)'}" stroke="var(--card)" stroke-width="1.5"/>`
+        ).join('');
+        const labels = pts.map((p, i) =>
+          `<text x="${xOf(i).toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="9.5" fill="var(--muted)">${escapeHtml(p.label)}</text>`
+        ).join('');
+        chartSvg = `
+          <div class="chart-wrap" style="margin-top:8px; margin-bottom:0;">
+            <svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block; overflow:visible;">
+              <line x1="${padL}" y1="${yZero.toFixed(1)}" x2="${W - padR}" y2="${yZero.toFixed(1)}" stroke="var(--topup)" stroke-width="1.2" stroke-dasharray="3,3"/>
+              <text x="${padL - 5}" y="${(yZero + 3).toFixed(1)}" text-anchor="end" font-size="9.5" fill="var(--topup)">0 ₽</text>
+              <text x="${padL - 5}" y="${padT + 4}" text-anchor="end" font-size="9" fill="var(--muted)">${fmtK(maxV)}</text>
+              <text x="${padL - 5}" y="${padT + plotH + 3}" text-anchor="end" font-size="9" fill="var(--muted)">${fmtK(minV)}</text>
+              ${pts.length > 1 ? `<path d="${pathD}" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+              ${dots}
+              ${labels}
+            </svg>
+          </div>`;
+      }
+
+      box.innerHTML = `
+        <div class="piggy-top" style="margin-bottom:8px;">
+          <div class="piggy-bal" style="color:${nw.netNum >= 0 ? 'var(--topup)' : 'var(--warn)'}">${escapeHtml(nw.net)}</div>
+          <div class="pay-date-pill">Активы − Долги</div>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-row"><span class="summary-lbl">Все активы (копилки + ПДС + портфели)</span><span class="summary-val pos">${escapeHtml(nw.assets)}</span></div>
+          <div class="summary-row"><span class="summary-lbl">Все долги</span><span class="summary-val neg">${escapeHtml(nw.debts)}</span></div>
+        </div>
+        ${chartSvg}`;
+    }
+
     function renderPassiveCard() {
       const box = document.getElementById('passiveBox');
       if (!box) return;
@@ -3098,6 +3409,8 @@
         : 'Траты по категориям';
 
       renderAnalyticsSummary();
+      renderNetWorthCard();
+      renderTaxDedCard();
       renderPassiveCard();
       renderRubleSplitCard();
 
@@ -3209,6 +3522,28 @@
         </div>
         <div class="piggy-sub">Вложено: ${f.base}${unallocText}</div>`;
 
+      const cur = savData.currency || { usd: '$0,00', rub: '0 ₽', rateNum: 0 };
+      document.getElementById('usdCard').innerHTML = `
+        <div class="card-title">💵 Валютная карта (USD)</div>
+        <div class="piggy-top">
+          <div class="piggy-bal">${escapeHtml(cur.usd)}</div>
+          <div class="pay-date-pill">≈ ${escapeHtml(cur.rub)}</div>
+        </div>
+        <div class="piggy-sub">Курс ЦБ: ${cur.rateNum} ₽/$ · учитывается в общем балансе</div>`;
+
+      const pds = savData.pds || { balance: '0 ₽', balanceNum: 0 };
+      document.getElementById('pdsCard').innerHTML = `
+        <div class="card-title">🏛️ ПДС (Т-Банк)</div>
+        <div class="piggy-top">
+          <div class="piggy-bal">${escapeHtml(pds.balance)}</div>
+          <div class="pay-date-pill">вычет 13%</div>
+        </div>
+        <div class="sync-row">
+          <input type="number" inputmode="decimal" id="pdsFactInput" placeholder="Актуальный баланс, ₽">
+          <button class="small-btn" onclick="submitPdsFact()">Обновить</button>
+        </div>
+        <div class="toast" id="pdsFactToast"></div>`;
+
       const g = savData.gifts || { balance: '0 ₽', base: '0 ₽', interest: '0 ₽' };
       document.getElementById('giftsCard').innerHTML = `
         <div class="card-title">🎁 Подарки (конверт · 13%)</div>
@@ -3246,7 +3581,7 @@
       } else {
         opsEl.innerHTML = ops.map(o => `
           <div class="recent-item">
-            <div class="recent-emoji">${o.target === 'pillow' ? '🛡️' : (o.target === 'gifts' ? '🎁' : '✨')}</div>
+            <div class="recent-emoji">${o.target === 'pillow' ? '🛡️' : (o.target === 'gifts' ? '🎁' : (o.target === 'usd' ? '💵' : (o.target === 'pds' ? '🏛️' : '✨')))}</div>
             <div class="recent-info">
               <div class="recent-cat">${escapeHtml(o.targetLabel)}${o.note ? ' · ' + escapeHtml(o.note) : ''}</div>
               <div class="recent-dt">${escapeHtml(o.date)}</div>
@@ -3361,7 +3696,7 @@
         saveLocalCache();
         amtEl.value = '';
         noteEl.value = '';
-        const label = target === 'pillow' ? 'Подушка' : (target === 'gifts' ? 'Подарки' : 'Фонд');
+        const label = target === 'pillow' ? 'Подушка' : (target === 'gifts' ? 'Подарки' : (target === 'usd' ? 'Валюта' : (target === 'pds' ? 'ПДС' : 'Фонд')));
         toast.textContent = isIn ? `✓ Пополнила «${label}»` : `✓ Записала снятие с «${label}»`;
         setTimeout(() => { toast.textContent = ''; }, 2500);
       } catch (err) {
