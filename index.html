@@ -2293,9 +2293,6 @@
         renderRoulette();
         renderSavings();
         renderAnalyticsSummary();
-      renderPassiveCard();
-      renderRubleSplitCard();
-      renderRubleSplitCard();
         saveLocalCache();
         const label = target === 'pillow' ? 'Подушку' : 'Фонд';
         toast.textContent = `✓ +${state.amount} ₽ отправлено в ${label}`;
@@ -3101,6 +3098,7 @@
 
       renderAnalyticsSummary();
       renderPassiveCard();
+      renderRubleSplitCard();
 
       const cats = analData.categories || [];
       const legendEl = document.getElementById('catLegend');
