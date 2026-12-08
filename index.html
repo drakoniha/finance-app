@@ -1261,6 +1261,24 @@
       margin-bottom: 10px;
       line-height: 1.35;
     }
+    .scan-btn {
+      width: 100%;
+      border: 1.5px dashed var(--primary);
+      background: var(--soft);
+      color: var(--primary);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .scan-btn:active { opacity: 0.8; }
+    .scan-btn:disabled { opacity: 0.55; cursor: default; }
   </style>
 </head>
 <body>
@@ -1319,6 +1337,8 @@
         </div>
 
         <div class="card-title" id="entryTitle">Новая трата</div>
+        <input type="file" id="expScanInput" accept="image/*" class="hidden" onchange="onScanFileSelected(this, 'expense')">
+        <button type="button" class="scan-btn" id="btnExpScan" onclick="document.getElementById('expScanInput').click()">📷 Распознать чек / скрин</button>
         <div class="input-row">
           <input type="number" inputmode="decimal" id="expAmount" placeholder="Сумма, ₽">
           <input type="text" id="expCat" placeholder="На что">
@@ -1789,6 +1809,8 @@
           <div class="modal-title" id="invOpModalTitle">Новая операция</div>
           <button class="action-btn del-btn" onclick="closeInvModals()">✕</button>
         </div>
+        <input type="file" id="invScanInput" accept="image/*" class="hidden" onchange="onScanFileSelected(this, 'invest')">
+        <button type="button" class="scan-btn" id="btnInvScan" onclick="document.getElementById('invScanInput').click()">📷 Распознать скриншот Т-Инвестиций</button>
 
         <div class="field-group">
           <label class="field-label">Тип операции</label>
@@ -4466,6 +4488,139 @@
 
     function closeModalsOnBackdrop(ev, id) {
       if (ev.target && ev.target.id === id) closeInvModals();
+    }
+
+
+    // === СКАНЕР СКРИНШОТОВ ЧЕРЕЗ GEMINI VISION ===
+    function compressImageToBase64(file, maxWidth) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Не удалось прочитать файл'));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Некорректное изображение'));
+          img.onload = () => {
+            const scale = img.width > maxWidth ? (maxWidth / img.width) : 1;
+            const w = Math.round(img.width * scale);
+            const h = Math.round(img.height * scale);
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+            const base64 = dataUrl.split(',')[1];
+            resolve({ base64, mimeType: 'image/jpeg' });
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function apiPostCall(payloadObj) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payloadObj, key: getKey() })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'Ошибка сервера');
+      return json.data;
+    }
+
+    async function onScanFileSelected(inputEl, mode) {
+      const file = inputEl.files && inputEl.files[0];
+      inputEl.value = '';
+      if (!file) return;
+
+      const btn = document.getElementById(mode === 'expense' ? 'btnExpScan' : 'btnInvScan');
+      const toast = document.getElementById(mode === 'expense' ? 'expToast' : 'invOpToast');
+      const origLabel = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '⏳ Читаю скриншот…';
+      toast.className = 'toast';
+      toast.textContent = '';
+
+      try {
+        const { base64, mimeType } = await compressImageToBase64(file, 1200);
+        const data = await apiPostCall({
+          action: 'parsescreen',
+          mode: mode,
+          imageBase64: base64,
+          mimeType: mimeType
+        });
+
+        if (mode === 'expense') {
+          if (data.amount && Number(data.amount) > 0) {
+            document.getElementById('expAmount').value = data.amount;
+          }
+          if (data.category) {
+            document.getElementById('expCat').value = data.category;
+          }
+          toast.textContent = '✓ Данные подставлены — проверь и нажми «Записать»';
+        } else {
+          applyScannedInvestData(data);
+          toast.textContent = '✓ Скрин распознан — проверь сумму и жми «Сохранить»';
+        }
+      } catch (err) {
+        toast.className = 'toast err';
+        toast.textContent = 'Ошибка: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origLabel;
+      }
+    }
+
+    function applyScannedInvestData(d) {
+      if (!d) return;
+      const opSel = document.getElementById('invOpType');
+      if (d.opType && Array.from(opSel.options).some(o => o.value === d.opType)) {
+        opSel.value = d.opType;
+      }
+
+      if (activeInvScope === 'portfolio' && d.accountHint) {
+        const hintLow = String(d.accountHint).toLowerCase();
+        const accSel = document.getElementById('invOpAccount');
+        const matchOpt = Array.from(accSel.options).find(o => {
+          const v = o.value.toLowerCase();
+          return v === hintLow || v.includes(hintLow) || (hintLow.includes('иис') && v.includes('иис'));
+        });
+        if (matchOpt) {
+          accSel.value = matchOpt.value;
+          populateInvTickerSelect();
+        }
+      }
+
+      onInvOpTypeChange();
+
+      if (d.ticker || d.secName) {
+        const tkrClean = String(d.ticker || '').replace(/@$/, '').toUpperCase();
+        const tSel = document.getElementById('invOpTickerSel');
+        const matchSec = Array.from(tSel.options).find(o => {
+          if (o.value === '__NEW__') return false;
+          const ov = o.value.replace(/@$/, '').toUpperCase();
+          return (tkrClean && ov === tkrClean) || (d.secName && o.textContent.toLowerCase().includes(String(d.secName).toLowerCase()));
+        });
+        if (matchSec) {
+          tSel.value = matchSec.value;
+          onInvTickerSelectChange();
+        } else {
+          tSel.value = '__NEW__';
+          onInvTickerSelectChange();
+          document.getElementById('invNewTicker').value = d.ticker || '';
+          document.getElementById('invNewName').value = d.secName || '';
+        }
+      }
+
+      if (d.qty && Number(d.qty) > 0) document.getElementById('invOpQty').value = d.qty;
+      if (d.price && Number(d.price) > 0) document.getElementById('invOpPrice').value = d.price;
+      document.getElementById('invOpComm').value = d.comm ? d.comm : 0;
+      document.getElementById('invOpNkd').value = d.nkd ? d.nkd : 0;
+      if (d.amount && Number(d.amount) > 0) document.getElementById('invOpAmount').value = d.amount;
+      if (d.note) document.getElementById('invOpNote').value = d.note;
+
+      updateInvPreview();
     }
 
     function openInvOpModal(scope) {
