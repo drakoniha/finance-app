@@ -1262,6 +1262,7 @@
         <span class="sync-dot" id="syncDot" title="Обновляю данные…"></span>
       </div>
       <div class="header-actions">
+        <button class="icon-btn" id="refreshAllBtn" onclick="softRefreshAll()" title="Обновить данные" aria-label="Обновить данные">↻</button>
         <button class="icon-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Сменить тему" aria-label="Сменить тему">🌙</button>
         <button class="icon-btn dots" id="menuDotsBtn" onclick="toggleNavMenu(event)" aria-label="Меню">⋮</button>
       </div>
@@ -3569,8 +3570,11 @@
     SCREEN_TITLES.port = '📈 Портфели';
     SCREEN_TITLES.expport = '🧪 Эксперимент';
 
+    let currentScreenName = 'exp';
     const _origSwitchScreen = switchScreen;
     switchScreen = function(name) {
+      currentScreenName = name;
+      try { sessionStorage.setItem('fin_active_screen', name); } catch (e) {}
       document.getElementById('screenPort').classList.toggle('hidden', name !== 'port');
       document.getElementById('screenExpPort').classList.toggle('hidden', name !== 'expport');
       document.getElementById('navPort').classList.toggle('active', name === 'port');
@@ -3580,6 +3584,21 @@
       if (name === 'port') loadPortfolio();
       if (name === 'expport') loadExperiment();
     };
+
+    async function softRefreshAll() {
+      const btn = document.getElementById('refreshAllBtn');
+      if (btn) btn.disabled = true;
+      try {
+        await load(
+          distData ? distData.month : null,
+          analData ? analData.selectedMonth : null
+        );
+        if (currentScreenName === 'port') await loadPortfolio();
+        if (currentScreenName === 'expport') await loadExperiment();
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
 
     function formatRubExactJs(num) {
       const val = Number(num) || 0;
@@ -3640,6 +3659,7 @@
     }
 
     function switchPortTab(tab) {
+      try { sessionStorage.setItem('fin_port_tab', tab); } catch (e) {}
       document.getElementById('portPaneSum').classList.toggle('hidden', tab !== 'sum');
       document.getElementById('portPanePos').classList.toggle('hidden', tab !== 'pos');
       document.getElementById('portPaneCal').classList.toggle('hidden', tab !== 'cal');
@@ -3649,6 +3669,7 @@
     }
 
     function switchExpTab(tab) {
+      try { sessionStorage.setItem('fin_exp_tab', tab); } catch (e) {}
       document.getElementById('expPaneSum').classList.toggle('hidden', tab !== 'sum');
       document.getElementById('expPanePos').classList.toggle('hidden', tab !== 'pos');
       document.getElementById('expPaneCal').classList.toggle('hidden', tab !== 'cal');
@@ -4326,6 +4347,18 @@
       }
     }
 
+    (function restoreSessionScreen() {
+      try {
+        const pt = sessionStorage.getItem('fin_port_tab');
+        if (pt === 'sum' || pt === 'pos' || pt === 'cal') switchPortTab(pt);
+        const et = sessionStorage.getItem('fin_exp_tab');
+        if (et === 'sum' || et === 'pos' || et === 'cal' || et === 'plan') switchExpTab(et);
+        const sc = sessionStorage.getItem('fin_active_screen');
+        if (sc && SCREEN_TITLES[sc] && sc !== 'exp') {
+          switchScreen(sc);
+        }
+      } catch (e) {}
+    })();
     load();
   </script>
 </body>
