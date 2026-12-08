@@ -287,7 +287,7 @@
       gap: 8px;
       margin-bottom: 10px;
     }
-    input[type="text"], input[type="number"], input[type="password"] {
+    input[type="text"], input[type="number"], input[type="password"], input[type="date"] {
       width: 100%;
       padding: 12px;
       border-radius: 12px;
@@ -1344,6 +1344,9 @@
           <input type="text" id="expCat" placeholder="На что">
         </div>
 
+        <div class="field-group" id="expDateGroup" style="margin-bottom:10px;">
+          <input type="date" id="expDate" style="padding:9px 12px; font-size:14px;">
+        </div>
         <div class="chips" id="expChips">
           <button class="chip" onclick="pickCat('продукты')">🛒 продукты</button>
           <button class="chip" onclick="pickCat('проезд')">🚕 проезд</button>
@@ -1498,7 +1501,7 @@
       </div>
 
       <div class="card" id="rouletteCard">
-        <div class="card-title">🎲 Копилка-рулетка дня (10–300 ₽)</div>
+        <div class="card-title" id="rouletteTitle">🎲 Копилка-рулетка дня (1–365 ₽)</div>
         <div class="roulette-row">
           <div class="roulette-val" id="rouletteVal">? ₽</div>
           <button class="small-btn" id="btnSpinRoulette" onclick="spinRoulette()">🎲 Крутить</button>
@@ -1871,6 +1874,11 @@
         <div id="invAmountField" class="field-group hidden">
           <label class="field-label" id="invAmountLabel">Сумма, ₽</label>
           <input type="number" inputmode="decimal" id="invOpAmount" placeholder="0,00" oninput="updateInvPreview()">
+        </div>
+
+        <div class="field-group" style="margin-top:8px;">
+          <label class="field-label">Дата операции</label>
+          <input type="date" id="invOpDate" style="padding:10px 12px; font-size:14.5px;">
         </div>
 
         <div class="field-group" style="margin-top:8px;">
@@ -2290,12 +2298,43 @@
       } catch (err) {}
     }
 
+    const ROULETTE_YEAR_KEY = 'fin_roulette_year_v1';
+
+    function getDaysInCurYear() {
+      const y = new Date().getFullYear();
+      return ((y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0)) ? 366 : 365;
+    }
+
+    function getRouletteDeck() {
+      const y = new Date().getFullYear();
+      try {
+        const raw = localStorage.getItem(ROULETTE_YEAR_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.year === y && Array.isArray(parsed.used)) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return { year: y, used: [] };
+    }
+
+    function saveRouletteDeck(deck) {
+      try {
+        localStorage.setItem(ROULETTE_YEAR_KEY, JSON.stringify(deck));
+      } catch (e) {}
+    }
+
     function renderRoulette() {
       const valEl = document.getElementById('rouletteVal');
       const btn = document.getElementById('btnSpinRoulette');
       const subEl = document.getElementById('rouletteSub');
       const actionsEl = document.getElementById('rouletteActions');
+      const titleEl = document.getElementById('rouletteTitle');
       if (!valEl) return;
+
+      const maxAmt = getDaysInCurYear();
+      if (titleEl) titleEl.textContent = `🎲 Копилка-рулетка дня (1–${maxAmt} ₽)`;
 
       const state = getRouletteState();
       if (!state) {
@@ -2303,7 +2342,7 @@
         valEl.classList.remove('won');
         btn.disabled = false;
         btn.textContent = '🎲 Крутить';
-        subEl.textContent = 'Случайная сумма с шагом 10 ₽ — можно крутить 1 раз в день';
+        subEl.textContent = `Случайная сумма 1–${maxAmt} ₽ без повторов · сброс 1 января`;
         actionsEl.classList.add('hidden');
       } else {
         valEl.textContent = `${state.amount} ₽`;
@@ -2329,15 +2368,29 @@
       btn.disabled = true;
       toast.textContent = '';
 
-      let ticks = 0;
-      const finalAmount = (Math.floor(Math.random() * 30) + 1) * 10;
+      const maxAmt = getDaysInCurYear();
+      const deck = getRouletteDeck();
+      const usedSet = new Set(deck.used);
+      const pool = [];
+      for (let i = 1; i <= maxAmt; i++) {
+        if (!usedSet.has(i)) pool.push(i);
+      }
+      if (!pool.length) {
+        deck.used = [];
+        for (let i = 1; i <= maxAmt; i++) pool.push(i);
+      }
 
+      const finalAmount = pool[Math.floor(Math.random() * pool.length)];
+      deck.used.push(finalAmount);
+
+      let ticks = 0;
       const timer = setInterval(() => {
         ticks++;
-        const fake = (Math.floor(Math.random() * 30) + 1) * 10;
+        const fake = Math.floor(Math.random() * maxAmt) + 1;
         valEl.textContent = `${fake} ₽`;
         if (ticks >= 12) {
           clearInterval(timer);
+          saveRouletteDeck(deck);
           saveRouletteState({ date: getTodayYMD(), amount: finalAmount, saved: false });
           renderRoulette();
         }
@@ -2391,6 +2444,7 @@
       document.getElementById('modeTopup').classList.toggle('active', isTopup);
       document.getElementById('entryTitle').textContent = isTopup ? 'Новое пополнение' : 'Новая трата';
       document.getElementById('expCat').placeholder = isTopup ? 'Откуда' : 'На что';
+      document.getElementById('expDateGroup').classList.toggle('hidden', isTopup);
       document.getElementById('expChips').classList.toggle('hidden', isTopup);
       document.getElementById('topupChips').classList.toggle('hidden', !isTopup);
       const btn = document.getElementById('btnSaveExp');
@@ -2615,13 +2669,17 @@
           expData = await apiCall({ action: 'topup', amount: amt, source: cat });
           toast.textContent = `✓ Добавила +${Number(amt).toLocaleString('ru-RU')} ₽`;
         } else {
-          expData = await apiCall({ action: 'add', amount: amt, cat });
+          const expDt = document.getElementById('expDate').value;
+          const addParams = { action: 'add', amount: amt, cat };
+          if (expDt) addParams.opDate = expDt;
+          expData = await apiCall(addParams);
           toast.textContent = '✓ Записала в таблицу';
         }
         renderExpenses();
         saveLocalCache();
         amtEl.value = '';
         catEl.value = '';
+        document.getElementById('expDate').value = getTodayYMD();
         setTimeout(() => { toast.textContent = ''; }, 2500);
       } catch (err) {
         toast.className = 'toast err';
@@ -4558,6 +4616,9 @@
           if (data.category) {
             document.getElementById('expCat').value = data.category;
           }
+          if (data.opDate && /^\d{4}-\d{2}-\d{2}$/.test(data.opDate)) {
+            document.getElementById('expDate').value = data.opDate;
+          }
           toast.textContent = '✓ Данные подставлены — проверь и нажми «Записать»';
         } else {
           applyScannedInvestData(data);
@@ -4618,6 +4679,9 @@
       document.getElementById('invOpComm').value = d.comm ? d.comm : 0;
       document.getElementById('invOpNkd').value = d.nkd ? d.nkd : 0;
       if (d.amount && Number(d.amount) > 0) document.getElementById('invOpAmount').value = d.amount;
+      if (d.opDate && /^\d{4}-\d{2}-\d{2}$/.test(d.opDate)) {
+        document.getElementById('invOpDate').value = d.opDate;
+      }
       if (d.note) document.getElementById('invOpNote').value = d.note;
 
       updateInvPreview();
@@ -4634,6 +4698,7 @@
       document.getElementById('invOpNkd').value = '0';
       document.getElementById('invOpAmount').value = '';
       document.getElementById('invOpNote').value = '';
+      document.getElementById('invOpDate').value = getTodayYMD();
       document.getElementById('invNewTicker').value = '';
       document.getElementById('invNewName').value = '';
 
@@ -4765,6 +4830,7 @@
           comm: document.getElementById('invOpComm').value,
           nkd: document.getElementById('invOpNkd').value,
           amount: document.getElementById('invOpAmount').value,
+          opDate: document.getElementById('invOpDate').value,
           note: document.getElementById('invOpNote').value.trim()
         });
         if (activeInvScope === 'experiment') {
@@ -4849,6 +4915,7 @@
         }
       } catch (e) {}
     })();
+    document.getElementById('expDate').value = getTodayYMD();
     load();
   </script>
 </body>
