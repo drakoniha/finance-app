@@ -2327,7 +2327,7 @@
         </div>
         ${subLine}
         <div class="hero-meta">
-          <span>Доступно сейчас: ${expData.availNow}</span>
+          <span>${expData.startShort ? 'Доступно с ' + expData.startShort : 'Доступно'}: ${expData.availNow}</span>
           <span>Потрачено: ${expData.spent}</span>
         </div>
         ${paceLine}`;
