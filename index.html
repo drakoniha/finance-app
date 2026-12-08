@@ -1234,6 +1234,23 @@
       opacity: 0.9;
       min-height: 15px;
     }
+    .seg-bar {
+      display: flex;
+      width: 100%;
+      height: 12px;
+      border-radius: 99px;
+      overflow: hidden;
+      background: var(--track);
+      margin: 8px 0 10px;
+    }
+    .seg-part { height: 100%; }
+    .seg-legend {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 10px;
+      font-size: 12.5px;
+    }
+    .seg-item { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   </style>
 </head>
 <body>
@@ -1316,6 +1333,23 @@
         <div class="toast" id="expToast"></div>
       </div>
 
+      <div class="card" style="padding:12px 14px;">
+        <div class="cb-toggle-bar" onclick="toggleRevCard()">
+          <div class="cb-toggle-left">
+            <span>🔍 Ревизия карты</span>
+          </div>
+          <span class="cb-arrow" id="revArrow">▼</span>
+        </div>
+        <div class="cb-body hidden" id="revBody">
+          <div class="debt-sub" style="margin-bottom:8px;">Введи реальный остаток на карте — сравню с расчётным «на руках»</div>
+          <div class="sync-row" style="margin-top:0;">
+            <input type="number" inputmode="decimal" id="revCardInput" placeholder="На карте сейчас, ₽" oninput="calcCardRevision()">
+            <button class="small-btn hidden" id="btnRevApply" onclick="applyCardRevision()">Дозаписать</button>
+          </div>
+          <div class="toast" id="revResult" style="text-align:left; margin-top:8px;"></div>
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-title">Последние траты</div>
         <div class="toast" id="recentToast" style="margin-top:0; margin-bottom:6px;"></div>
@@ -1375,6 +1409,11 @@
         <div class="summary-grid" id="summaryGrid">
           <div class="loading" style="padding:10px 0;">Считаю итоги…</div>
         </div>
+      </div>
+
+      <div class="card" id="rubleSplitCard">
+        <div class="card-title">🥧 Куда уходят каждые 100 ₽ дохода</div>
+        <div id="rubleSplitBox"><div class="loading">Загрузка…</div></div>
       </div>
 
       <div class="card" id="passiveCard">
@@ -1481,6 +1520,11 @@
         <div class="wall-grid" id="debtWallGrid"></div>
       </div>
 
+      <div class="card" id="debtBurnCard">
+        <div class="card-title">🔥 Проценты банкам vs Твой пассив (в день)</div>
+        <div id="debtBurnBox"><div class="loading">Загрузка…</div></div>
+      </div>
+
       <div class="card">
         <div class="card-title">Записать платёж по кредиту</div>
         <select id="debtSelect" class="full-select" onchange="onDebtSelectChange()">
@@ -1556,6 +1600,10 @@
         <div class="card">
           <div class="card-title">📈 Динамика роста</div>
           <div id="portGrowthBox"><div class="loading">Загрузка…</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">🏆 Кто кормит портфель (доход в год)</div>
+          <div id="portFeedersList"><div class="loading">Загрузка…</div></div>
         </div>
         <div class="card">
           <div class="card-title">🧾 Последние операции</div>
@@ -1823,6 +1871,7 @@
     let analData = null;
     let savData = null;
     let passiveData = null;
+    let rubleSplitData = null;
     let debtsData = null;
     let cashbackData = [];
     let currentTab = 5;
@@ -1925,6 +1974,7 @@
           analytics: analData,
           savings: savData,
           passive: passiveData,
+          rubleSplit: rubleSplitData,
           debts: debtsData
         }));
       } catch (err) {}
@@ -1942,6 +1992,7 @@
         analData = data.analytics || null;
         savData = data.savings || null;
         passiveData = data.passive || null;
+        rubleSplitData = data.rubleSplit || null;
         debtsData = data.debts || null;
         renderExpenses();
         renderCashback();
@@ -2243,6 +2294,7 @@
         renderSavings();
         renderAnalyticsSummary();
       renderPassiveCard();
+      renderRubleSplitCard();
         saveLocalCache();
         const label = target === 'pillow' ? 'Подушку' : 'Фонд';
         toast.textContent = `✓ +${state.amount} ₽ отправлено в ${label}`;
@@ -2309,6 +2361,7 @@
         analData = data.analytics;
         savData = data.savings;
         passiveData = data.passive;
+        rubleSplitData = data.rubleSplit;
         debtsData = data.debts;
         renderExpenses();
         renderCashback();
@@ -2579,6 +2632,155 @@
     }
 
     // === АНАЛИТИКА, «ИНФЛЯЦИЯ ПРИВЫЧЕК» И ДОСКА ДОСТИЖЕНИЙ ===
+
+
+    // === РЕВИЗИЯ КАРТЫ ===
+    let revDiffVal = 0;
+    function toggleRevCard() {
+      const body = document.getElementById('revBody');
+      const arrow = document.getElementById('revArrow');
+      const isHidden = body.classList.toggle('hidden');
+      arrow.classList.toggle('open', !isHidden);
+    }
+
+    function calcCardRevision() {
+      const inp = document.getElementById('revCardInput');
+      const resEl = document.getElementById('revResult');
+      const btn = document.getElementById('btnRevApply');
+      if (!inp || !resEl || !btn || !expData) return;
+
+      const raw = inp.value.trim();
+      if (!raw) {
+        resEl.textContent = '';
+        btn.classList.add('hidden');
+        revDiffVal = 0;
+        return;
+      }
+
+      const cardFact = parseFloat(raw.replace(',', '.'));
+      if (isNaN(cardFact)) return;
+
+      const expected = Number(expData.remNowRaw) || 0;
+      const diff = Math.round(cardFact - expected);
+      revDiffVal = diff;
+
+      if (Math.abs(diff) < 5) {
+        resEl.className = 'toast';
+        resEl.textContent = '✓ Всё сходится почти идеально!';
+        btn.classList.add('hidden');
+      } else if (diff < 0) {
+        resEl.className = 'toast err';
+        resEl.textContent = `На карте меньше на ${formatRubJs(Math.abs(diff))} — вероятно, есть неучтённая трата.`;
+        btn.textContent = `− Списать ${formatRubJs(Math.abs(diff))}`;
+        btn.classList.remove('hidden');
+      } else {
+        resEl.className = 'toast';
+        resEl.textContent = `На карте больше на ${formatRubJs(diff)} — можно добавить как пополнение.`;
+        btn.textContent = `+ Добавить ${formatRubJs(diff)}`;
+        btn.classList.remove('hidden');
+      }
+    }
+
+    async function applyCardRevision() {
+      if (!revDiffVal) return;
+      const btn = document.getElementById('btnRevApply');
+      const resEl = document.getElementById('revResult');
+      btn.disabled = true;
+      try {
+        if (revDiffVal < 0) {
+          expData = await apiCall({ action: 'add', amount: Math.abs(revDiffVal), cat: 'сверка карты' });
+        } else {
+          expData = await apiCall({ action: 'topup', amount: revDiffVal, source: 'сверка карты' });
+        }
+        renderExpenses();
+        saveLocalCache();
+        document.getElementById('revCardInput').value = '';
+        btn.classList.add('hidden');
+        resEl.className = 'toast';
+        resEl.textContent = '✓ Баланс выровнен!';
+      } catch (err) {
+        resEl.className = 'toast err';
+        resEl.textContent = 'Ошибка: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // === КУДА УХОДЯТ КАЖДЫЕ 100 ₽ ===
+    function renderRubleSplitCard() {
+      const box = document.getElementById('rubleSplitBox');
+      if (!box) return;
+      if (!rubleSplitData) {
+        box.innerHTML = '<div class="debt-sub">Нет данных распределения</div>';
+        return;
+      }
+      const r = rubleSplitData;
+      box.innerHTML = `
+        <div class="debt-sub" style="margin-bottom:4px;">Месяц: <b>${escapeHtml(r.month)}</b></div>
+        <div class="seg-bar">
+          <div class="seg-part" style="width:${r.debts}%; background:var(--warn);"></div>
+          <div class="seg-part" style="width:${r.life}%; background:var(--primary);"></div>
+          <div class="seg-part" style="width:${r.savings}%; background:var(--topup);"></div>
+          <div class="seg-part" style="width:${r.invest}%; background:#ab47bc;"></div>
+        </div>
+        <div class="seg-legend">
+          <div class="seg-item"><span><span class="chart-dot" style="background:var(--warn);"></span>Долги</span><b>${r.debts} ₽</b></div>
+          <div class="seg-item"><span><span class="chart-dot" style="background:var(--primary);"></span>Жизнь</span><b>${r.life} ₽</b></div>
+          <div class="seg-item"><span><span class="chart-dot" style="background:var(--topup);"></span>Копилки</span><b>${r.savings} ₽</b></div>
+          <div class="seg-item"><span><span class="chart-dot" style="background:#ab47bc;"></span>Инвестиции</span><b>${r.invest} ₽</b></div>
+        </div>`;
+    }
+
+    // === ЦЕНА ПРОЦЕНТОВ В ДЕНЬ VS ПАССИВ ===
+    function renderDebtBurnCard() {
+      const box = document.getElementById('debtBurnBox');
+      if (!box || !debtsData) return;
+      const burnNum = Number(debtsData.dailyInterestNum) || 0;
+      const passiveDay = passiveData ? parseAmountText(passiveData.perDay) : 0;
+      const coverPct = burnNum > 0 ? Math.min(100, Math.round((passiveDay / burnNum) * 1000) / 10) : 100;
+      box.innerHTML = `
+        <div class="summary-grid">
+          <div class="summary-row">
+            <span class="summary-lbl">Набегает процентов по кредитам</span>
+            <span class="summary-val neg">−${escapeHtml(debtsData.dailyInterest || '0 ₽')} / день</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-lbl">Зарабатывают копилки и портфели</span>
+            <span class="summary-val pos">+${passiveData ? escapeHtml(passiveData.perDay) : '0 ₽'} / день</span>
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <div class="goal-head" style="margin-bottom:5px;">
+            <span style="font-size:12px; color:var(--muted);">Покрытие процентов пассивом</span>
+            <b style="font-size:12.5px; color:var(--topup);">${coverPct}%</b>
+          </div>
+          <div class="cat-track">
+            <div class="cat-fill" style="width:${Math.max(1.5, coverPct)}%; background:var(--topup);"></div>
+          </div>
+        </div>`;
+    }
+
+    // === КТО КОРМИТ ПОРТФЕЛЬ ===
+    function renderPortFeeders(list) {
+      const el = document.getElementById('portFeedersList');
+      if (!el) return;
+      if (!list || !list.length) {
+        el.innerHTML = '<div class="debt-sub">Нет данных по выплатам</div>';
+        return;
+      }
+      const maxVal = Math.max(1, ...list.map(x => Number(x.yearNum) || 0));
+      el.innerHTML = list.map((f, idx) => {
+        const w = Math.max(4, Math.round(((Number(f.yearNum) || 0) / maxVal) * 100));
+        return `
+          <div class="cat-bar-item" style="margin-bottom:8px;">
+            <div class="cat-bar-head">
+              <div class="cat-bar-left"><span class="cat-bar-name">${idx + 1}. ${escapeHtml(f.name)}</span></div>
+              <div class="cat-bar-right"><span class="cat-bar-pct">${escapeHtml(f.month)}/мес</span><span class="cat-bar-sum">${escapeHtml(f.year)}/год</span></div>
+            </div>
+            <div class="cat-track"><div class="cat-fill" style="width:${w}%; background:var(--topup);"></div></div>
+          </div>`;
+      }).join('');
+    }
 
     function renderPassiveCard() {
       const box = document.getElementById('passiveBox');
@@ -2945,7 +3147,7 @@
         }).join('');
       }
 
-      renderAchievements();
+      renderDebtBurnCard();
     }
 
     async function changeAnalyticsMonth() {
@@ -3679,6 +3881,7 @@
       }
       grEl.innerHTML = grHtml;
 
+      renderPortFeeders(portData.topFeeders);
       document.getElementById('portJournalList').innerHTML = renderInvJournalHtml(portData.journal, 'portfolio');
 
       // Сворачиваемые счета-аккордеоны
