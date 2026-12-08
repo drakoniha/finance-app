@@ -1211,6 +1211,29 @@
       vertical-align: middle;
     }
 
+    .hero-days {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.16);
+      display: grid;
+      grid-template-columns: repeat(15, 1fr);
+      gap: 4px;
+    }
+    .day-sq {
+      aspect-ratio: 1 / 1;
+      border-radius: 3.5px;
+      cursor: pointer;
+    }
+    .day-sq.ok { background: #6ee7b7; }
+    .day-sq.over { background: #fca5a5; }
+    .day-sq.future { background: rgba(255,255,255,0.22); }
+    .day-sq.today { outline: 1.5px solid #fff; outline-offset: 1px; }
+    .hero-day-hint {
+      margin-top: 6px;
+      font-size: 11.5px;
+      opacity: 0.9;
+      min-height: 15px;
+    }
   </style>
 </head>
 <body>
@@ -2296,6 +2319,26 @@
       }
     }
 
+    function renderDayGridHtml(grid) {
+      if (!grid || !grid.length) return '';
+      const cols = grid.length <= 16 ? grid.length : Math.ceil(grid.length / 2);
+      const squares = grid.map(d =>
+        `<div class="day-sq ${d.status}${d.isToday ? ' today' : ''}" onclick="showDayHint('${escapeHtml(d.date)}', '${escapeHtml(d.spent)}', '${d.status}')" title="${escapeHtml(d.date)}: ${escapeHtml(d.spent)}"></div>`
+      ).join('');
+      return `
+        <div class="hero-days" style="grid-template-columns: repeat(${cols}, 1fr);">${squares}</div>
+        <div class="hero-day-hint hidden" id="dayGridHint"></div>`;
+    }
+
+    function showDayHint(dateStr, spentStr, status) {
+      const el = document.getElementById('dayGridHint');
+      if (!el) return;
+      el.textContent = status === 'future'
+        ? `${dateStr} — будущий день`
+        : `${dateStr} — потрачено ${spentStr}`;
+      el.classList.remove('hidden');
+    }
+
     function renderExpenses() {
       const hero = document.getElementById('expHero');
       if (!expData || expData.error) {
@@ -2330,7 +2373,8 @@
           <span>${expData.startShort ? 'Доступно с ' + expData.startShort : 'Доступно'}: ${expData.availNow}</span>
           <span>Потрачено: ${expData.spent}</span>
         </div>
-        ${paceLine}`;
+        ${paceLine}
+        ${renderDayGridHtml(expData.dayGrid)}`;
 
       const listEl = document.getElementById('recentList');
       if (!expData.recent || !expData.recent.length) {
