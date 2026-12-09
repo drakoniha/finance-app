@@ -2651,7 +2651,7 @@
         <div class="hero-label">Осталось на руках до ${expData.untilShort}</div>
         <div class="hero-top">
           <div class="hero-val ${expData.remNowRaw < 0 ? 'negative' : ''}">${expData.remNow}</div>
-          <div class="day-pill">${expData.perDay} в день</div>
+          <div class="day-pill">На сегодня: ${expData.perDay}</div>
         </div>
         ${subLine}
         <div class="hero-meta">
@@ -3146,16 +3146,11 @@
             <span class="summary-val">${escapeHtml(t.longTermTotal)} → <b style="color:var(--topup);">+${escapeHtml(t.longTermTax)}</b></span>
           </div>
           <div class="summary-row">
-            <span class="summary-lbl">ИИС Портфели / Эксп. / ПДС</span>
-            <span class="summary-val" style="font-size:12px;">${escapeHtml(t.iisPort)} / ${escapeHtml(t.iisExp)} / ${escapeHtml(t.pdsBase)}</span>
-          </div>
-          <div class="summary-row">
             <span class="summary-lbl">Медицина / соц. (из 150к)</span>
             <span class="summary-val">${escapeHtml(t.socTotal)} → <b style="color:var(--topup);">+${escapeHtml(t.socTax)}</b></span>
           </div>
           ${t.expMedTotal !== '0 ₽' ? `<div class="summary-row"><span class="summary-lbl">Дорогостоящее лечение</span><span class="summary-val">${escapeHtml(t.expMedTotal)} → <b style="color:var(--topup);">+${escapeHtml(t.expMedTax)}</b></span></div>` : ''}
         </div>
-        ${manualHtml ? `<div style="margin-top:8px; border-top:1px solid var(--border);">${manualHtml}</div>` : ''}
         <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
           <select id="dedTypeSel" class="full-select" style="margin-bottom:8px; padding:9px 10px; font-size:13.5px;">
             <option value="med">🏥 Медицина / Обучение / Фитнес (лимит 150к)</option>
@@ -3167,7 +3162,9 @@
           </div>
           <button class="small-btn" style="width:100%;" onclick="submitManualDed()">+ Добавить расход на вычет</button>
           <div class="toast" id="dedToast"></div>
-        </div>`;
+        </div>
+        ${manualHtml ? `<div style="margin-top:10px; padding-top:8px; border-top:1px solid var(--border);"><div style="font-size:11.5px; color:var(--muted); margin-bottom:4px;">Добавленные расходы:</div>${manualHtml}</div>` : ''}
+      `;
     }
 
     async function submitManualDed() {
@@ -3674,13 +3671,15 @@
       const p = savData.pillow;
       const calmText = formatCalmDaysText(p.balanceNum);
       document.getElementById('pillowCard').innerHTML = `
-        <div class="card-title">🛡️ Подушка</div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+          <div class="card-title" style="margin-bottom:0;">🛡️ Подушка</div>
+          <div class="calm-pill" style="margin-top:0;">🧘 ${escapeHtml(calmText)}</div>
+        </div>
         <div class="piggy-top">
           <div class="piggy-bal">${p.balance}</div>
           <div class="piggy-pct">+${p.interest} %</div>
         </div>
         <div class="piggy-sub">Вложено: ${p.base}</div>
-        <div class="calm-pill">🧘 ${escapeHtml(calmText)}</div>
         <div class="sync-row">
           <input type="number" inputmode="decimal" id="pillowFactInput" placeholder="Факт. баланс в банке, ₽">
           <button class="small-btn" onclick="submitPillowFact()">Сверить</button>
@@ -3948,7 +3947,7 @@
       if (!debtsData.items || !debtsData.items.length) {
         listEl.innerHTML = '<div class="loading">Активных долгов нет</div>';
       } else {
-        listEl.innerHTML = debtsData.items.map(d => {
+        const renderDebtCard = (d) => {
           const isClosed = d.remNum <= 0;
           const pctWidth = Math.min(100, Math.max(0, Number(d.pct) || 0));
           const payBadge = !isClosed ? getNextBankPaymentBadge(d.name) : null;
@@ -3958,7 +3957,7 @@
 
           const isSplit = (d.name || '').toLowerCase().includes('сплит');
           return `
-            <div class="card" ${isSplit ? 'onclick="openSplitModal()" style="cursor:pointer;"' : ''}>
+            <div class="card" ${isSplit ? 'onclick="openSplitModal()" style="cursor:pointer; border:1px solid rgba(92,115,184,0.35);"' : ''}>
               <div class="debt-head">
                 <div>
                   <div class="debt-title-row">
@@ -3981,7 +3980,21 @@
               </div>
             </div>
           `;
-        }).join('');
+        };
+
+        const splitItems = debtsData.items.filter(d => (d.name || '').toLowerCase().includes('сплит'));
+        const creditItems = debtsData.items.filter(d => !(d.name || '').toLowerCase().includes('сплит'));
+
+        let outHtml = '';
+        if (splitItems.length) {
+          outHtml += '<div style="font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--muted); margin:4px 2px 6px;">Рассрочка (вне лимита кредитов)</div>';
+          outHtml += splitItems.map(renderDebtCard).join('');
+        }
+        if (creditItems.length) {
+          outHtml += `<div style="font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--muted); margin:${splitItems.length ? '14px' : '4px'} 2px 6px;">Кредиты и долги (лимит 67 000 ₽)</div>`;
+          outHtml += creditItems.map(renderDebtCard).join('');
+        }
+        listEl.innerHTML = outHtml;
       }
 
       const jEl = document.getElementById('debtJournalList');
@@ -4691,15 +4704,16 @@
     }
 
     function renderSplitSchedule() {
-      const sched = (debtsData && debtsData.splitSchedule) ? debtsData.splitSchedule : { items: [], currentCycleMonth: '', currentCycleTotal: 0 };
-      const items = sched.items || [];
+      const sched = (debtsData && debtsData.splitSchedule) ? debtsData.splitSchedule : { items: [], currentCycleMonth: '', currentCycleTotal: 0, currentCycleUnpaid: 0 };
+      const items = (sched.items || []).filter(it => !it.paid);
       const curCycle = (sched.currentCycleMonth || '').toLowerCase();
+      const unpaidCur = (sched.currentCycleUnpaid !== undefined) ? sched.currentCycleUnpaid : (sched.currentCycleTotal || 0);
       document.getElementById('splitModalSub').textContent =
-        `Текущий цикл (${sched.currentCycleMonth || '—'}): ${formatRubClient(sched.currentCycleTotal || 0)} · Всего дат: ${items.length}`;
+        `Осталось в цикле (${sched.currentCycleMonth || '—'}): ${formatRubClient(unpaidCur)} · Дат: ${items.length}`;
 
       const listEl = document.getElementById('splitScheduleList');
       if (!items.length) {
-        listEl.innerHTML = '<div class="loading">Платежей в графике пока нет</div>';
+        listEl.innerHTML = '<div class="loading">Все платежи в графике оплачены ✓</div>';
         return;
       }
 
@@ -4716,8 +4730,9 @@
         const isCur = (it.cycleMonth || '').toLowerCase() === curCycle;
         const isEditing = splitEditingDate === it.dateYmd;
         html += `
-          <div style="display:flex; align-items:center; gap:10px; padding:10px 8px; border-bottom:1px solid var(--border); ${isCur ? 'background:rgba(92,115,184,0.08); border-radius:10px;' : ''}">
-            <div style="width:36px; text-align:center; flex-shrink:0;">
+          <div id="splitRow_${it.dateYmd}" style="display:flex; align-items:center; gap:10px; padding:10px 8px; border-bottom:1px solid var(--border); transition:opacity 0.25s ease, transform 0.25s ease; ${isCur ? 'background:rgba(92,115,184,0.08); border-radius:10px;' : ''}">
+            <input type="checkbox" onclick="event.stopPropagation()" onchange="toggleSplitPaid('${it.dateYmd}', this)" title="Отметить оплаченным" style="width:18px; height:18px; accent-color:var(--topup); cursor:pointer; flex-shrink:0; border-radius:4px;">
+            <div style="width:34px; text-align:center; flex-shrink:0;">
               <div style="font-size:15px; font-weight:700; line-height:1.1;">${it.day}</div>
               <div style="font-size:11px; color:var(--muted);">${escapeHtml(it.monthShort)}</div>
             </div>
@@ -4745,6 +4760,38 @@
       if (splitEditingDate) {
         const inp = document.getElementById('splitEditInput');
         if (inp) { inp.focus(); inp.select(); }
+      }
+    }
+
+
+    async function toggleSplitPaid(dateYmd, cb) {
+      const rowEl = document.getElementById('splitRow_' + dateYmd);
+      if (rowEl) {
+        rowEl.style.opacity = '0';
+        rowEl.style.transform = 'translateX(28px)';
+      }
+      cb.disabled = true;
+      const toast = document.getElementById('splitToast');
+      try {
+        const res = await apiCall({ action: 'splitpaid', dateYmd, paid: 'true' });
+        if (res && res.debts) debtsData = res.debts;
+        if (res && res.savings) savingsData = res.savings;
+        if (res && res.expenses) appData = res.expenses;
+        renderSplitSchedule();
+        renderDebts();
+        saveLocalCache();
+        toast.className = 'toast ok';
+        toast.textContent = '✓ Платёж отмечен оплаченным';
+        setTimeout(() => { toast.textContent = ''; }, 2000);
+      } catch (err) {
+        if (rowEl) {
+          rowEl.style.opacity = '1';
+          rowEl.style.transform = 'none';
+        }
+        cb.checked = false;
+        cb.disabled = false;
+        toast.className = 'toast err';
+        toast.textContent = 'Ошибка: ' + err.message;
       }
     }
 
