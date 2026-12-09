@@ -1348,6 +1348,7 @@
           <input type="date" id="expDate" style="padding:9px 12px; font-size:14px;">
         </div>
         <div class="chips" id="expChips">
+          <button class="chip" onclick="quickExpense(42, 'проезд', this)" style="border-color:rgba(92,115,184,0.55); background:rgba(92,115,184,0.16); font-weight:700;">🚌 проезд 42 ₽</button>
           <button class="chip" onclick="pickCat('продукты')">🛒 продукты</button>
           <button class="chip" onclick="pickCat('проезд')">🚕 проезд</button>
           <button class="chip" onclick="pickCat('такси')">🚕 такси</button>
@@ -2761,6 +2762,28 @@
         toast.className = 'toast err';
         toast.textContent = 'Ошибка: ' + err.message;
         btn.disabled = false;
+      }
+    }
+
+
+    async function quickExpense(amt, cat, btn) {
+      if (entryMode !== 'exp') setEntryMode('exp');
+      const toast = document.getElementById('expToast');
+      if (btn) btn.disabled = true;
+      toast.className = 'toast';
+      toast.textContent = `Записываю ${amt} ₽ (${cat})…`;
+      try {
+        expData = await apiCall({ action: 'add', amount: amt, cat: cat, opDate: getTodayYMD() });
+        renderExpenses();
+        saveLocalCache();
+        toast.className = 'toast ok';
+        toast.textContent = `✓ ${cat} ${amt} ₽ записан`;
+        setTimeout(() => { toast.textContent = ''; }, 2500);
+      } catch (err) {
+        toast.className = 'toast err';
+        toast.textContent = 'Ошибка: ' + err.message;
+      } finally {
+        if (btn) btn.disabled = false;
       }
     }
 
