@@ -2367,7 +2367,7 @@
     <div id="walletAddModal" class="modal-backdrop hidden" onclick="if(event.target.id==='walletAddModal') closeWalletAddModal()">
       <div class="modal-sheet">
         <div class="modal-head">
-          <div class="modal-title">🪪 Новая дисконтная карта</div>
+          <div class="modal-title" id="walletAddModalTitle">🪪 Новая дисконтная карта</div>
           <button class="action-btn del-btn" onclick="closeWalletAddModal()">✕</button>
         </div>
         <input type="file" id="walletScanFile" accept="image/*" class="hidden" onchange="scanWalletScreenshot(this)">
@@ -2426,7 +2426,10 @@
           <button type="button" class="small-btn" onclick="openMirPayApp()">📲 Mir Pay</button>
         </div>
         <div id="walletPassCashback" class="wallet-cb-box" style="margin-top:0; margin-bottom:10px;"></div>
-        <button type="button" class="small-btn del-btn" id="btnDelWalletCard" style="width:100%;" onclick="deleteActiveWalletCard()">🗑️ Удалить карту</button>
+                <div class="wallet-pay-row">
+          <button type="button" class="small-btn" onclick="openWalletEditModal()">✏️ Редактировать</button>
+          <button type="button" class="small-btn del-btn" id="btnDelWalletCard" onclick="deleteActiveWalletCard()">🗑️ Удалить</button>
+        </div>
         <div class="toast" id="walletPassToast"></div>
       </div>
     </div>
@@ -6763,6 +6766,7 @@
     // === КОШЕЛЁК: ШТРИХКОДЫ (EAN-13, EAN-8, CODE 128, QR) И КАРТЫ ===
     let selectedWalletColor = '#e0c37a';
     let activeWalletCardId = null;
+    let editingWalletCardId = null;
 
     function encodeEAN13Bars(code) {
       const d = String(code).replace(/\D/g, '');
@@ -7135,6 +7139,9 @@
     }
 
     function openWalletAddModal() {
+      editingWalletCardId = null;
+      document.getElementById('walletAddModalTitle').textContent = '🪪 Новая дисконтная карта';
+      document.getElementById('btnSaveWalletCard').textContent = 'Сохранить карту';
       document.getElementById('wcStore').value = '';
       document.getElementById('wcCode').value = '';
       document.getElementById('wcFormat').value = 'auto';
@@ -7145,6 +7152,32 @@
       document.querySelectorAll('#wcColorRow .wallet-color-dot').forEach((d, idx) => {
         d.classList.toggle('active', idx === 0);
       });
+      document.getElementById('walletAddModal').classList.remove('hidden');
+    }
+
+    function openWalletEditModal() {
+      const card = (walletCardsData || []).find(c => c.id === activeWalletCardId);
+      if (!card) return;
+      editingWalletCardId = card.id;
+      document.getElementById('walletAddModalTitle').textContent = '✏️ Редактировать карту';
+      document.getElementById('btnSaveWalletCard').textContent = 'Сохранить изменения';
+      document.getElementById('wcStore').value = card.store || '';
+      document.getElementById('wcCode').value = card.code || '';
+      document.getElementById('wcFormat').value = card.format || 'auto';
+      document.getElementById('wcEmoji').value = card.emoji || '🪪';
+      document.getElementById('wcNote').value = card.note || '';
+      document.getElementById('walletAddToast').textContent = '';
+      selectedWalletColor = card.color || '#e0c37a';
+      let matchedColor = false;
+      document.querySelectorAll('#wcColorRow .wallet-color-dot').forEach(d => {
+        const match = d.getAttribute('data-color') === selectedWalletColor;
+        d.classList.toggle('active', match);
+        if (match) matchedColor = true;
+      });
+      if (!matchedColor) {
+        const firstDot = document.querySelector('#wcColorRow .wallet-color-dot');
+        if (firstDot) firstDot.classList.add('active');
+      }
       document.getElementById('walletAddModal').classList.remove('hidden');
     }
 
@@ -7205,18 +7238,24 @@
       toast.className = 'toast';
       toast.textContent = 'Сохраняю…';
       try {
-        walletCardsData = await apiCall({
-          action: 'walletadd',
+        const wasEditId = editingWalletCardId;
+        const params = {
+          action: wasEditId ? 'walletedit' : 'walletadd',
           store,
           code,
           format,
           color: selectedWalletColor,
           emoji,
           note
-        });
+        };
+        if (wasEditId) params.id = wasEditId;
+        walletCardsData = await apiCall(params);
         renderWallet();
         saveLocalCache();
         closeWalletAddModal();
+        if (wasEditId && activeWalletCardId === wasEditId) {
+          openWalletCardModal(wasEditId);
+        }
       } catch (err) {
         toast.className = 'toast err';
         toast.textContent = 'Ошибка: ' + err.message;
