@@ -9,6 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Финансы">
   <link rel="manifest" href="manifest.json">
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <title>Финансы 2.0</title>
   <style>
     :root {
@@ -1433,6 +1434,124 @@
       background: rgba(52, 199, 142, 0.18);
       color: var(--topup);
     }
+
+    /* === КОШЕЛЁК И ДИСКОНТНЫЕ КАРТЫ === */
+    .wallet-pay-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .wallet-cb-box {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .wallet-cb-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      line-height: 1.35;
+    }
+    .wallet-cb-line b { color: var(--text); font-weight: 600; }
+    .wallet-head-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .wallet-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .wallet-card {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 12px 12px;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s;
+    }
+    .wallet-card:active { transform: scale(0.97); }
+    .wallet-card-stripe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+    }
+    .wallet-card-emoji {
+      font-size: 22px;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .wallet-card-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .wallet-card-num {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .wallet-barcode-box {
+      background: #ffffff;
+      color: #111111;
+      border-radius: 16px;
+      padding: 18px 14px 14px;
+      text-align: center;
+      margin: 10px 0 12px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+    }
+    .wallet-barcode-box svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    .wallet-barcode-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      color: #111111;
+      margin-top: 8px;
+      word-break: break-all;
+      cursor: pointer;
+    }
+    .wallet-color-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .wallet-color-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .wallet-color-dot.active {
+      border-color: var(--text);
+      transform: scale(1.12);
+    }
   </style>
 </head>
 <body>
@@ -1464,6 +1583,7 @@
       </div>
       <div class="menu-dropdown hidden" id="navDropdown">
         <button class="menu-item active" id="navHome" onclick="switchScreen('home')">🏠 Главная</button>
+        <button class="menu-item" id="navWallet" onclick="switchScreen('wallet')">🪪 Кошелёк</button>
         <button class="menu-item" id="navExp" onclick="switchScreen('exp')">💸 Траты</button>
         <button class="menu-item" id="navDist" onclick="switchScreen('dist')">📋 Распределение</button>
         <button class="menu-item" id="navAnal" onclick="switchScreen('anal')">📊 Аналитика</button>
@@ -1516,29 +1636,50 @@
       </div>
     </div>
 
+    <div id="screenWallet" class="screen hidden">
+      <div class="card">
+        <div class="card-title">💳 Оплата на кассе</div>
+        <div class="wallet-pay-row">
+          <button type="button" class="small-btn" onclick="openYandexPayApp()">📲 Яндекс Пэй</button>
+          <button type="button" class="small-btn" onclick="openMirPayApp()">📲 Mir Pay</button>
+        </div>
+        <div id="walletCashbackHint" class="wallet-cb-box"></div>
+        <div style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);">
+          <div class="cb-toggle-bar" onclick="toggleCashbackCard()">
+            <div class="cb-toggle-left">
+              <span>✏️ Кэшбэки месяца</span>
+              <span class="pay-date-pill today hidden" id="cbLastDayBadge">🔔 Заполнить кэшбэки</span>
+            </div>
+            <span class="cb-arrow" id="cbArrow">▼</span>
+          </div>
+          <div class="cb-body hidden" id="cbBody">
+            <div id="cbList"><div class="debt-sub">Добавь категории кэшбэка по картам на этот месяц</div></div>
+            <div class="input-row" style="margin-top:10px;">
+              <input type="text" id="cbBankInput" placeholder="Банк / карта">
+              <input type="text" id="cbCatsInput" placeholder="Категории (напр. 5% аптеки, такси)">
+            </div>
+            <button class="small-btn" id="btnSaveCb" style="width:100%;" onclick="submitCashback()">+ Сохранить карту</button>
+            <div class="toast" id="cbToast"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="wallet-head-row">
+          <div class="card-title" style="margin-bottom:0;">🪪 Дисконтные карты</div>
+          <button type="button" class="small-btn" onclick="openWalletAddModal()">+ Добавить</button>
+        </div>
+        <input type="text" id="walletSearch" class="input hidden" placeholder="Поиск магазина…" oninput="renderWallet()" style="margin-bottom:10px;">
+        <div id="walletCardsGrid" class="wallet-grid">
+          <div class="debt-sub" style="grid-column:1/-1;">Добавь свои скидочные карты — на кассе они откроются с крупным штрихкодом</div>
+        </div>
+      </div>
+    </div>
+
     <div id="screenExp" class="screen hidden">
       <div class="hero" id="expHero">
         <div class="hero-label">Загружаю бюджет…</div>
         <div class="hero-val">—</div>
-      </div>
-
-      <div class="card" style="padding:12px 14px;">
-        <div class="cb-toggle-bar" onclick="toggleCashbackCard()">
-          <div class="cb-toggle-left">
-            <span>💳 Кэшбэки месяца</span>
-            <span class="pay-date-pill today hidden" id="cbLastDayBadge">🔔 Заполнить кэшбэки</span>
-          </div>
-          <span class="cb-arrow" id="cbArrow">▼</span>
-        </div>
-        <div class="cb-body hidden" id="cbBody">
-          <div id="cbList"><div class="debt-sub">Добавь категории кэшбэка по картам на этот месяц</div></div>
-          <div class="input-row" style="margin-top:10px;">
-            <input type="text" id="cbBankInput" placeholder="Банк / карта">
-            <input type="text" id="cbCatsInput" placeholder="Категории (напр. 5% аптеки, такси)">
-          </div>
-          <button class="small-btn" id="btnSaveCb" style="width:100%;" onclick="submitCashback()">+ Сохранить карту</button>
-          <div class="toast" id="cbToast"></div>
-        </div>
       </div>
 
       <div class="card">
@@ -2072,10 +2213,80 @@
         </div>
         <label class="field-lbl" for="mdYandexUrl">Яндекс Пэй (Webhook URL)</label>
         <input class="input" id="mdYandexUrl" type="url" placeholder="https://trigger.macrodroid.com/.../yandex" style="margin-bottom:10px;">
+        <label class="field-lbl" for="mdMirPayUrl">Mir Pay (Webhook URL)</label>
+        <input class="input" id="mdMirPayUrl" type="url" placeholder="https://trigger.macrodroid.com/.../mirpay" style="margin-bottom:10px;">
         <label class="field-lbl" for="mdTinvestUrl">Т-Инвестиции (Webhook URL)</label>
         <input class="input" id="mdTinvestUrl" type="url" placeholder="https://trigger.macrodroid.com/.../tinvest" style="margin-bottom:12px;">
         <button class="btn" onclick="saveMacroModal()">Сохранить</button>
         <div class="toast" id="macroToast"></div>
+      </div>
+    </div>
+
+    <!-- МОДАЛКА: ДОБАВИТЬ ДИСКОНТНУЮ КАРТУ -->
+    <div id="walletAddModal" class="modal-backdrop hidden" onclick="if(event.target.id==='walletAddModal') closeWalletAddModal()">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <div class="modal-title">🪪 Новая дисконтная карта</div>
+          <button class="action-btn del-btn" onclick="closeWalletAddModal()">✕</button>
+        </div>
+        <input type="file" id="walletScanFile" accept="image/*" class="hidden" onchange="scanWalletScreenshot(this)">
+        <button type="button" class="small-btn" style="width:100%; margin-bottom:12px;" onclick="document.getElementById('walletScanFile').click()">📷 Распознать штрихкод со скриншота</button>
+        <div class="chips" id="walletPresetChips" style="margin-bottom:10px;">
+          <button type="button" class="chip" onclick="pickWalletPreset('Пятёрочка','🔴','#d9534f')">🔴 Пятёрочка</button>
+          <button type="button" class="chip" onclick="pickWalletPreset('Магнит','🔴','#e05d5d')">🔴 Магнит</button>
+          <button type="button" class="chip" onclick="pickWalletPreset('ВкусВилл','🟢','#5b9a84')">🟢 ВкусВилл</button>
+          <button type="button" class="chip" onclick="pickWalletPreset('Перекрёсток','🟢','#4d8b55')">🟢 Перекрёсток</button>
+          <button type="button" class="chip" onclick="pickWalletPreset('Лента','🔵','#4b79b8')">🔵 Лента</button>
+          <button type="button" class="chip" onclick="pickWalletPreset('Золотое Яблоко','🍏','#98b85b')">🍏 Золотое Яблоко</button>
+          <button type="button" class="chip" onclick="pickWalletPreset('Подружка','🌸','#d47fa6')">🌸 Подружка</button>
+          <button type="button" class="chip" onclick="pickWalletPreset('Аптека','💊','#6aa89e')">💊 Аптека</button>
+        </div>
+        <label class="field-lbl" for="wcStore">Магазин</label>
+        <input class="input" id="wcStore" type="text" placeholder="Например: Пятёрочка" style="margin-bottom:10px;">
+        <label class="field-lbl" for="wcCode">Номер карты / данные штрихкода</label>
+        <input class="input" id="wcCode" type="text" placeholder="Цифры под штрихкодом или текст QR" style="margin-bottom:10px;">
+        <div class="input-row" style="margin-bottom:10px;">
+          <select class="input" id="wcFormat">
+            <option value="auto">Формат: Авто</option>
+            <option value="ean13">EAN-13 (обычный)</option>
+            <option value="code128">Code 128 (длинный)</option>
+            <option value="qr">QR-код</option>
+          </select>
+          <input class="input" id="wcEmoji" type="text" value="🪪" maxlength="4" placeholder="Эмодзи" style="max-width:74px; text-align:center;">
+        </div>
+        <div class="wallet-color-row" id="wcColorRow">
+          <button type="button" class="wallet-color-dot active" data-color="#e0c37a" style="background:#e0c37a" onclick="pickWalletColor('#e0c37a', this)"></button>
+          <button type="button" class="wallet-color-dot" data-color="#d97b7b" style="background:#d97b7b" onclick="pickWalletColor('#d97b7b', this)"></button>
+          <button type="button" class="wallet-color-dot" data-color="#6bb598" style="background:#6bb598" onclick="pickWalletColor('#6bb598', this)"></button>
+          <button type="button" class="wallet-color-dot" data-color="#6d96c9" style="background:#6d96c9" onclick="pickWalletColor('#6d96c9', this)"></button>
+          <button type="button" class="wallet-color-dot" data-color="#c68fa5" style="background:#c68fa5" onclick="pickWalletColor('#c68fa5', this)"></button>
+          <button type="button" class="wallet-color-dot" data-color="#a89cc8" style="background:#a89cc8" onclick="pickWalletColor('#a89cc8', this)"></button>
+        </div>
+        <input class="input" id="wcNote" type="text" placeholder="Заметка (необязательно)" style="margin-bottom:12px;">
+        <button class="btn" id="btnSaveWalletCard" onclick="submitWalletCard()">Сохранить карту</button>
+        <div class="toast" id="walletAddToast"></div>
+      </div>
+    </div>
+
+    <!-- МОДАЛКА: ПОКАЗ ШТРИХКОДА НА КАССЕ -->
+    <div id="walletCardModal" class="modal-backdrop hidden" onclick="if(event.target.id==='walletCardModal') closeWalletCardModal()">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <div class="modal-title" id="walletPassTitle">🪪 Карта</div>
+          <button class="action-btn del-btn" onclick="closeWalletCardModal()">✕</button>
+        </div>
+        <div class="debt-sub" id="walletPassNote" style="margin-bottom:6px;"></div>
+        <div class="wallet-barcode-box">
+          <div id="walletBarcodeSvg"></div>
+          <div class="wallet-barcode-num" id="walletPassCode" onclick="copyWalletPassCode()" title="Нажми, чтобы скопировать"></div>
+        </div>
+        <div class="wallet-pay-row" style="margin-bottom:10px;">
+          <button type="button" class="small-btn" onclick="openYandexPayApp()">📲 Яндекс Пэй</button>
+          <button type="button" class="small-btn" onclick="openMirPayApp()">📲 Mir Pay</button>
+        </div>
+        <div id="walletPassCashback" class="wallet-cb-box" style="margin-top:0; margin-bottom:10px;"></div>
+        <button type="button" class="small-btn del-btn" id="btnDelWalletCard" style="width:100%;" onclick="deleteActiveWalletCard()">🗑️ Удалить карту</button>
+        <div class="toast" id="walletPassToast"></div>
       </div>
     </div>
 
@@ -2333,6 +2544,7 @@
 
     const SCREEN_TITLES = {
       home: '🏠 Главная',
+      wallet: '🪪 Кошелёк',
       exp: '💸 Траты',
       dist: '📋 Распределение',
       anal: '📊 Аналитика',
@@ -2340,6 +2552,7 @@
       debt: '💳 Кредиты'
     };
 
+    let walletCardsData = [];
     let distData = null;
     let expData = null;
     let analData = null;
@@ -2446,6 +2659,7 @@
         localStorage.setItem(CACHE_KEY, JSON.stringify({
           expenses: expData,
           cashback: cashbackData,
+          walletCards: walletCardsData,
           distribution: distData,
           analytics: analData,
           savings: savData,
@@ -2466,6 +2680,7 @@
         if (!data || !data.expenses) return false;
         expData = data.expenses;
         cashbackData = Array.isArray(data.cashback) ? data.cashback : [];
+        walletCardsData = Array.isArray(data.walletCards) ? data.walletCards : [];
         distData = data.distribution || null;
         analData = data.analytics || null;
         savData = data.savings || null;
@@ -2476,6 +2691,7 @@
         debtsData = data.debts || null;
         renderExpenses();
         renderCashback();
+        renderWallet();
         if (distData) renderDist();
         if (analData) renderAnalytics(); else renderPassiveCard();
         if (savData) renderSavings();
@@ -2569,6 +2785,7 @@
 
     function switchScreen(name) {
       document.getElementById('screenHome').classList.toggle('hidden', name !== 'home');
+      document.getElementById('screenWallet').classList.toggle('hidden', name !== 'wallet');
       document.getElementById('screenExp').classList.toggle('hidden', name !== 'exp');
       document.getElementById('screenDist').classList.toggle('hidden', name !== 'dist');
       document.getElementById('screenAnal').classList.toggle('hidden', name !== 'anal');
@@ -2576,6 +2793,7 @@
       document.getElementById('screenDebt').classList.toggle('hidden', name !== 'debt');
 
       document.getElementById('navHome').classList.toggle('active', name === 'home');
+      document.getElementById('navWallet').classList.toggle('active', name === 'wallet');
       document.getElementById('navExp').classList.toggle('active', name === 'exp');
       document.getElementById('navDist').classList.toggle('active', name === 'dist');
       document.getElementById('navAnal').classList.toggle('active', name === 'anal');
@@ -2585,6 +2803,9 @@
       document.getElementById('headerTitle').textContent = SCREEN_TITLES[name] || 'Финансы 2.0';
       document.getElementById('navDropdown').classList.add('hidden');
 
+      if (name === 'wallet') {
+        renderWallet();
+      }
       if (name === 'anal') {
         renderAchievements();
       }
@@ -2609,6 +2830,10 @@
       const badge = document.getElementById('cbLastDayBadge');
       if (badge) badge.classList.toggle('hidden', !isLastDayOfMonth());
 
+      const hintEl = document.getElementById('walletCashbackHint');
+      if (hintEl && typeof renderWalletCashbackHtml === 'function') {
+        hintEl.innerHTML = renderWalletCashbackHtml();
+      }
       const listEl = document.getElementById('cbList');
       if (!listEl) return;
 
@@ -2852,6 +3077,7 @@
     }
 
     const MD_YANDEX_KEY = 'fin_md_yandex_url';
+    const MD_MIRPAY_KEY = 'fin_md_mirpay_url';
     const MD_TINVEST_KEY = 'fin_md_tinvest_url';
 
     const BIO_ENABLED_KEY = 'fin_bio_enabled_v1';
@@ -3046,9 +3272,11 @@
       const dd = document.getElementById('navDropdown');
       if (dd) dd.classList.add('hidden');
       const yInp = document.getElementById('mdYandexUrl');
+      const mInp = document.getElementById('mdMirPayUrl');
       const tInp = document.getElementById('mdTinvestUrl');
       const toast = document.getElementById('macroToast');
       if (yInp) yInp.value = localStorage.getItem(MD_YANDEX_KEY) || '';
+      if (mInp) mInp.value = localStorage.getItem(MD_MIRPAY_KEY) || '';
       if (tInp) tInp.value = localStorage.getItem(MD_TINVEST_KEY) || '';
       if (toast) toast.textContent = '';
       document.getElementById('macroModal').classList.remove('hidden');
@@ -3060,9 +3288,12 @@
 
     function saveMacroModal() {
       const yVal = (document.getElementById('mdYandexUrl').value || '').trim();
+      const mVal = (document.getElementById('mdMirPayUrl').value || '').trim();
       const tVal = (document.getElementById('mdTinvestUrl').value || '').trim();
       if (yVal) localStorage.setItem(MD_YANDEX_KEY, yVal);
       else localStorage.removeItem(MD_YANDEX_KEY);
+      if (mVal) localStorage.setItem(MD_MIRPAY_KEY, mVal);
+      else localStorage.removeItem(MD_MIRPAY_KEY);
       if (tVal) localStorage.setItem(MD_TINVEST_KEY, tVal);
       else localStorage.removeItem(MD_TINVEST_KEY);
       const toast = document.getElementById('macroToast');
@@ -3141,6 +3372,15 @@
         }
       }
       const mdUrl = (localStorage.getItem(MD_YANDEX_KEY) || '').trim();
+      if (mdUrl) {
+        triggerMacroWebhook(mdUrl);
+      } else {
+        openMacroModal();
+      }
+    }
+
+    function openMirPayApp() {
+      const mdUrl = (localStorage.getItem(MD_MIRPAY_KEY) || '').trim();
       if (mdUrl) {
         triggerMacroWebhook(mdUrl);
       } else {
@@ -3243,6 +3483,10 @@
               cashbackData = fastRes.cashback;
               renderCashback();
             }
+            if (fastRes && Array.isArray(fastRes.walletCards)) {
+              walletCardsData = fastRes.walletCards;
+              renderWallet();
+            }
             saveLocalCache();
           })
           .catch(() => {});
@@ -3263,8 +3507,10 @@
         taxDedData = data.taxDeduction;
         netWorthData = data.netWorth;
         debtsData = data.debts;
+        walletCardsData = Array.isArray(data.walletCards) ? data.walletCards : [];
         renderExpenses();
         renderCashback();
+        renderWallet();
         renderDist();
         renderAnalytics();
         renderSavings();
@@ -6375,6 +6621,347 @@
     load();
     loadPortfolio();
     loadExperiment();
+
+    // === КОШЕЛЁК: ШТРИХКОДЫ (EAN-13, EAN-8, CODE 128, QR) И КАРТЫ ===
+    let selectedWalletColor = '#e0c37a';
+    let activeWalletCardId = null;
+
+    function encodeEAN13Bars(code) {
+      const d = String(code).replace(/\D/g, '');
+      if (d.length !== 13) return null;
+      const L = ['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
+      const G = ['0100111','0110011','0011011','0100001','0011101','0111001','0000101','0010001','0001001','0010111'];
+      const R = ['1110010','1100110','1101100','1000010','1011100','1001110','1010000','1000100','1001000','1110100'];
+      const P = ['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
+      const first = Number(d[0]);
+      const pat = P[first];
+      let bits = '101';
+      for (let i = 1; i <= 6; i++) {
+        const n = Number(d[i]);
+        bits += (pat[i - 1] === 'L' ? L[n] : G[n]);
+      }
+      bits += '01010';
+      for (let i = 7; i <= 12; i++) {
+        bits += R[Number(d[i])];
+      }
+      bits += '101';
+      return bits;
+    }
+
+    function encodeEAN8Bars(code) {
+      const d = String(code).replace(/\D/g, '');
+      if (d.length !== 8) return null;
+      const L = ['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
+      const R = ['1110010','1100110','1101100','1000010','1011100','1001110','1010000','1000100','1001000','1110100'];
+      let bits = '101';
+      for (let i = 0; i < 4; i++) bits += L[Number(d[i])];
+      bits += '01010';
+      for (let i = 4; i < 8; i++) bits += R[Number(d[i])];
+      bits += '101';
+      return bits;
+    }
+
+    function encodeCode128Bars(text) {
+      const s = String(text);
+      const PATS = [
+        '11011001100','11001101100','11001100110','10010011000','10010001100','10001001100',
+        '10011001000','10011000100','10001100100','11001001000','11001000100','11000100100',
+        '10110011100','10011011100','10011001110','10111001100','10011101100','10011100110',
+        '11001110010','11001011100','11001001110','11011100100','11001110100','11101101110',
+        '11101001100','11100101100','11100100110','11101100100','11100110100','11100110010',
+        '11011011000','11011000110','11000110110','10100011000','10001011000','10001000110',
+        '10110001000','10001101000','10001100010','11010001000','11000101000','11000100010',
+        '10110111000','10110001110','10001101110','10111011000','10111000110','10001110110',
+        '11101110110','11010001110','11000101110','11011101000','11011100010','11011101110',
+        '11101011000','11101000110','11100010110','11101101000','11101100010','11100011010',
+        '11101111010','11001000010','11110001010','10100110000','10100001100','10010110000',
+        '10010000110','10000101100','10000100110','10110010000','10110000100','10011010000',
+        '10011000010','10000110100','10000110010','11000010010','11001010000','11110111010',
+        '11000010100','10001111010','10100111100','10010111100','10010011110','10111100100',
+        '10011110100','10011110010','11110100100','11110010100','11110010010','11011011110',
+        '11011110110','11110110110','10101111000','10100011110','10001011110','10111101000',
+        '10111100010','11110101000','11110100010','10111011110','10111101110','11101011110',
+        '11110101110','11010000100','11010010000','11010011100','1100011101011'
+      ];
+      const START_B = 104;
+      const STOP = 106;
+      const vals = [START_B];
+      let sum = START_B;
+      for (let i = 0; i < s.length; i++) {
+        let c = s.charCodeAt(i) - 32;
+        if (c < 0 || c > 95) c = 0;
+        vals.push(c);
+        sum += c * (i + 1);
+      }
+      vals.push(sum % 103);
+      vals.push(STOP);
+      return vals.map(v => PATS[v]).join('');
+    }
+
+    function barsToSvg(bits) {
+      if (!bits) return '';
+      const qz = 10;
+      const totalW = bits.length + qz * 2;
+      const h = 84;
+      let rects = '';
+      let x = qz;
+      let i = 0;
+      while (i < bits.length) {
+        if (bits[i] === '1') {
+          let w = 1;
+          while (i + w < bits.length && bits[i + w] === '1') w++;
+          rects += `<rect x="${x}" y="0" width="${w}" height="${h}" fill="#111111"/>`;
+          x += w;
+          i += w;
+        } else {
+          x++;
+          i++;
+        }
+      }
+      return `<svg viewBox="0 0 ${totalW} ${h}" width="100%" height="96" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><rect width="${totalW}" height="${h}" fill="#ffffff"/>${rects}</svg>`;
+    }
+
+    function renderBarcodeHtml(code, format) {
+      const clean = String(code || '').trim();
+      const fmt = String(format || 'auto').toLowerCase();
+      if (fmt === 'qr' && typeof qrcode === 'function') {
+        try {
+          const qr = qrcode(0, 'M');
+          qr.addData(clean);
+          qr.make();
+          return qr.createSvgTag({ cellSize: 5, margin: 2 });
+        } catch (e) {}
+      }
+      const digitsOnly = /^\d+$/.test(clean);
+      if (fmt === 'ean13' || (fmt === 'auto' && digitsOnly && clean.length === 13)) {
+        const b = encodeEAN13Bars(clean);
+        if (b) return barsToSvg(b);
+      }
+      if (fmt === 'auto' && digitsOnly && clean.length === 8) {
+        const b = encodeEAN8Bars(clean);
+        if (b) return barsToSvg(b);
+      }
+      if (fmt === 'auto' && clean.length > 35 && typeof qrcode === 'function') {
+        try {
+          const qr = qrcode(0, 'M');
+          qr.addData(clean);
+          qr.make();
+          return qr.createSvgTag({ cellSize: 4, margin: 2 });
+        } catch (e) {}
+      }
+      return barsToSvg(encodeCode128Bars(clean));
+    }
+
+    function renderWalletCashbackHtml() {
+      const list = Array.isArray(cashbackData) ? cashbackData : [];
+      if (!list.length) {
+        return '<span>💡 Добавь категории кэшбэка ниже, чтобы видеть их на кассе</span>';
+      }
+      return list.map(cb => `
+        <div class="wallet-cb-line">
+          <b>${escapeHtml(cb.bank)}</b>
+          <span>${escapeHtml(cb.cats)}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderWallet() {
+      const hintEl = document.getElementById('walletCashbackHint');
+      if (hintEl) hintEl.innerHTML = renderWalletCashbackHtml();
+
+      const grid = document.getElementById('walletCardsGrid');
+      const searchEl = document.getElementById('walletSearch');
+      if (!grid) return;
+
+      const cards = Array.isArray(walletCardsData) ? walletCardsData : [];
+      if (searchEl) searchEl.classList.toggle('hidden', cards.length < 5);
+
+      const q = (searchEl && searchEl.value ? searchEl.value : '').trim().toLowerCase();
+      const filtered = q
+        ? cards.filter(c => (c.store || '').toLowerCase().includes(q) || (c.note || '').toLowerCase().includes(q))
+        : cards;
+
+      if (!filtered.length) {
+        grid.innerHTML = cards.length
+          ? '<div class="debt-sub" style="grid-column:1/-1;">Ничего не найдено</div>'
+          : '<div class="debt-sub" style="grid-column:1/-1;">Добавь свои скидочные карты — на кассе они откроются с крупным штрихкодом</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(c => {
+        const codeStr = String(c.code || '');
+        const masked = codeStr.length > 10 ? '•••• ' + codeStr.slice(-4) : codeStr;
+        const color = c.color || '#e0c37a';
+        const emoji = c.emoji || '🪪';
+        return `
+          <div class="wallet-card" onclick="openWalletCardModal('${escapeHtml(c.id)}')">
+            <div class="wallet-card-stripe" style="background:${escapeHtml(color)};"></div>
+            <div class="wallet-card-emoji">${escapeHtml(emoji)}</div>
+            <div class="wallet-card-name">${escapeHtml(c.store)}</div>
+            <div class="wallet-card-num">${escapeHtml(masked)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function pickWalletPreset(store, emoji, color) {
+      document.getElementById('wcStore').value = store;
+      document.getElementById('wcEmoji').value = emoji;
+      selectedWalletColor = color;
+      document.querySelectorAll('#wcColorRow .wallet-color-dot').forEach(d => {
+        d.classList.toggle('active', d.getAttribute('data-color') === color);
+      });
+      if (!document.getElementById('wcCode').value) {
+        document.getElementById('wcCode').focus();
+      }
+    }
+
+    function pickWalletColor(color, btn) {
+      selectedWalletColor = color;
+      document.querySelectorAll('#wcColorRow .wallet-color-dot').forEach(d => d.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    function openWalletAddModal() {
+      document.getElementById('wcStore').value = '';
+      document.getElementById('wcCode').value = '';
+      document.getElementById('wcFormat').value = 'auto';
+      document.getElementById('wcEmoji').value = '🪪';
+      document.getElementById('wcNote').value = '';
+      document.getElementById('walletAddToast').textContent = '';
+      selectedWalletColor = '#e0c37a';
+      document.querySelectorAll('#wcColorRow .wallet-color-dot').forEach((d, idx) => {
+        d.classList.toggle('active', idx === 0);
+      });
+      document.getElementById('walletAddModal').classList.remove('hidden');
+    }
+
+    function closeWalletAddModal() {
+      document.getElementById('walletAddModal').classList.add('hidden');
+    }
+
+    async function scanWalletScreenshot(input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      const toast = document.getElementById('walletAddToast');
+      toast.className = 'toast';
+      toast.textContent = 'Распознаю штрихкод…';
+      try {
+        if (!('BarcodeDetector' in window)) {
+          throw new Error('Браузер не поддерживает автосканер — введи цифры вручную');
+        }
+        const detector = new BarcodeDetector({
+          formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'qr_code', 'itf', 'upc_a']
+        });
+        const bitmap = await createImageBitmap(file);
+        const found = await detector.detect(bitmap);
+        if (!found || !found.length) {
+          throw new Error('Штрихкод не найден на картинке — введи номер вручную');
+        }
+        const first = found[0];
+        document.getElementById('wcCode').value = first.rawValue || '';
+        const f = String(first.format || '').toLowerCase();
+        if (f === 'qr_code') document.getElementById('wcFormat').value = 'qr';
+        else if (f === 'ean_13') document.getElementById('wcFormat').value = 'ean13';
+        else if (f === 'code_128') document.getElementById('wcFormat').value = 'code128';
+        else document.getElementById('wcFormat').value = 'auto';
+        toast.textContent = '✓ Штрихкод распознан!';
+      } catch (err) {
+        toast.className = 'toast err';
+        toast.textContent = err.message;
+      } finally {
+        input.value = '';
+      }
+    }
+
+    async function submitWalletCard() {
+      const store = document.getElementById('wcStore').value.trim();
+      const code = document.getElementById('wcCode').value.trim();
+      const format = document.getElementById('wcFormat').value;
+      const emoji = document.getElementById('wcEmoji').value.trim() || '🪪';
+      const note = document.getElementById('wcNote').value.trim();
+      const toast = document.getElementById('walletAddToast');
+      const btn = document.getElementById('btnSaveWalletCard');
+
+      if (!store || !code) {
+        toast.className = 'toast err';
+        toast.textContent = 'Укажи магазин и номер карты';
+        return;
+      }
+
+      btn.disabled = true;
+      toast.className = 'toast';
+      toast.textContent = 'Сохраняю…';
+      try {
+        walletCardsData = await apiCall({
+          action: 'walletadd',
+          store,
+          code,
+          format,
+          color: selectedWalletColor,
+          emoji,
+          note
+        });
+        renderWallet();
+        saveLocalCache();
+        closeWalletAddModal();
+      } catch (err) {
+        toast.className = 'toast err';
+        toast.textContent = 'Ошибка: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function openWalletCardModal(id) {
+      const card = (walletCardsData || []).find(c => c.id === id);
+      if (!card) return;
+      activeWalletCardId = id;
+      document.getElementById('walletPassTitle').textContent = `${card.emoji || '🪪'} ${card.store}`;
+      const noteEl = document.getElementById('walletPassNote');
+      noteEl.textContent = card.note || '';
+      noteEl.classList.toggle('hidden', !card.note);
+      document.getElementById('walletBarcodeSvg').innerHTML = renderBarcodeHtml(card.code, card.format);
+      document.getElementById('walletPassCode').textContent = card.code;
+      document.getElementById('walletPassCashback').innerHTML = renderWalletCashbackHtml();
+      document.getElementById('walletPassToast').textContent = '';
+      document.getElementById('walletCardModal').classList.remove('hidden');
+    }
+
+    function closeWalletCardModal() {
+      document.getElementById('walletCardModal').classList.add('hidden');
+      activeWalletCardId = null;
+    }
+
+    function copyWalletPassCode() {
+      const code = document.getElementById('walletPassCode').textContent;
+      if (!code) return;
+      copyTextSync(code);
+      const toast = document.getElementById('walletPassToast');
+      toast.className = 'toast';
+      toast.textContent = '✓ Номер скопирован';
+      setTimeout(() => { toast.textContent = ''; }, 1800);
+    }
+
+    async function deleteActiveWalletCard() {
+      if (!activeWalletCardId) return;
+      const card = (walletCardsData || []).find(c => c.id === activeWalletCardId);
+      if (!confirm(`Удалить карту «${card ? card.store : ''}»?`)) return;
+      const btn = document.getElementById('btnDelWalletCard');
+      const toast = document.getElementById('walletPassToast');
+      btn.disabled = true;
+      try {
+        walletCardsData = await apiCall({ action: 'walletdel', id: activeWalletCardId });
+        renderWallet();
+        saveLocalCache();
+        closeWalletCardModal();
+      } catch (err) {
+        toast.className = 'toast err';
+        toast.textContent = 'Ошибка: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
   </script>
 </body>
 </html>
