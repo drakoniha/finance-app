@@ -2719,7 +2719,7 @@
     function renderTickerLinkHtml(ticker, assetOrType) {
       const t = String(ticker || '').trim();
       const cls = String(assetOrType || '').trim().toLowerCase();
-      if (!t || t === 'RUB' || t === 'SUR' || cls === 'кэш') {
+      if (!t || t === 'RUB' || t === 'SUR' || t === 'GLD_OMS' || t.startsWith('YPAY_') || cls === 'кэш') {
         return escapeHtml(t);
       }
       const safeT = t.replace(/'/g, "\\'");
