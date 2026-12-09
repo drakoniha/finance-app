@@ -979,6 +979,19 @@
       white-space: nowrap;
       text-align: center;
     }
+    .tink-link {
+      background: none;
+      border: none;
+      padding: 0;
+      margin: 0;
+      font: inherit;
+      font-weight: 600;
+      color: #8fa8ff;
+      cursor: pointer;
+      text-decoration: underline;
+      text-decoration-color: rgba(143, 168, 255, 0.45);
+      text-underline-offset: 2px;
+    }
     .inv-hero-btn:active { background: rgba(255,255,255,0.28); }
     .inv-hero-btn:disabled { opacity: 0.55; cursor: default; }
     .subtabs-3 {
@@ -2614,6 +2627,54 @@
         window.location.href = 'intent://www.tbank.ru/invest/#Intent;scheme=https;package=ru.tinkoff.investing;S.browser_fallback_url=https%3A%2F%2Fwww.tbank.ru%2Finvest%2F;end';
       } else {
         window.open('https://www.tbank.ru/invest/', '_blank', 'noopener');
+      }
+    }
+
+    function renderTickerLinkHtml(ticker, assetOrType) {
+      const t = String(ticker || '').trim();
+      const cls = String(assetOrType || '').trim().toLowerCase();
+      if (!t || t === 'RUB' || t === 'SUR' || cls === 'кэш') {
+        return escapeHtml(t);
+      }
+      const safeT = t.replace(/'/g, "\\'");
+      const safeC = cls.replace(/'/g, "\\'");
+      return `<button type="button" class="tink-link" onclick="event.stopPropagation(); openTInvestSecurity('${safeT}', '${safeC}')">${escapeHtml(t)} ↗</button>`;
+    }
+
+    function openTInvestSecurity(ticker, assetOrType) {
+      const t = String(ticker || '').trim().replace(/[^A-Za-z0-9_@.-]/g, '');
+      if (!t) {
+        openTInvestApp();
+        return;
+      }
+      const hint = String(assetOrType || '').toLowerCase();
+      let section = 'stocks';
+      if (
+        hint.includes('облигац') ||
+        hint.includes('купон') ||
+        hint.includes('погаш') ||
+        /^(RU|SU|XS|KZ)[A-Z0-9]{8,}$/i.test(t)
+      ) {
+        section = 'bonds';
+      } else if (
+        hint.includes('фонд') ||
+        hint.includes('etf') ||
+        hint.includes('бпиф') ||
+        hint.includes('золот') ||
+        t.endsWith('@') ||
+        ['TMON', 'LQDT', 'TGLD', 'AKMM', 'SBMM'].includes(t.toUpperCase())
+      ) {
+        section = 'etfs';
+      } else if (hint.includes('валют')) {
+        section = 'currencies';
+      }
+
+      const webUrl = `https://www.tbank.ru/invest/${section}/${t}/`;
+      const isAndroid = /Android/i.test(navigator.userAgent || '');
+      if (isAndroid) {
+        window.location.href = `intent://www.tbank.ru/invest/${section}/${t}/#Intent;scheme=https;package=ru.tinkoff.investing;S.browser_fallback_url=${encodeURIComponent(webUrl)};end`;
+      } else {
+        window.open(webUrl, '_blank', 'noopener');
       }
     }
 
@@ -4551,7 +4612,7 @@
             <div class="pos-row">
               <div class="pos-info">
                 <div class="pos-name">${escapeHtml(it.name)}</div>
-                <div class="pos-sub">${escapeHtml(it.ticker)} · ${escapeHtml(it.assetClass)} · ${escapeHtml(it.price)}${it.nkdNum > 0 ? ' + НКД ' + escapeHtml(it.nkd) : ''}</div>
+                <div class="pos-sub">${renderTickerLinkHtml(it.ticker, it.assetClass)} · ${escapeHtml(it.assetClass)} · ${escapeHtml(it.price)}${it.nkdNum > 0 ? ' + НКД ' + escapeHtml(it.nkd) : ''}</div>
               </div>
               <div class="pos-right">
                 <div class="pos-val">${escapeHtml(it.value)}</div>
@@ -4637,7 +4698,7 @@
           <div class="pos-row">
             <div class="pos-info">
               <div class="pos-name">${escapeHtml(it.name)}</div>
-              <div class="pos-sub">${escapeHtml(it.ticker)} · ${escapeHtml(it.assetClass)} · ${escapeHtml(it.price)}${it.nkdNum > 0 ? ' + НКД ' + escapeHtml(it.nkd) : ''}</div>
+              <div class="pos-sub">${renderTickerLinkHtml(it.ticker, it.assetClass)} · ${escapeHtml(it.assetClass)} · ${escapeHtml(it.price)}${it.nkdNum > 0 ? ' + НКД ' + escapeHtml(it.nkd) : ''}</div>
             </div>
             <div class="pos-right">
               <div class="pos-val">${escapeHtml(it.value)}</div>
@@ -4922,7 +4983,7 @@
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:10px; background:var(--card-soft); margin-bottom:6px;">
             <div style="min-width:0; flex:1;">
               <div style="font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(ev.name)}</div>
-              <div style="font-size:11px; color:var(--muted);">${escapeHtml(ev.account)} · ${escapeHtml(ev.type)}${ev.paid ? ' · <span style="color:var(--topup);">✓ получено</span>' : ''}</div>
+              <div style="font-size:11px; color:var(--muted);">${ev.ticker ? renderTickerLinkHtml(ev.ticker, ev.type) + ' · ' : ''}${escapeHtml(ev.account)} · ${escapeHtml(ev.type)}${ev.paid ? ' · <span style="color:var(--topup);">✓ получено</span>' : ''}</div>
             </div>
             <div style="font-size:13.5px; font-weight:700; color:${ev.paid ? 'var(--topup)' : 'var(--text)'}; white-space:nowrap;">+${escapeHtml(ev.amount)}</div>
           </div>
