@@ -1315,6 +1315,7 @@
         <button class="menu-item" id="navDebt" onclick="switchScreen('debt')">💳 Долги</button>
         <button class="menu-item" id="navPort" onclick="switchScreen('port')">📈 Портфели</button>
         <button class="menu-item" id="navExpPort" onclick="switchScreen('expport')">🧪 Эксперимент</button>
+        <button class="menu-item" id="navMacro" onclick="openMacroModal()">📲 Запуск приложений</button>
       </div>
     </div>
 
@@ -1824,6 +1825,25 @@
           <div class="toast" id="expPlanToast" style="margin-top:0; margin-bottom:6px;"></div>
           <div id="expPlanList"><div class="loading">Загрузка…</div></div>
         </div>
+      </div>
+    </div>
+
+    <!-- МОДАЛКА: НАСТРОЙКА MACRODROID WEBHOOK -->
+    <div id="macroModal" class="modal-backdrop hidden" onclick="if(event.target.id==='macroModal') closeMacroModal()">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <div class="modal-title">📲 Запуск приложений (MacroDroid)</div>
+          <button class="action-btn del-btn" onclick="closeMacroModal()">✕</button>
+        </div>
+        <div class="debt-sub" style="margin-bottom:12px;">
+          В MacroDroid создай макрос: триггер <b>Веб-перехватчик (Webhook)</b> → действие <b>Приложения → Запустить приложение</b>, и вставь сюда полученную ссылку.
+        </div>
+        <label class="field-lbl" for="mdYandexUrl">Яндекс Пэй (Webhook URL)</label>
+        <input class="input" id="mdYandexUrl" type="url" placeholder="https://trigger.macrodroid.com/.../yandex" style="margin-bottom:10px;">
+        <label class="field-lbl" for="mdTinvestUrl">Т-Инвестиции (Webhook URL)</label>
+        <input class="input" id="mdTinvestUrl" type="url" placeholder="https://trigger.macrodroid.com/.../tinvest" style="margin-bottom:12px;">
+        <button class="btn" onclick="saveMacroModal()">Сохранить</button>
+        <div class="toast" id="macroToast"></div>
       </div>
     </div>
 
@@ -2596,6 +2616,44 @@
       return ok;
     }
 
+    const MD_YANDEX_KEY = 'fin_md_yandex_url';
+    const MD_TINVEST_KEY = 'fin_md_tinvest_url';
+
+    function openMacroModal() {
+      const dd = document.getElementById('navDropdown');
+      if (dd) dd.classList.add('hidden');
+      const yInp = document.getElementById('mdYandexUrl');
+      const tInp = document.getElementById('mdTinvestUrl');
+      const toast = document.getElementById('macroToast');
+      if (yInp) yInp.value = localStorage.getItem(MD_YANDEX_KEY) || '';
+      if (tInp) tInp.value = localStorage.getItem(MD_TINVEST_KEY) || '';
+      if (toast) toast.textContent = '';
+      document.getElementById('macroModal').classList.remove('hidden');
+    }
+
+    function closeMacroModal() {
+      document.getElementById('macroModal').classList.add('hidden');
+    }
+
+    function saveMacroModal() {
+      const yVal = (document.getElementById('mdYandexUrl').value || '').trim();
+      const tVal = (document.getElementById('mdTinvestUrl').value || '').trim();
+      if (yVal) localStorage.setItem(MD_YANDEX_KEY, yVal);
+      else localStorage.removeItem(MD_YANDEX_KEY);
+      if (tVal) localStorage.setItem(MD_TINVEST_KEY, tVal);
+      else localStorage.removeItem(MD_TINVEST_KEY);
+      const toast = document.getElementById('macroToast');
+      if (toast) {
+        toast.className = 'toast';
+        toast.textContent = '✓ Сохранено';
+      }
+      setTimeout(closeMacroModal, 500);
+    }
+
+    function triggerMacroWebhook(url) {
+      fetch(url, { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
+    }
+
     function launchAndroidOrWeb(intentUrl, webUrl) {
       window.open(webUrl, '_blank', 'noopener');
     }
@@ -2613,17 +2671,21 @@
             : 'Открываю Яндекс Пэй…';
         }
       }
-      launchAndroidOrWeb(
-        'intent://bank.yandex.ru/#Intent;scheme=https;action=android.intent.action.VIEW;package=com.yandex.bank;end',
-        'https://bank.yandex.ru/'
-      );
+      const mdUrl = (localStorage.getItem(MD_YANDEX_KEY) || '').trim();
+      if (mdUrl) {
+        triggerMacroWebhook(mdUrl);
+      } else {
+        openMacroModal();
+      }
     }
 
     function openTInvestApp() {
-      launchAndroidOrWeb(
-        'intent://www.tbank.ru/invest/#Intent;scheme=https;action=android.intent.action.VIEW;package=ru.tinkoff.investing;end',
-        'https://www.tbank.ru/invest/'
-      );
+      const mdUrl = (localStorage.getItem(MD_TINVEST_KEY) || '').trim();
+      if (mdUrl) {
+        triggerMacroWebhook(mdUrl);
+      } else {
+        openMacroModal();
+      }
     }
 
     function renderTickerLinkHtml(ticker, assetOrType) {
