@@ -1318,6 +1318,14 @@
     }
     .scan-btn:active { opacity: 0.8; }
     .scan-btn:disabled { opacity: 0.55; cursor: default; }
+    .home-clickable {
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .home-clickable:active {
+      transform: scale(0.985);
+      opacity: 0.92;
+    }
   </style>
 </head>
 <body>
@@ -1325,7 +1333,7 @@
   <div id="appRoot">
     <div class="app-header">
       <div class="header-left">
-        <div class="header-title" id="headerTitle">💸 Траты</div>
+        <div class="header-title" id="headerTitle">🏠 Главная</div>
         <span class="sync-dot" id="syncDot" title="Обновляю данные…"></span>
       </div>
       <div class="header-actions">
@@ -1334,7 +1342,8 @@
         <button class="icon-btn dots" id="menuDotsBtn" onclick="toggleNavMenu(event)" aria-label="Меню">⋮</button>
       </div>
       <div class="menu-dropdown hidden" id="navDropdown">
-        <button class="menu-item active" id="navExp" onclick="switchScreen('exp')">💸 Траты</button>
+        <button class="menu-item active" id="navHome" onclick="switchScreen('home')">🏠 Главная</button>
+        <button class="menu-item" id="navExp" onclick="switchScreen('exp')">💸 Траты</button>
         <button class="menu-item" id="navDist" onclick="switchScreen('dist')">📋 Распределение</button>
         <button class="menu-item" id="navAnal" onclick="switchScreen('anal')">📊 Аналитика</button>
         <button class="menu-item" id="navSav" onclick="switchScreen('sav')">🏦 Копилка</button>
@@ -1345,7 +1354,48 @@
       </div>
     </div>
 
-    <div id="screenExp" class="screen">
+    <div id="screenHome" class="screen">
+      <div class="hero home-clickable" id="homeExpHero" onclick="switchScreen('exp')">
+        <div class="hero-label">Осталось на руках</div>
+        <div class="hero-val">—</div>
+      </div>
+
+      <div class="card home-clickable" id="homePassiveCard" onclick="switchScreen('anal')">
+        <div class="card-title">☀️ Пассивный доход</div>
+        <div id="homePassiveBox"><div class="loading">Загрузка…</div></div>
+      </div>
+
+      <div class="hero home-clickable" id="homeSavHero" onclick="switchScreen('sav')">
+        <div class="hero-label">Баланс копилок на сегодня</div>
+        <div class="hero-top">
+          <div class="hero-val" id="homeSavTotal">—</div>
+          <div class="day-pill" id="homeSavDateBadge">—</div>
+        </div>
+        <div class="hero-sub" id="homeSavSub">Загрузка…</div>
+      </div>
+
+      <div class="hero home-clickable" id="homePortHero" onclick="switchScreen('port')">
+        <div class="hero-label">Общий капитал портфелей</div>
+        <div class="hero-top">
+          <div class="hero-val" id="homePortTotal">—</div>
+          <div class="day-pill" id="homePortCountBadge">—</div>
+        </div>
+        <div class="hero-pnl hidden" id="homePortPnlPill"></div>
+        <div class="hero-sub" id="homePortSub">Загружаю данные…</div>
+      </div>
+
+      <div class="hero home-clickable" id="homeExpPortHero" onclick="switchScreen('expport')">
+        <div class="hero-label">Экспериментальный портфель (ИИС-3)</div>
+        <div class="hero-top">
+          <div class="hero-val" id="homeExpPortTotal">—</div>
+          <div class="day-pill" id="homeExpPortCountBadge">—</div>
+        </div>
+        <div class="hero-pnl hidden" id="homeExpPortPnlPill"></div>
+        <div class="hero-sub" id="homeExpPortSub">Загружаю данные…</div>
+      </div>
+    </div>
+
+    <div id="screenExp" class="screen hidden">
       <div class="hero" id="expHero">
         <div class="hero-label">Загружаю бюджет…</div>
         <div class="hero-val">—</div>
@@ -2142,6 +2192,7 @@
     ];
 
     const SCREEN_TITLES = {
+      home: '🏠 Главная',
       exp: '💸 Траты',
       dist: '📋 Распределение',
       anal: '📊 Аналитика',
@@ -2377,12 +2428,14 @@
     });
 
     function switchScreen(name) {
+      document.getElementById('screenHome').classList.toggle('hidden', name !== 'home');
       document.getElementById('screenExp').classList.toggle('hidden', name !== 'exp');
       document.getElementById('screenDist').classList.toggle('hidden', name !== 'dist');
       document.getElementById('screenAnal').classList.toggle('hidden', name !== 'anal');
       document.getElementById('screenSav').classList.toggle('hidden', name !== 'sav');
       document.getElementById('screenDebt').classList.toggle('hidden', name !== 'debt');
 
+      document.getElementById('navHome').classList.toggle('active', name === 'home');
       document.getElementById('navExp').classList.toggle('active', name === 'exp');
       document.getElementById('navDist').classList.toggle('active', name === 'dist');
       document.getElementById('navAnal').classList.toggle('active', name === 'anal');
@@ -3608,6 +3661,7 @@
         </div>
         ${renderPassiveGoalHtml(passiveData.perMonthNum)}
       `;
+      renderHome();
     }
 
     function getPassiveGoal() {
@@ -3626,7 +3680,7 @@
       }
     }
 
-    function renderPassiveGoalHtml(perMonthNum) {
+    function renderPassiveGoalHtml(perMonthNum, readonly) {
       const curMonth = Number(perMonthNum) || 0;
       const goal = getPassiveGoal();
       const pct = goal > 0 ? Math.min(100, Math.round((curMonth / goal) * 1000) / 10) : 0;
@@ -3637,7 +3691,7 @@
             <span style="font-size:12.5px; color:var(--muted);">🎯 Цель: <b>${formatRubJs(goal)}/мес.</b></span>
             <div class="goal-right">
               <span style="font-size:12.5px; color:var(--topup);">${formatRubJs(curMonth)} (${pct}%)</span>
-              <button class="action-btn" style="width:24px; height:24px; font-size:12px;" title="Изменить цель" onclick="editPassiveGoal()">✏️</button>
+              ${readonly ? '' : '<button class="action-btn" style="width:24px; height:24px; font-size:12px;" title="Изменить цель" onclick="editPassiveGoal()">✏️</button>'}
             </div>
           </div>
           <div class="cat-track">
@@ -4402,7 +4456,7 @@
     SCREEN_TITLES.port = '📈 Портфели';
     SCREEN_TITLES.expport = '🧪 Эксперимент';
 
-    let currentScreenName = 'exp';
+    let currentScreenName = 'home';
     const _origSwitchScreen = switchScreen;
     switchScreen = function(name) {
       currentScreenName = name;
@@ -4413,6 +4467,11 @@
       document.getElementById('navExpPort').classList.toggle('active', name === 'expport');
       _origSwitchScreen(name);
 
+      if (name === 'home') {
+        renderHome();
+        if (!portData) loadPortfolio();
+        if (!expPortData) loadExperiment();
+      }
       if (name === 'port') loadPortfolio();
       if (name === 'expport') loadExperiment();
     };
@@ -4425,6 +4484,10 @@
           distData ? distData.month : null,
           analData ? analData.selectedMonth : null
         );
+        if (currentScreenName === 'home') {
+          await Promise.all([loadPortfolio(), loadExperiment()]);
+          renderHome();
+        }
         if (currentScreenName === 'port') await loadPortfolio();
         if (currentScreenName === 'expport') await loadExperiment();
       } finally {
@@ -5837,6 +5900,114 @@
       }
     }
 
+
+    function renderHome() {
+      // 1. На руках (верхняя панель Трат)
+      const expHeroSrc = document.getElementById('expHero');
+      const homeExpHero = document.getElementById('homeExpHero');
+      if (expHeroSrc && homeExpHero && expData && !expData.error) {
+        homeExpHero.innerHTML = expHeroSrc.innerHTML;
+      }
+
+      // 2. Пассивный доход (с полоской цели, без кнопок)
+      const homePassiveBox = document.getElementById('homePassiveBox');
+      if (homePassiveBox && passiveData) {
+        const savIntNum = parseAmountText(passiveData.savInterest);
+        const ccIntNum = (typeof passiveData.ccInterestNum === 'number')
+          ? passiveData.ccInterestNum
+          : parseAmountText(passiveData.ccInterest);
+        const depositsSum = Math.round((savIntNum + ccIntNum) * 100) / 100;
+        const depParts = depositsSum.toFixed(2).split('.');
+        const depositsText = depParts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ',' + depParts[1] + ' ₽';
+
+        homePassiveBox.innerHTML = `
+          <div class="piggy-top" style="margin-bottom:10px;">
+            <div class="piggy-bal">${escapeHtml(passiveData.total)}</div>
+            <div class="piggy-pct">+${escapeHtml(passiveData.perDay)} / день</div>
+          </div>
+          <div class="summary-grid">
+            <div class="summary-row">
+              <span class="summary-lbl">Проценты по вкладам</span>
+              <span class="summary-val pos">+${depositsText}</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-lbl">Купоны и дивиденды (факт)</span>
+              <span class="summary-val pos">+${escapeHtml(passiveData.couponsTotal)}</span>
+            </div>
+          </div>
+          ${renderPassiveGoalHtml(passiveData.perMonthNum, true)}
+        `;
+      }
+
+      // 3. Баланс копилок
+      if (savData) {
+        const st = document.getElementById('homeSavTotal');
+        const sd = document.getElementById('homeSavDateBadge');
+        const ss = document.getElementById('homeSavSub');
+        const srcTotal = document.getElementById('savTotal');
+        const srcDate = document.getElementById('savDateBadge');
+        const srcSub = document.getElementById('savSub');
+        if (st && srcTotal) st.textContent = srcTotal.textContent;
+        if (sd && srcDate) sd.textContent = srcDate.textContent;
+        if (ss && srcSub) ss.textContent = srcSub.textContent;
+      }
+
+      // 4. Общий капитал портфелей
+      if (portData) {
+        const pt = document.getElementById('homePortTotal');
+        const pc = document.getElementById('homePortCountBadge');
+        const pp = document.getElementById('homePortPnlPill');
+        const ps = document.getElementById('homePortSub');
+        if (pt) pt.textContent = portData.total || '—';
+        if (pc) pc.textContent = `${portData.positionsCount || 0} поз.`;
+        if (pp) {
+          if (portData.hasPnl && portData.pnlText) {
+            pp.textContent = `${portData.pnlText} · ${portData.pnlPctText}`;
+            pp.className = `hero-pnl ${portData.pnlNum >= 0 ? 'pos' : 'neg'}`;
+          } else {
+            pp.className = 'hero-pnl hidden';
+          }
+        }
+        if (ps) {
+          ps.textContent = portData.lastPricesAt
+            ? `Цены обновлены: ${portData.lastPricesAt}`
+            : 'Нажми, чтобы открыть портфели';
+        }
+      }
+
+      // 5. Экспериментальный портфель
+      if (expPortData) {
+        const et = document.getElementById('homeExpPortTotal');
+        const ec = document.getElementById('homeExpPortCountBadge');
+        const ep = document.getElementById('homeExpPortPnlPill');
+        const es = document.getElementById('homeExpPortSub');
+        if (et) et.textContent = expPortData.total || '—';
+        if (ec) ec.textContent = `${expPortData.positionsCount || 0} поз.`;
+        if (ep) {
+          if (expPortData.hasPnl && expPortData.pnlText) {
+            ep.textContent = `${expPortData.pnlText} · ${expPortData.pnlPctText}`;
+            ep.className = `hero-pnl ${expPortData.pnlNum >= 0 ? 'pos' : 'neg'}`;
+          } else {
+            ep.className = 'hero-pnl hidden';
+          }
+        }
+        if (es) {
+          es.textContent = expPortData.lastPricesAt
+            ? `Цены обновлены: ${expPortData.lastPricesAt}`
+            : 'Нажми, чтобы открыть эксперимент';
+        }
+      }
+    }
+
+    const _origRenderExpenses = renderExpenses;
+    renderExpenses = function() { _origRenderExpenses(); renderHome(); };
+    const _origRenderSavings = renderSavings;
+    renderSavings = function() { _origRenderSavings(); renderHome(); };
+    const _origRenderPortfolio = renderPortfolio;
+    renderPortfolio = function() { _origRenderPortfolio(); renderHome(); };
+    const _origRenderExperiment = renderExperiment;
+    renderExperiment = function() { _origRenderExperiment(); renderHome(); };
+
     (function restoreSessionScreen() {
       try {
         const pt = sessionStorage.getItem('fin_port_tab');
@@ -5844,13 +6015,17 @@
         const et = sessionStorage.getItem('fin_exp_tab');
         if (et === 'sum' || et === 'pos' || et === 'cal' || et === 'plan') switchExpTab(et);
         const sc = sessionStorage.getItem('fin_active_screen');
-        if (sc && SCREEN_TITLES[sc] && sc !== 'exp') {
+        if (sc && SCREEN_TITLES[sc] && sc !== 'home') {
           switchScreen(sc);
+        } else {
+          renderHome();
         }
       } catch (e) {}
     })();
     document.getElementById('expDate').value = getTodayYMD();
     load();
+    loadPortfolio();
+    loadExperiment();
   </script>
 </body>
 </html>
