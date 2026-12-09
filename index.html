@@ -1360,9 +1360,9 @@
         <div class="hero-val">—</div>
       </div>
 
-      <div class="card home-clickable" id="homePassiveCard" onclick="switchScreen('anal')">
-        <div class="card-title">☀️ Пассивный доход</div>
-        <div id="homePassiveBox"><div class="loading">Загрузка…</div></div>
+      <div class="hero home-clickable" id="homePassiveCard" onclick="switchScreen('anal')">
+        <div class="hero-label">☀️ Пассивный доход</div>
+        <div id="homePassiveBox"><div class="hero-val">—</div></div>
       </div>
 
       <div class="hero home-clickable" id="homeSavHero" onclick="switchScreen('sav')">
@@ -5909,7 +5909,7 @@
         homeExpHero.innerHTML = expHeroSrc.innerHTML;
       }
 
-      // 2. Пассивный доход (с полоской цели, без кнопок)
+      // 2. Пассивный доход (в стиле .hero, с полоской цели, без кнопок)
       const homePassiveBox = document.getElementById('homePassiveBox');
       if (homePassiveBox && passiveData) {
         const savIntNum = parseAmountText(passiveData.savInterest);
@@ -5920,22 +5920,34 @@
         const depParts = depositsSum.toFixed(2).split('.');
         const depositsText = depParts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ',' + depParts[1] + ' ₽';
 
+        const curMonth = Number(passiveData.perMonthNum) || 0;
+        const goal = getPassiveGoal();
+        const pct = goal > 0 ? Math.min(100, Math.round((curMonth / goal) * 1000) / 10) : 0;
+
         homePassiveBox.innerHTML = `
-          <div class="piggy-top" style="margin-bottom:10px;">
-            <div class="piggy-bal">${escapeHtml(passiveData.total)}</div>
-            <div class="piggy-pct">+${escapeHtml(passiveData.perDay)} / день</div>
+          <div class="hero-top">
+            <div class="hero-val">${escapeHtml(passiveData.total)}</div>
+            <div class="day-pill">+${escapeHtml(passiveData.perDay)} / день</div>
           </div>
-          <div class="summary-grid">
-            <div class="summary-row">
-              <span class="summary-lbl">Проценты по вкладам</span>
-              <span class="summary-val pos">+${depositsText}</span>
+          <div style="margin-top:8px; display:flex; flex-direction:column; gap:4px; font-size:12.5px;">
+            <div style="display:flex; justify-content:space-between; gap:8px;">
+              <span style="opacity:0.86;">Проценты по вкладам</span>
+              <span style="font-weight:700; color:#9cf5ce;">+${depositsText}</span>
             </div>
-            <div class="summary-row">
-              <span class="summary-lbl">Купоны и дивиденды (факт)</span>
-              <span class="summary-val pos">+${escapeHtml(passiveData.couponsTotal)}</span>
+            <div style="display:flex; justify-content:space-between; gap:8px;">
+              <span style="opacity:0.86;">Купоны и дивиденды (факт)</span>
+              <span style="font-weight:700; color:#9cf5ce;">+${escapeHtml(passiveData.couponsTotal)}</span>
             </div>
           </div>
-          ${renderPassiveGoalHtml(passiveData.perMonthNum, true)}
+          <div style="margin-top:10px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.2);">
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; margin-bottom:5px;">
+              <span style="opacity:0.9;">🎯 Цель: <b>${formatRubJs(goal)}/мес.</b></span>
+              <span style="font-weight:700; color:#9cf5ce;">${formatRubJs(curMonth)} (${pct}%)</span>
+            </div>
+            <div style="height:6px; border-radius:999px; background:rgba(255,255,255,0.22); overflow:hidden;">
+              <div style="height:100%; width:${Math.max(1.5, pct)}%; border-radius:999px; background:#9cf5ce;"></div>
+            </div>
+          </div>
         `;
       }
 
