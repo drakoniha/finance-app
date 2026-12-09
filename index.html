@@ -2597,17 +2597,7 @@
     }
 
     function launchAndroidOrWeb(intentUrl, webUrl) {
-      const isAndroid = /Android/i.test(navigator.userAgent || '');
-      if (isAndroid) {
-        const a = document.createElement('a');
-        a.href = intentUrl;
-        a.rel = 'noopener noreferrer';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-      } else {
-        window.open(webUrl, '_blank', 'noopener');
-      }
+      window.open(webUrl, '_blank', 'noopener');
     }
 
     function openYandexPayFromRoulette() {
