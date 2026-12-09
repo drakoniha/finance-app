@@ -1442,22 +1442,97 @@
       gap: 8px;
     }
     .wallet-cb-box {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed var(--border);
-      font-size: 12px;
-      color: var(--muted);
+      margin-top: 8px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
     }
-    .wallet-cb-line {
+    .wallet-cb-section-head {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
       display: flex;
+      align-items: center;
       justify-content: space-between;
       gap: 8px;
-      line-height: 1.35;
     }
-    .wallet-cb-line b { color: var(--text); font-weight: 600; }
+    .wallet-cb-section-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .wallet-cb-add-btn {
+      background: var(--soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .wallet-cb-card {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 11px;
+    }
+    .wallet-cb-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+    .wallet-cb-bank {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .wallet-cb-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .wallet-cb-del {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1;
+      padding: 2px 5px;
+      cursor: pointer;
+      opacity: 0.72;
+    }
+    .wallet-cb-del:hover { opacity: 1; color: var(--warn); }
+    .wallet-cb-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .wallet-cb-chip {
+      font-size: 11.5px;
+      line-height: 1.25;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .wallet-cb-pct {
+      font-weight: 700;
+      color: var(--primary);
+      margin-right: 3px;
+    }
     .wallet-head-row {
       display: flex;
       justify-content: space-between;
@@ -1643,25 +1718,22 @@
           <button type="button" class="small-btn" onclick="openYandexPayApp()">📲 Яндекс Пэй</button>
           <button type="button" class="small-btn" onclick="openMirPayApp()">📲 Mir Pay</button>
         </div>
-        <div id="walletCashbackHint" class="wallet-cb-box"></div>
-        <div style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);">
-          <div class="cb-toggle-bar" onclick="toggleCashbackCard()">
-            <div class="cb-toggle-left">
-              <span>✏️ Кэшбэки месяца</span>
-              <span class="pay-date-pill today hidden" id="cbLastDayBadge">🔔 Заполнить кэшбэки</span>
-            </div>
-            <span class="cb-arrow" id="cbArrow">▼</span>
+        <div class="wallet-cb-section-head">
+          <div class="wallet-cb-section-title">
+            <span>Кэшбэки месяца</span>
+            <span class="pay-date-pill today hidden" id="cbLastDayBadge">🔔 Заполнить</span>
           </div>
-          <div class="cb-body hidden" id="cbBody">
-            <div id="cbList"><div class="debt-sub">Добавь категории кэшбэка по картам на этот месяц</div></div>
-            <div class="input-row" style="margin-top:10px;">
-              <input type="text" id="cbBankInput" placeholder="Банк / карта">
-              <input type="text" id="cbCatsInput" placeholder="Категории (напр. 5% аптеки, такси)">
-            </div>
-            <button class="small-btn" id="btnSaveCb" style="width:100%;" onclick="submitCashback()">+ Сохранить карту</button>
-            <div class="toast" id="cbToast"></div>
-          </div>
+          <button type="button" class="wallet-cb-add-btn" id="cbAddToggleBtn" onclick="toggleCashbackCard()">+ Добавить</button>
         </div>
+        <div class="cb-body hidden" id="cbBody" style="margin-top:8px; padding-top:0; border-top:none;">
+          <div class="input-row">
+            <input type="text" id="cbBankInput" placeholder="Банк / карта">
+            <input type="text" id="cbCatsInput" placeholder="Категории (напр. 5% аптеки, 1% всё)">
+          </div>
+          <button class="small-btn" id="btnSaveCb" style="width:100%;" onclick="submitCashback()">Сохранить кэшбэк</button>
+          <div class="toast" id="cbToast"></div>
+        </div>
+        <div id="walletCashbackHint" class="wallet-cb-box"></div>
       </div>
 
       <div class="card">
@@ -2821,9 +2893,14 @@
 
     function toggleCashbackCard() {
       const body = document.getElementById('cbBody');
-      const arrow = document.getElementById('cbArrow');
+      const btn = document.getElementById('cbAddToggleBtn');
+      if (!body) return;
       const isHidden = body.classList.toggle('hidden');
-      arrow.classList.toggle('open', !isHidden);
+      if (btn) btn.textContent = isHidden ? '+ Добавить' : 'Скрыть';
+      if (!isHidden) {
+        const inp = document.getElementById('cbBankInput');
+        if (inp) inp.focus();
+      }
     }
 
     function renderCashback() {
@@ -2832,25 +2909,8 @@
 
       const hintEl = document.getElementById('walletCashbackHint');
       if (hintEl && typeof renderWalletCashbackHtml === 'function') {
-        hintEl.innerHTML = renderWalletCashbackHtml();
+        hintEl.innerHTML = renderWalletCashbackHtml(true);
       }
-      const listEl = document.getElementById('cbList');
-      if (!listEl) return;
-
-      if (!cashbackData || !cashbackData.length) {
-        listEl.innerHTML = '<div class="debt-sub">Добавь категории кэшбэка по картам на этот месяц</div>';
-        return;
-      }
-
-      listEl.innerHTML = cashbackData.map(item => `
-        <div class="cb-item">
-          <div>
-            <div class="cb-bank">${escapeHtml(item.bank)}</div>
-            <div class="cb-cats">${escapeHtml(item.cats)}</div>
-          </div>
-          <button class="action-btn del-btn" title="Удалить" onclick="deleteCashback('${escapeHtml(item.id)}', this)">✕</button>
-        </div>
-      `).join('');
     }
 
     async function submitCashback() {
@@ -6752,15 +6812,47 @@
       return barsToSvg(encodeCode128Bars(clean));
     }
 
-    function renderWalletCashbackHtml() {
+    function getBankDotColor(bankName) {
+      const b = String(bankName || '').toLowerCase();
+      if (b.includes('яндекс') || b.includes('yandex') || b.includes('пэй')) return '#f0c44d';
+      if (b.includes('т-банк') || b.includes('тинькофф') || b.includes('tinkoff')) return '#e0c37a';
+      if (b.includes('сбер') || b.includes('sber')) return '#6bb598';
+      if (b.includes('озон') || b.includes('ozon')) return '#7d9cf5';
+      if (b.includes('альфа') || b.includes('alfa')) return '#d97b7b';
+      if (b.includes('втб') || b.includes('vtb')) return '#6d96c9';
+      return 'var(--primary)';
+    }
+
+    function formatCashbackChips(catsStr) {
+      const parts = String(catsStr || '')
+        .split(/[,;]+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+      if (!parts.length) return '';
+      return parts.map(part => {
+        const escaped = escapeHtml(part).replace(
+          /(\d+(?:[.,]\d+)?\s*%)/g,
+          '<span class="wallet-cb-pct">$1</span>'
+        );
+        return `<span class="wallet-cb-chip">${escaped}</span>`;
+      }).join('');
+    }
+
+    function renderWalletCashbackHtml(withDelete = true) {
       const list = Array.isArray(cashbackData) ? cashbackData : [];
       if (!list.length) {
-        return '<span>💡 Добавь категории кэшбэка ниже, чтобы видеть их на кассе</span>';
+        return '<div class="debt-sub">Нажми «+ Добавить», чтобы сохранить категории кэшбэка на месяц</div>';
       }
       return list.map(cb => `
-        <div class="wallet-cb-line">
-          <b>${escapeHtml(cb.bank)}</b>
-          <span>${escapeHtml(cb.cats)}</span>
+        <div class="wallet-cb-card">
+          <div class="wallet-cb-card-head">
+            <div class="wallet-cb-bank">
+              <span class="wallet-cb-dot" style="background:${getBankDotColor(cb.bank)};"></span>
+              <span>${escapeHtml(cb.bank)}</span>
+            </div>
+            ${withDelete ? `<button type="button" class="wallet-cb-del" title="Удалить" onclick="deleteCashback('${escapeHtml(cb.id)}', this)">✕</button>` : ''}
+          </div>
+          <div class="wallet-cb-chips">${formatCashbackChips(cb.cats)}</div>
         </div>
       `).join('');
     }
@@ -6923,7 +7015,7 @@
       noteEl.classList.toggle('hidden', !card.note);
       document.getElementById('walletBarcodeSvg').innerHTML = renderBarcodeHtml(card.code, card.format);
       document.getElementById('walletPassCode').textContent = card.code;
-      document.getElementById('walletPassCashback').innerHTML = renderWalletCashbackHtml();
+      document.getElementById('walletPassCashback').innerHTML = renderWalletCashbackHtml(false);
       document.getElementById('walletPassToast').textContent = '';
       document.getElementById('walletCardModal').classList.remove('hidden');
     }
