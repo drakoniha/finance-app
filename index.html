@@ -2576,14 +2576,9 @@
       }
     }
 
-    async function copyTextSilent(text) {
+    function copyTextSync(text) {
       const str = String(text);
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        try {
-          await navigator.clipboard.writeText(str);
-          return true;
-        } catch (e) {}
-      }
+      let ok = false;
       try {
         const ta = document.createElement('textarea');
         ta.value = str;
@@ -2592,20 +2587,35 @@
         ta.style.opacity = '0';
         document.body.appendChild(ta);
         ta.select();
-        const ok = document.execCommand('copy');
+        ok = document.execCommand('copy');
         document.body.removeChild(ta);
-        return ok;
-      } catch (e) {
-        return false;
+      } catch (e) {}
+      if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
+        try { navigator.clipboard.writeText(str); ok = true; } catch (e) {}
+      }
+      return ok;
+    }
+
+    function launchAndroidOrWeb(intentUrl, webUrl) {
+      const isAndroid = /Android/i.test(navigator.userAgent || '');
+      if (isAndroid) {
+        const a = document.createElement('a');
+        a.href = intentUrl;
+        a.rel = 'noopener noreferrer';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      } else {
+        window.open(webUrl, '_blank', 'noopener');
       }
     }
 
-    async function openYandexPayFromRoulette() {
+    function openYandexPayFromRoulette() {
       const state = getRouletteState();
       const toast = document.getElementById('rouletteToast');
       const amt = state && state.amount ? state.amount : '';
       if (amt) {
-        const copied = await copyTextSilent(amt);
+        const copied = copyTextSync(amt);
         if (toast) {
           toast.className = 'toast';
           toast.textContent = copied
@@ -2613,21 +2623,17 @@
             : 'Открываю Яндекс Пэй…';
         }
       }
-      const isAndroid = /Android/i.test(navigator.userAgent || '');
-      if (isAndroid) {
-        window.location.href = 'intent://pay.yandex.ru/#Intent;scheme=https;package=com.yandex.bank;S.browser_fallback_url=https%3A%2F%2Fpay.yandex.ru%2F;end';
-      } else {
-        window.open('https://pay.yandex.ru/', '_blank', 'noopener');
-      }
+      launchAndroidOrWeb(
+        'intent://bank.yandex.ru/#Intent;scheme=https;action=android.intent.action.VIEW;package=com.yandex.bank;end',
+        'https://bank.yandex.ru/'
+      );
     }
 
     function openTInvestApp() {
-      const isAndroid = /Android/i.test(navigator.userAgent || '');
-      if (isAndroid) {
-        window.location.href = 'intent://www.tbank.ru/invest/#Intent;scheme=https;package=ru.tinkoff.investing;S.browser_fallback_url=https%3A%2F%2Fwww.tbank.ru%2Finvest%2F;end';
-      } else {
-        window.open('https://www.tbank.ru/invest/', '_blank', 'noopener');
-      }
+      launchAndroidOrWeb(
+        'intent://www.tbank.ru/invest/#Intent;scheme=https;action=android.intent.action.VIEW;package=ru.tinkoff.investing;end',
+        'https://www.tbank.ru/invest/'
+      );
     }
 
     function renderTickerLinkHtml(ticker, assetOrType) {
@@ -2670,12 +2676,10 @@
       }
 
       const webUrl = `https://www.tbank.ru/invest/${section}/${t}/`;
-      const isAndroid = /Android/i.test(navigator.userAgent || '');
-      if (isAndroid) {
-        window.location.href = `intent://www.tbank.ru/invest/${section}/${t}/#Intent;scheme=https;package=ru.tinkoff.investing;S.browser_fallback_url=${encodeURIComponent(webUrl)};end`;
-      } else {
-        window.open(webUrl, '_blank', 'noopener');
-      }
+      launchAndroidOrWeb(
+        `intent://www.tbank.ru/invest/${section}/${t}/#Intent;scheme=https;action=android.intent.action.VIEW;package=ru.tinkoff.investing;end`,
+        webUrl
+      );
     }
 
     function setEntryMode(mode) {
