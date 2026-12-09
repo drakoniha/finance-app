@@ -35,26 +35,61 @@
     }
 
     body.dark {
-      --primary: #8fc1ae;
-      --btn-bg: #5d8b7b;
+      --primary: #e0c37a;
+      --btn-bg: #2b2b30;
       --topup: #84d0b1;
-      --topup-bg: rgba(132, 208, 177, 0.16);
-      --bg: #131917;
-      --card: #1c2522;
-      --input-bg: #232e2a;
-      --soft: #263530;
-      --track: #25312d;
-      --text: #edf4f1;
-      --muted: #93aba2;
+      --topup-bg: rgba(132, 208, 177, 0.13);
+      --bg: #0c0c0e;
+      --card: rgba(30, 30, 34, 0.78);
+      --input-bg: rgba(38, 38, 43, 0.85);
+      --soft: rgba(255, 255, 255, 0.08);
+      --track: rgba(255, 255, 255, 0.09);
+      --text: #f3f3f5;
+      --muted: #8b8c94;
       --ok: #84d0b1;
       --warn: #e2958e;
-      --warn-bg: rgba(226, 149, 142, 0.16);
-      --today-bg: rgba(235, 198, 130, 0.18);
-      --today-text: #ebd094;
-      --border: #2a3733;
-      --hero-grad: linear-gradient(135deg, #2d463e 0%, #41655a 100%);
-      --shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
-      --menu-shadow: 0 12px 30px rgba(0, 0, 0, 0.48);
+      --warn-bg: rgba(226, 149, 142, 0.14);
+      --today-bg: rgba(224, 195, 122, 0.16);
+      --today-text: #e6cb86;
+      --border: rgba(255, 255, 255, 0.08);
+      --hero-grad: linear-gradient(145deg, rgba(46, 46, 52, 0.88) 0%, rgba(26, 26, 30, 0.94) 100%);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      --menu-shadow: 0 14px 36px rgba(0, 0, 0, 0.78);
+    }
+
+    body.dark {
+      background-color: #0c0c0e;
+      background-image:
+        radial-gradient(circle at 18% 8%, rgba(224, 195, 122, 0.06) 0%, transparent 42%),
+        radial-gradient(circle at 86% 28%, rgba(255, 255, 255, 0.04) 0%, transparent 45%);
+      background-attachment: fixed;
+    }
+
+    body.dark .card,
+    body.dark .kpi,
+    body.dark .acc-card,
+    body.dark .summary-card,
+    body.dark .modal-sheet,
+    body.dark .menu-dropdown,
+    body.dark .bio-lock-card {
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.075);
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    body.dark .hero {
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    }
+
+    body.dark .btn,
+    body.dark .btn-primary,
+    body.dark .tab.active,
+    body.dark .subtab.active {
+      border: 1px solid rgba(224, 195, 122, 0.28);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -2461,7 +2496,7 @@
       const btn = document.getElementById('themeToggleBtn');
       if (btn) btn.textContent = isDark ? '☀️' : '🌙';
       const meta = document.getElementById('metaThemeColor');
-      if (meta) meta.setAttribute('content', isDark ? '#131917' : '#9d6f85');
+      if (meta) meta.setAttribute('content', isDark ? '#0c0c0e' : '#9d6f85');
     }
 
     function initTheme() {
@@ -6195,11 +6230,15 @@
 
 
     function renderHome() {
-      // 1. На руках (верхняя панель Трат)
+      // 1. На руках (верхняя панель Трат, без сетки дней)
       const expHeroSrc = document.getElementById('expHero');
       const homeExpHero = document.getElementById('homeExpHero');
       if (expHeroSrc && homeExpHero && expData && !expData.error) {
         homeExpHero.innerHTML = expHeroSrc.innerHTML;
+        const gridEl = homeExpHero.querySelector('.hero-days');
+        const hintEl = homeExpHero.querySelector('.hero-day-hint');
+        if (gridEl) gridEl.remove();
+        if (hintEl) hintEl.remove();
       }
 
       // 2. Пассивный доход (в стиле .hero, с полоской цели, без кнопок)
