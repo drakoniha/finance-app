@@ -1064,6 +1064,32 @@
     .pos-right { text-align: right; flex-shrink: 0; }
     .pos-val { font-size: 14px; font-weight: 700; color: var(--text); }
     .pos-qty { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .pos-pnl { font-size: 11.5px; font-weight: 600; margin-top: 2px; white-space: nowrap; }
+    .pos-pnl.pos { color: var(--topup); }
+    .pos-pnl.neg { color: #ef5350; }
+    .acc-sum-col { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+    .pnl-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      line-height: 1.3;
+    }
+    .pnl-pill.pos { background: rgba(52, 199, 142, 0.16); color: var(--topup); }
+    .pnl-pill.neg { background: rgba(239, 83, 80, 0.16); color: #ef5350; }
+    .hero-pnl {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .hero-pnl.pos { background: rgba(52, 199, 142, 0.24); color: #9cf5ce; }
+    .hero-pnl.neg { background: rgba(239, 83, 80, 0.28); color: #ffb4b2; }
 
     .rebal-tag {
       display: inline-block;
@@ -1666,6 +1692,7 @@
           <div class="hero-val" id="portTotal">—</div>
           <div class="day-pill" id="portCountBadge">—</div>
         </div>
+        <div class="hero-pnl hidden" id="portPnlPill"></div>
         <div class="hero-sub" id="portPricesInfo">Загружаю данные…</div>
         <div class="inv-toolbar">
           <button class="inv-hero-btn" onclick="openInvOpModal('portfolio')">+ Операция</button>
@@ -1749,6 +1776,7 @@
           <div class="hero-val" id="expPortTotal">—</div>
           <div class="day-pill" id="expPortCountBadge">—</div>
         </div>
+        <div class="hero-pnl hidden" id="expPortPnlPill"></div>
         <div class="hero-sub" id="expPortPricesInfo">Загружаю данные…</div>
         <div class="inv-toolbar">
           <button class="inv-hero-btn" onclick="openInvOpModal('experiment')">+ Операция</button>
@@ -4628,6 +4656,15 @@
       if (!portData) return;
       document.getElementById('portTotal').textContent = portData.total || '—';
       document.getElementById('portCountBadge').textContent = `${portData.positionsCount || 0} поз.`;
+      const portPnlEl = document.getElementById('portPnlPill');
+      if (portPnlEl) {
+        if (portData.hasPnl && portData.pnlText) {
+          portPnlEl.textContent = `${portData.pnlText} · ${portData.pnlPctText}`;
+          portPnlEl.className = `hero-pnl ${portData.pnlNum >= 0 ? 'pos' : 'neg'}`;
+        } else {
+          portPnlEl.className = 'hero-pnl hidden';
+        }
+      }
       document.getElementById('portPricesInfo').textContent = portData.lastPricesAt
         ? `Цены обновлены: ${portData.lastPricesAt}`
         : 'Нажми «↻ Цены», чтобы обновить котировки с MOEX';
@@ -4672,10 +4709,14 @@
               </div>
               <div class="pos-right">
                 <div class="pos-val">${escapeHtml(it.value)}</div>
-                <div class="pos-qty">${it.qty} шт.</div>
+                ${it.hasPnl && it.pnlText ? `<div class="pos-pnl ${it.pnlNum >= 0 ? 'pos' : 'neg'}">${escapeHtml(it.pnlText)} · ${escapeHtml(it.pnlPctText)}</div>` : ''}
+                <div class="pos-qty">${it.qty} шт.${it.hasPnl && it.avgPrice ? ' · ср. ' + escapeHtml(it.avgPrice) : ''}</div>
               </div>
             </div>
           `).join('');
+          const accPnlHtml = acc.hasPnl && acc.pnlText
+            ? `<div class="pnl-pill ${acc.pnlNum >= 0 ? 'pos' : 'neg'}">${escapeHtml(acc.pnlText)} · ${escapeHtml(acc.pnlPctText)}</div>`
+            : '';
           return `
             <div class="acc-card">
               <div class="acc-head" onclick="toggleAcc(${idx})">
@@ -4684,7 +4725,10 @@
                   <div class="acc-meta">${acc.count} поз. · ${acc.share}% портфеля</div>
                 </div>
                 <div class="acc-right">
-                  <div class="acc-sum">${escapeHtml(acc.total)}</div>
+                  <div class="acc-sum-col">
+                    <div class="acc-sum">${escapeHtml(acc.total)}</div>
+                    ${accPnlHtml}
+                  </div>
                   <span class="acc-arrow ${isOpen ? 'open' : ''}" id="accArrow_${idx}">▼</span>
                 </div>
               </div>
@@ -4733,6 +4777,15 @@
       if (!expPortData) return;
       document.getElementById('expPortTotal').textContent = expPortData.total || '—';
       document.getElementById('expPortCountBadge').textContent = `${expPortData.positionsCount || 0} поз.`;
+      const expPnlEl = document.getElementById('expPortPnlPill');
+      if (expPnlEl) {
+        if (expPortData.hasPnl && expPortData.pnlText) {
+          expPnlEl.textContent = `${expPortData.pnlText} · ${expPortData.pnlPctText}`;
+          expPnlEl.className = `hero-pnl ${expPortData.pnlNum >= 0 ? 'pos' : 'neg'}`;
+        } else {
+          expPnlEl.className = 'hero-pnl hidden';
+        }
+      }
       document.getElementById('expPortPricesInfo').textContent = expPortData.lastPricesAt
         ? `Цены обновлены: ${expPortData.lastPricesAt}`
         : 'Нажми «↻ Цены», чтобы обновить котировки с MOEX';
@@ -4758,7 +4811,8 @@
             </div>
             <div class="pos-right">
               <div class="pos-val">${escapeHtml(it.value)}</div>
-              <div class="pos-qty">${it.qty} шт.</div>
+              ${it.hasPnl && it.pnlText ? `<div class="pos-pnl ${it.pnlNum >= 0 ? 'pos' : 'neg'}">${escapeHtml(it.pnlText)} · ${escapeHtml(it.pnlPctText)}</div>` : ''}
+              <div class="pos-qty">${it.qty} шт.${it.hasPnl && it.avgPrice ? ' · ср. ' + escapeHtml(it.avgPrice) : ''}</div>
             </div>
           </div>`).join('')
         : '<div class="debt-sub">Нет открытых позиций</div>';
