@@ -1505,6 +1505,11 @@
         </div>
       </div>
 
+      <div class="card" id="passiveCard">
+        <div class="card-title">☀️ Пассивный доход</div>
+        <div id="passiveBox"><div class="loading">Загрузка…</div></div>
+      </div>
+
       <div class="card" id="netWorthCard">
         <div class="card-title">📈 Выход в плюс (Чистый капитал)</div>
         <div id="netWorthBox"><div class="loading">Загрузка…</div></div>
@@ -1518,11 +1523,6 @@
       <div class="card" id="rubleSplitCard">
         <div class="card-title">🥧 Куда уходят каждые 100 ₽ дохода</div>
         <div id="rubleSplitBox"><div class="loading">Загрузка…</div></div>
-      </div>
-
-      <div class="card" id="passiveCard">
-        <div class="card-title">☀️ Пассивный доход</div>
-        <div id="passiveBox"><div class="loading">Загрузка…</div></div>
       </div>
 
       <div class="card">
@@ -1853,6 +1853,20 @@
           <div class="toast" id="expPlanToast" style="margin-top:0; margin-bottom:6px;"></div>
           <div id="expPlanList"><div class="loading">Загрузка…</div></div>
         </div>
+      </div>
+    </div>
+
+    <!-- МОДАЛКА: ОБНОВИТЬ СПРАВОЧНУЮ СУММУ ПОЗИЦИИ -->
+    <div id="manualPosModal" class="modal-backdrop hidden" onclick="if(event.target.id==='manualPosModal') closeManualPosModal()">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <div class="modal-title" id="manualPosTitle">✎ Обновить сумму</div>
+          <button class="action-btn del-btn" onclick="closeManualPosModal()">✕</button>
+        </div>
+        <label class="field-lbl" for="manualPosInput">Текущая стоимость (₽)</label>
+        <input class="input" id="manualPosInput" type="number" inputmode="decimal" step="0.01" placeholder="0" style="margin-bottom:12px;">
+        <button class="btn" id="btnSaveManualPos" onclick="saveManualPosPrice()">Сохранить</button>
+        <div class="toast" id="manualPosToast"></div>
       </div>
     </div>
 
@@ -2676,6 +2690,52 @@
         toast.textContent = '✓ Сохранено';
       }
       setTimeout(closeMacroModal, 500);
+    }
+
+    let manualPosEditRow = null;
+
+    function openManualPosModal(row, name, curPrice) {
+      manualPosEditRow = row;
+      document.getElementById('manualPosTitle').textContent = `✎ ${name}`;
+      const inp = document.getElementById('manualPosInput');
+      inp.value = curPrice || '';
+      document.getElementById('manualPosToast').textContent = '';
+      document.getElementById('btnSaveManualPos').disabled = false;
+      document.getElementById('manualPosModal').classList.remove('hidden');
+      setTimeout(() => { inp.focus(); inp.select(); }, 80);
+    }
+
+    function closeManualPosModal() {
+      document.getElementById('manualPosModal').classList.add('hidden');
+      manualPosEditRow = null;
+    }
+
+    async function saveManualPosPrice() {
+      if (!manualPosEditRow) return;
+      const val = document.getElementById('manualPosInput').value;
+      const num = Number(String(val).replace(',', '.'));
+      const toast = document.getElementById('manualPosToast');
+      const btn = document.getElementById('btnSaveManualPos');
+      if (isNaN(num) || num < 0 || val === '') {
+        toast.className = 'toast err';
+        toast.textContent = 'Введи корректную сумму';
+        return;
+      }
+      btn.disabled = true;
+      toast.className = 'toast';
+      toast.textContent = 'Сохраняю…';
+      try {
+        const res = await apiCall({ action: 'invsetprice', row: manualPosEditRow, price: num });
+        portData = res;
+        renderPortfolio();
+        saveInvCache();
+        toast.textContent = '✓ Обновлено';
+        setTimeout(closeManualPosModal, 450);
+      } catch (err) {
+        toast.className = 'toast err';
+        toast.textContent = 'Ошибка: ' + err.message;
+        btn.disabled = false;
+      }
     }
 
     function triggerMacroWebhook(url) {
@@ -3523,9 +3583,14 @@
         box.innerHTML = '<div class="debt-sub">Загружаю данные…</div>';
         return;
       }
-      const amortRow = passiveData.amortNum > 0
-        ? `<div class="summary-row"><span class="summary-lbl">Амортизация / погашения (возврат тела)</span><span class="summary-val">${escapeHtml(passiveData.amortTotal)}</span></div>`
-        : '';
+      const savIntNum = parseAmountText(passiveData.savInterest);
+      const ccIntNum = (typeof passiveData.ccInterestNum === 'number')
+        ? passiveData.ccInterestNum
+        : parseAmountText(passiveData.ccInterest);
+      const depositsSum = Math.round((savIntNum + ccIntNum) * 100) / 100;
+      const depParts = depositsSum.toFixed(2).split('.');
+      const depositsText = depParts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ',' + depParts[1] + ' ₽';
+
       box.innerHTML = `
         <div class="piggy-top" style="margin-bottom:10px;">
           <div class="piggy-bal">${escapeHtml(passiveData.total)}</div>
@@ -3533,25 +3598,12 @@
         </div>
         <div class="summary-grid">
           <div class="summary-row">
-            <span class="summary-lbl">Проценты по копилкам (13%)</span>
-            <span class="summary-val pos">+${escapeHtml(passiveData.savInterest)}</span>
-          </div>
-          <div class="summary-row">
-            <span class="summary-lbl">Проценты с кредиток (13%)</span>
-            <span class="summary-val pos">+${escapeHtml(passiveData.ccInterest || '0,00 ₽')}</span>
+            <span class="summary-lbl">Проценты по вкладам</span>
+            <span class="summary-val pos">+${depositsText}</span>
           </div>
           <div class="summary-row">
             <span class="summary-lbl">Купоны и дивиденды (факт)</span>
             <span class="summary-val pos">+${escapeHtml(passiveData.couponsTotal)}</span>
-          </div>
-          <div class="summary-row">
-            <span class="summary-lbl">В т.ч. Портфели / Эксперимент</span>
-            <span class="summary-val">${escapeHtml(passiveData.portCoupons)} / ${escapeHtml(passiveData.expCoupons)}</span>
-          </div>
-          ${amortRow}
-          <div class="summary-row">
-            <span class="summary-lbl">Сейчас капает в день (13% + купоны)</span>
-            <span class="summary-val">${escapeHtml(passiveData.savDaily)} + ${escapeHtml(passiveData.invDaily)}</span>
           </div>
         </div>
         ${renderPassiveGoalHtml(passiveData.perMonthNum)}
@@ -4708,7 +4760,10 @@
                 <div class="pos-sub">${renderTickerLinkHtml(it.ticker, it.assetClass)} · ${escapeHtml(it.assetClass)} · ${escapeHtml(it.price)}${it.nkdNum > 0 ? ' + НКД ' + escapeHtml(it.nkd) : ''}</div>
               </div>
               <div class="pos-right">
-                <div class="pos-val">${escapeHtml(it.value)}</div>
+                <div style="display:flex; align-items:center; justify-content:flex-end; gap:6px;">
+                  <div class="pos-val">${escapeHtml(it.value)}</div>
+                  ${it.isManualPrice ? `<button type="button" class="action-btn" style="padding:2px 6px; font-size:11.5px;" onclick="openManualPosModal(${it.row}, '${String(it.name || '').replace(/'/g, "\\'")}', ${Number(it.priceNum) || 0})" title="Обновить сумму">✎</button>` : ''}
+                </div>
                 ${it.hasPnl && it.pnlText ? `<div class="pos-pnl ${it.pnlNum >= 0 ? 'pos' : 'neg'}">${escapeHtml(it.pnlText)} · ${escapeHtml(it.pnlPctText)}</div>` : ''}
                 <div class="pos-qty">${it.qty} шт.${it.hasPnl && it.avgPrice ? ' · ср. ' + escapeHtml(it.avgPrice) : ''}</div>
               </div>
