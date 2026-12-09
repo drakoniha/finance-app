@@ -1810,7 +1810,7 @@
 
     <!-- МОДАЛКА: КАЛЕНДАРЬ ИНВЕСТОРА (ПО ДНЯМ) -->
     <div id="investorCalModal" class="modal-backdrop hidden" onclick="if(event.target.id==='investorCalModal') closeInvestorCalendarModal()">
-      <div class="modal-sheet" style="max-height:90vh; display:flex; flex-direction:column;">
+      <div class="modal-sheet" style="height:84vh; max-height:84vh; display:flex; flex-direction:column;">
         <div class="modal-head" style="flex-shrink:0;">
           <div style="display:flex; align-items:center; gap:10px;">
             <button class="action-btn" onclick="closeInvestorCalendarModal()" title="Назад" style="font-size:16px;">‹</button>
@@ -1824,13 +1824,13 @@
           <button type="button" class="action-btn" onclick="shiftInvestorCalMonth(1)" style="width:34px; height:34px; font-size:16px;">›</button>
         </div>
         <div id="invCalMonthSummary" style="font-size:12px; color:var(--muted); text-align:center; margin-bottom:10px; flex-shrink:0;"></div>
-        <div style="overflow-y:auto; flex:1; padding-right:2px;">
+        <div style="flex-shrink:0;">
           <div style="display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; text-align:center; font-size:11px; font-weight:700; color:var(--muted); margin-bottom:6px;">
             <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
           </div>
           <div id="invCalGrid" style="display:grid; grid-template-columns:repeat(7, 1fr); gap:4px;"></div>
-          <div id="invCalDayDetails" style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);"></div>
         </div>
+        <div id="invCalDayDetails" style="flex:1; overflow-y:auto; margin-top:12px; padding-top:10px; padding-right:2px; border-top:1px solid var(--border); min-height:0;"></div>
       </div>
     </div>
 
