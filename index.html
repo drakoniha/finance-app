@@ -1713,7 +1713,10 @@
           </div>
         </div>
         <div class="card">
-          <div class="card-title">📅 Выплаты по месяцам</div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+            <div class="card-title" style="margin-bottom:0;">📅 Выплаты по месяцам</div>
+            <button type="button" class="calm-pill" onclick="openInvestorCalendarModal()" style="margin-top:0; cursor:pointer; border:1px solid rgba(92,115,184,0.45); background:rgba(92,115,184,0.14); color:var(--text);">🗓️ Календарь инвестора ›</button>
+          </div>
           <div id="portCalList"><div class="loading">Загрузка…</div></div>
         </div>
       </div>
@@ -1801,6 +1804,32 @@
           <div class="card-title">📝 План покупок по месяцам</div>
           <div class="toast" id="expPlanToast" style="margin-top:0; margin-bottom:6px;"></div>
           <div id="expPlanList"><div class="loading">Загрузка…</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- МОДАЛКА: КАЛЕНДАРЬ ИНВЕСТОРА (ПО ДНЯМ) -->
+    <div id="investorCalModal" class="modal-backdrop hidden" onclick="if(event.target.id==='investorCalModal') closeInvestorCalendarModal()">
+      <div class="modal-sheet" style="max-height:90vh; display:flex; flex-direction:column;">
+        <div class="modal-head" style="flex-shrink:0;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <button class="action-btn" onclick="closeInvestorCalendarModal()" title="Назад" style="font-size:16px;">‹</button>
+            <div class="modal-title" style="margin:0;">🗓️ Календарь инвестора</div>
+          </div>
+          <button class="action-btn del-btn" onclick="closeInvestorCalendarModal()">✕</button>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; flex-shrink:0;">
+          <button type="button" class="action-btn" onclick="shiftInvestorCalMonth(-1)" style="width:34px; height:34px; font-size:16px;">‹</button>
+          <select id="invCalMonthSel" class="full-select" style="margin:0; flex:1; text-align:center; font-weight:700; padding:7px 10px;" onchange="onInvestorCalMonthSelect()"></select>
+          <button type="button" class="action-btn" onclick="shiftInvestorCalMonth(1)" style="width:34px; height:34px; font-size:16px;">›</button>
+        </div>
+        <div id="invCalMonthSummary" style="font-size:12px; color:var(--muted); text-align:center; margin-bottom:10px; flex-shrink:0;"></div>
+        <div style="overflow-y:auto; flex:1; padding-right:2px;">
+          <div style="display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; text-align:center; font-size:11px; font-weight:700; color:var(--muted); margin-bottom:6px;">
+            <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
+          </div>
+          <div id="invCalGrid" style="display:grid; grid-template-columns:repeat(7, 1fr); gap:4px;"></div>
+          <div id="invCalDayDetails" style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);"></div>
         </div>
       </div>
     </div>
@@ -4648,6 +4677,176 @@
 
     // === МОДАЛКИ ОПЕРАЦИЙ И ПЕРЕВОДОВ ===
 
+
+
+    // === КАЛЕНДАРЬ ИНВЕСТОРА (ПО ДНЯМ ДО 2029) ===
+    let invCalYear = 2026;
+    let invCalMonth = 11; // 0-indexed (11 = Декабрь)
+    let invCalSelectedYmd = '';
+
+    function getInvestorCalMap() {
+      const list = (portData && portData.dailyCalendar) ? portData.dailyCalendar : [];
+      const map = {};
+      list.forEach(ev => {
+        if (!ev || !ev.dateYmd) return;
+        if (!map[ev.dateYmd]) map[ev.dateYmd] = [];
+        map[ev.dateYmd].push(ev);
+      });
+      return map;
+    }
+
+    function openInvestorCalendarModal() {
+      const now = new Date();
+      invCalYear = Math.min(2029, Math.max(2026, now.getFullYear()));
+      invCalMonth = now.getFullYear() === invCalYear ? now.getMonth() : 0;
+      if (invCalYear === 2026 && invCalMonth < 10) invCalMonth = 11;
+
+      const sel = document.getElementById('invCalMonthSel');
+      let opts = '';
+      for (let y = 2026; y <= 2029; y++) {
+        const startM = (y === 2026) ? 9 : 0; // с Окт 2026 по Дек 2029
+        for (let m = startM; m < 12; m++) {
+          const val = `${y}-${String(m + 1).padStart(2, '0')}`;
+          opts += `<option value="${val}">${SPLIT_RU_MONTHS[m]} ${y}</option>`;
+        }
+      }
+      sel.innerHTML = opts;
+      const curVal = `${invCalYear}-${String(invCalMonth + 1).padStart(2, '0')}`;
+      if (sel.querySelector(`option[value="${curVal}"]`)) sel.value = curVal;
+
+      invCalSelectedYmd = '';
+      document.getElementById('investorCalModal').classList.remove('hidden');
+      renderInvestorCalGrid();
+    }
+
+    function closeInvestorCalendarModal() {
+      document.getElementById('investorCalModal').classList.add('hidden');
+    }
+
+    function onInvestorCalMonthSelect() {
+      const val = document.getElementById('invCalMonthSel').value;
+      const parts = val.split('-');
+      if (parts.length === 2) {
+        invCalYear = Number(parts[0]);
+        invCalMonth = Number(parts[1]) - 1;
+        invCalSelectedYmd = '';
+        renderInvestorCalGrid();
+      }
+    }
+
+    function shiftInvestorCalMonth(delta) {
+      let m = invCalMonth + delta;
+      let y = invCalYear;
+      if (m < 0) { m = 11; y -= 1; }
+      if (m > 11) { m = 0; y += 1; }
+      if (y < 2026 || (y === 2026 && m < 9)) return;
+      if (y > 2029) return;
+      invCalYear = y;
+      invCalMonth = m;
+      const val = `${y}-${String(m + 1).padStart(2, '0')}`;
+      const sel = document.getElementById('invCalMonthSel');
+      if (sel) sel.value = val;
+      invCalSelectedYmd = '';
+      renderInvestorCalGrid();
+    }
+
+    function selectInvestorCalDay(ymd) {
+      invCalSelectedYmd = ymd;
+      renderInvestorCalGrid();
+    }
+
+    function renderInvestorCalGrid() {
+      const map = getInvestorCalMap();
+      const daysInMonth = new Date(invCalYear, invCalMonth + 1, 0).getDate();
+      const firstWeekday = (new Date(invCalYear, invCalMonth, 1).getDay() + 6) % 7; // 0 = Пн, 6 = Вс
+      const monthPrefix = `${invCalYear}-${String(invCalMonth + 1).padStart(2, '0')}-`;
+
+      const now = new Date();
+      const todayYmd = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+      let monthTotal = 0;
+      let monthCount = 0;
+      let firstEventYmd = '';
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ymd = monthPrefix + String(d).padStart(2, '0');
+        const evs = map[ymd] || [];
+        if (evs.length) {
+          if (!firstEventYmd) firstEventYmd = ymd;
+          monthCount += evs.length;
+          evs.forEach(e => { monthTotal += (Number(e.amountNum) || 0); });
+        }
+      }
+
+      if (!invCalSelectedYmd || !invCalSelectedYmd.startsWith(monthPrefix)) {
+        if (todayYmd.startsWith(monthPrefix) && (map[todayYmd] || []).length) {
+          invCalSelectedYmd = todayYmd;
+        } else {
+          invCalSelectedYmd = firstEventYmd || (monthPrefix + '01');
+        }
+      }
+
+      document.getElementById('invCalMonthSummary').textContent = monthCount > 0
+        ? `Выплат в месяце: ${monthCount} · Итого: ${formatRubClient(monthTotal)}`
+        : 'В этом месяце выплат нет';
+
+      let gridHtml = '';
+      for (let i = 0; i < firstWeekday; i++) {
+        gridHtml += `<div style="min-height:46px;"></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ymd = monthPrefix + String(d).padStart(2, '0');
+        const evs = map[ymd] || [];
+        const daySum = evs.reduce((s, e) => s + (Number(e.amountNum) || 0), 0);
+        const allPaid = evs.length > 0 && evs.every(e => e.paid);
+        const isSelected = ymd === invCalSelectedYmd;
+        const isToday = ymd === todayYmd;
+
+        let bg = 'var(--card-soft)';
+        let border = isSelected ? '2px solid var(--accent)' : (isToday ? '1px solid rgba(255,255,255,0.35)' : '1px solid transparent');
+        let amtColor = 'var(--muted)';
+        if (evs.length > 0) {
+          bg = allPaid ? 'rgba(56, 178, 107, 0.18)' : 'rgba(92, 115, 184, 0.22)';
+          amtColor = allPaid ? 'var(--topup)' : '#8fa8ff';
+        }
+
+        const shortAmt = daySum >= 1000
+          ? (Math.round(daySum / 100) / 10).toString().replace('.', ',') + 'к'
+          : (daySum > 0 ? Math.round(daySum) + '₽' : '');
+
+        gridHtml += `
+          <button type="button" onclick="selectInvestorCalDay('${ymd}')" style="min-height:46px; padding:4px 2px; border-radius:10px; background:${bg}; border:${border}; color:var(--text); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; cursor:pointer;">
+            <span style="font-size:12.5px; font-weight:${evs.length ? '700' : '500'}; line-height:1;">${d}</span>
+            ${evs.length ? `<span style="font-size:9.5px; font-weight:700; color:${amtColor}; line-height:1;">${shortAmt}</span>` : '<span style="font-size:9px; opacity:0;">·</span>'}
+          </button>`;
+      }
+      document.getElementById('invCalGrid').innerHTML = gridHtml;
+
+      const selEvs = map[invCalSelectedYmd] || [];
+      const parts = invCalSelectedYmd.split('-');
+      const selTitle = parts.length === 3 ? `${parts[2]}.${parts[1]}.${parts[0]}` : invCalSelectedYmd;
+      const detailsEl = document.getElementById('invCalDayDetails');
+      if (!selEvs.length) {
+        detailsEl.innerHTML = `<div style="font-size:12.5px; color:var(--muted); text-align:center; padding:6px 0;">${selTitle} — выплат не запланировано</div>`;
+        return;
+      }
+      const selSum = selEvs.reduce((s, e) => s + (Number(e.amountNum) || 0), 0);
+      detailsEl.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span style="font-size:13px; font-weight:700;">${selTitle} · ${selEvs.length} ${selEvs.length === 1 ? 'выплата' : (selEvs.length < 5 ? 'выплаты' : 'выплат')}</span>
+          <span style="font-size:13.5px; font-weight:700; color:var(--topup);">+${formatRubClient(selSum)}</span>
+        </div>
+        ${selEvs.map(ev => `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:10px; background:var(--card-soft); margin-bottom:6px;">
+            <div style="min-width:0; flex:1;">
+              <div style="font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(ev.name)}</div>
+              <div style="font-size:11px; color:var(--muted);">${escapeHtml(ev.account)} · ${escapeHtml(ev.type)}${ev.paid ? ' · <span style="color:var(--topup);">✓ получено</span>' : ''}</div>
+            </div>
+            <div style="font-size:13.5px; font-weight:700; color:${ev.paid ? 'var(--topup)' : 'var(--text)'}; white-space:nowrap;">+${escapeHtml(ev.amount)}</div>
+          </div>
+        `).join('')}
+      `;
+    }
 
     // === ГРАФИК ПЛАТЕЖЕЙ СПЛИТ ===
     const SPLIT_RU_MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
