@@ -1733,8 +1733,7 @@
         <button class="menu-item" id="navAnal" onclick="switchScreen('anal')">📊 Аналитика</button>
         <button class="menu-item" id="navSav" onclick="switchScreen('sav')">🏦 Копилка</button>
         <button class="menu-item" id="navDebt" onclick="switchScreen('debt')">💳 Кредиты</button>
-        <button class="menu-item" id="navPort" onclick="switchScreen('port')">📈 Портфели</button>
-        <button class="menu-item" id="navExpPort" onclick="switchScreen('expport')">🧪 Эксперимент</button>
+        <button class="menu-item" id="navInvest" onclick="switchScreen('invest')">📈 Инвестиции</button>
         <button class="menu-item" id="navSettings" onclick="openSettingsModal()">⚙️ Настройки</button>
       </div>
     </div>
@@ -1746,7 +1745,7 @@
       </div>
 
       <div class="hero home-clickable" id="homePassiveCard" onclick="switchScreen('anal')">
-        <div class="hero-label">☀️ Пассивный доход</div>
+        <div class="hero-label">Пассивный доход</div>
         <div id="homePassiveBox"><div class="hero-val">—</div></div>
       </div>
 
@@ -1754,29 +1753,18 @@
         <div class="hero-label">Баланс копилок на сегодня</div>
         <div class="hero-top">
           <div class="hero-val" id="homeSavTotal">—</div>
-          <div class="day-pill" id="homeSavDateBadge">—</div>
         </div>
         <div class="hero-sub" id="homeSavSub">Загрузка…</div>
       </div>
 
-      <div class="hero home-clickable" id="homePortHero" onclick="switchScreen('port')">
-        <div class="hero-label">Общий капитал портфелей</div>
+      <div class="hero home-clickable" id="homeInvestHero" onclick="switchScreen('invest')">
+        <div class="hero-label">Инвестиции</div>
         <div class="hero-top">
-          <div class="hero-val" id="homePortTotal">—</div>
-          <div class="day-pill" id="homePortCountBadge">—</div>
+          <div class="hero-val" id="homeInvestTotal">—</div>
+          <div class="day-pill" id="homeInvestCountBadge">—</div>
         </div>
-        <div class="hero-pnl hidden" id="homePortPnlPill"></div>
-        <div class="hero-sub" id="homePortSub">Загружаю данные…</div>
-      </div>
-
-      <div class="hero home-clickable" id="homeExpPortHero" onclick="switchScreen('expport')">
-        <div class="hero-label">Экспериментальный портфель (ИИС-3)</div>
-        <div class="hero-top">
-          <div class="hero-val" id="homeExpPortTotal">—</div>
-          <div class="day-pill" id="homeExpPortCountBadge">—</div>
-        </div>
-        <div class="hero-pnl hidden" id="homeExpPortPnlPill"></div>
-        <div class="hero-sub" id="homeExpPortSub">Загружаю данные…</div>
+        <div class="hero-pnl hidden" id="homeInvestPnlPill"></div>
+        <div class="hero-sub" id="homeInvestSub">Загружаю данные…</div>
       </div>
     </div>
 
@@ -2137,8 +2125,14 @@
       </div>
     </div>
 
-    <!-- ЭКРАН 6: ПОРТФЕЛИ -->
-    <div id="screenPort" class="screen hidden">
+    <!-- ЭКРАН 6: ИНВЕСТИЦИИ (ОСНОВНОЙ + ЭКСПЕРИМЕНТ) -->
+    <div id="screenInvest" class="screen hidden">
+      <div class="seg" style="margin-bottom: 12px;">
+        <button type="button" class="seg-btn active" id="invMainTabBtn" onclick="switchInvestSubTab('main')">📈 Основной</button>
+        <button type="button" class="seg-btn" id="invExpTabBtn" onclick="switchInvestSubTab('exp')">🧪 Эксперимент</button>
+      </div>
+
+    <div id="screenPort">
       <div class="hero">
         <div class="hero-label">Общий капитал портфелей</div>
         <div class="hero-top">
@@ -2222,7 +2216,7 @@
     </div>
 
     <!-- ЭКРАН 7: ЭКСПЕРИМЕНТ -->
-    <div id="screenExpPort" class="screen hidden">
+    <div id="screenExpPort" class="hidden">
       <div class="hero">
         <div class="hero-label">Экспериментальный портфель (ИИС-3)</div>
         <div class="hero-top">
@@ -2307,6 +2301,8 @@
           <div id="expPlanList"><div class="loading">Загрузка…</div></div>
         </div>
       </div>
+    </div>
+
     </div>
 
     <!-- МОДАЛКА: ОБНОВИТЬ СПРАВОЧНУЮ СУММУ ПОЗИЦИИ -->
@@ -5168,18 +5164,38 @@
     let activeInvScope = 'portfolio';
     let openPortAccounts = {};
 
-    SCREEN_TITLES.port = '📈 Портфели';
-    SCREEN_TITLES.expport = '🧪 Эксперимент';
+    SCREEN_TITLES.invest = '📈 Инвестиции';
+    let currentInvestSubTab = 'main';
+
+    function switchInvestSubTab(sub) {
+      currentInvestSubTab = (sub === 'exp') ? 'exp' : 'main';
+      try { sessionStorage.setItem('fin_invest_subtab', currentInvestSubTab); } catch (e) {}
+      const mainEl = document.getElementById('screenPort');
+      const expEl = document.getElementById('screenExpPort');
+      const mainBtn = document.getElementById('invMainTabBtn');
+      const expBtn = document.getElementById('invExpTabBtn');
+      if (mainEl) mainEl.classList.toggle('hidden', currentInvestSubTab !== 'main');
+      if (expEl) expEl.classList.toggle('hidden', currentInvestSubTab !== 'exp');
+      if (mainBtn) mainBtn.classList.toggle('active', currentInvestSubTab === 'main');
+      if (expBtn) expBtn.classList.toggle('active', currentInvestSubTab === 'exp');
+      if (currentInvestSubTab === 'main' && !portData) loadPortfolio();
+      if (currentInvestSubTab === 'exp' && !expPortData) loadExperiment();
+    }
 
     let currentScreenName = 'home';
     const _origSwitchScreen = switchScreen;
     switchScreen = function(name) {
+      if (name === 'port') {
+        name = 'invest';
+        switchInvestSubTab('main');
+      } else if (name === 'expport') {
+        name = 'invest';
+        switchInvestSubTab('exp');
+      }
       currentScreenName = name;
       try { sessionStorage.setItem('fin_active_screen', name); } catch (e) {}
-      document.getElementById('screenPort').classList.toggle('hidden', name !== 'port');
-      document.getElementById('screenExpPort').classList.toggle('hidden', name !== 'expport');
-      document.getElementById('navPort').classList.toggle('active', name === 'port');
-      document.getElementById('navExpPort').classList.toggle('active', name === 'expport');
+      document.getElementById('screenInvest').classList.toggle('hidden', name !== 'invest');
+      document.getElementById('navInvest').classList.toggle('active', name === 'invest');
       _origSwitchScreen(name);
 
       if (name === 'home') {
@@ -5187,8 +5203,10 @@
         if (!portData) loadPortfolio();
         if (!expPortData) loadExperiment();
       }
-      if (name === 'port') loadPortfolio();
-      if (name === 'expport') loadExperiment();
+      if (name === 'invest') {
+        if (!portData || currentInvestSubTab === 'main') loadPortfolio();
+        if (!expPortData || currentInvestSubTab === 'exp') loadExperiment();
+      }
     };
 
     async function softRefreshAll() {
@@ -5199,12 +5217,10 @@
           distData ? distData.month : null,
           analData ? analData.selectedMonth : null
         );
-        if (currentScreenName === 'home') {
+        if (currentScreenName === 'home' || currentScreenName === 'invest') {
           await Promise.all([loadPortfolio(), loadExperiment()]);
           renderHome();
         }
-        if (currentScreenName === 'port') await loadPortfolio();
-        if (currentScreenName === 'expport') await loadExperiment();
       } finally {
         if (btn) btn.disabled = false;
       }
@@ -6673,59 +6689,53 @@
       // 3. Баланс копилок
       if (savData) {
         const st = document.getElementById('homeSavTotal');
-        const sd = document.getElementById('homeSavDateBadge');
         const ss = document.getElementById('homeSavSub');
-        const srcTotal = document.getElementById('savTotal');
-        const srcDate = document.getElementById('savDateBadge');
-        const srcSub = document.getElementById('savSub');
-        if (st && srcTotal) st.textContent = srcTotal.textContent;
-        if (sd && srcDate) sd.textContent = srcDate.textContent;
-        if (ss && srcSub) ss.textContent = srcSub.textContent;
-      }
-
-      // 4. Общий капитал портфелей
-      if (portData) {
-        const pt = document.getElementById('homePortTotal');
-        const pc = document.getElementById('homePortCountBadge');
-        const pp = document.getElementById('homePortPnlPill');
-        const ps = document.getElementById('homePortSub');
-        if (pt) pt.textContent = portData.total || '—';
-        if (pc) pc.textContent = `${portData.positionsCount || 0} поз.`;
-        if (pp) {
-          if (portData.hasPnl && portData.pnlText) {
-            pp.textContent = `${portData.pnlText} · ${portData.pnlPctText}`;
-            pp.className = `hero-pnl ${portData.pnlNum >= 0 ? 'pos' : 'neg'}`;
-          } else {
-            pp.className = 'hero-pnl hidden';
-          }
-        }
-        if (ps) {
-          ps.textContent = portData.lastPricesAt
-            ? `Цены обновлены: ${portData.lastPricesAt}`
-            : 'Нажми, чтобы открыть портфели';
+        if (st) st.textContent = savData.totalBalance || '0 ₽';
+        if (ss) {
+          const pBal = savData.pillow && savData.pillow.balance ? savData.pillow.balance : '0 ₽';
+          const fBal = savData.fund && savData.fund.balance ? savData.fund.balance : '0 ₽';
+          ss.textContent = `Подушка: ${pBal} · Фонд: ${fBal}`;
         }
       }
 
-      // 5. Экспериментальный портфель
-      if (expPortData) {
-        const et = document.getElementById('homeExpPortTotal');
-        const ec = document.getElementById('homeExpPortCountBadge');
-        const ep = document.getElementById('homeExpPortPnlPill');
-        const es = document.getElementById('homeExpPortSub');
-        if (et) et.textContent = expPortData.total || '—';
-        if (ec) ec.textContent = `${expPortData.positionsCount || 0} поз.`;
-        if (ep) {
-          if (expPortData.hasPnl && expPortData.pnlText) {
-            ep.textContent = `${expPortData.pnlText} · ${expPortData.pnlPctText}`;
-            ep.className = `hero-pnl ${expPortData.pnlNum >= 0 ? 'pos' : 'neg'}`;
+      // 4. Общий баланс Инвестиций (Основной + Эксперимент)
+      if (portData || expPortData) {
+        const it = document.getElementById('homeInvestTotal');
+        const ic = document.getElementById('homeInvestCountBadge');
+        const ip = document.getElementById('homeInvestPnlPill');
+        const is = document.getElementById('homeInvestSub');
+
+        const pVal = portData ? parseAmountText(portData.total) : 0;
+        const eVal = expPortData ? parseAmountText(expPortData.total) : 0;
+        const totalInv = pVal + eVal;
+        const hasCents =
+          (portData && portData.total && String(portData.total).includes(',')) ||
+          (expPortData && expPortData.total && String(expPortData.total).includes(','));
+
+        if (it) it.textContent = hasCents ? formatRubExactJs(totalInv) : formatRubJs(Math.round(totalInv));
+        const totalPos = (portData ? (portData.positionsCount || 0) : 0) + (expPortData ? (expPortData.positionsCount || 0) : 0);
+        if (ic) ic.textContent = `${totalPos} поз.`;
+
+        if (ip) {
+          const pPnl = (portData && portData.hasPnl && typeof portData.pnlNum === 'number') ? portData.pnlNum : 0;
+          const ePnl = (expPortData && expPortData.hasPnl && typeof expPortData.pnlNum === 'number') ? expPortData.pnlNum : 0;
+          const anyPnl = (portData && portData.hasPnl) || (expPortData && expPortData.hasPnl);
+          if (anyPnl) {
+            const sumPnl = pPnl + ePnl;
+            const sign = sumPnl >= 0 ? '+' : '';
+            const base = totalInv - sumPnl;
+            const pctStr = base > 0 ? `${Math.abs((sumPnl / base) * 100).toFixed(2).replace('.', ',')}%` : '';
+            ip.textContent = `${sign}${formatRubExactJs(sumPnl)}${pctStr ? ' · ' + pctStr : ''}`;
+            ip.className = `hero-pnl ${sumPnl >= 0 ? 'pos' : 'neg'}`;
           } else {
-            ep.className = 'hero-pnl hidden';
+            ip.className = 'hero-pnl hidden';
           }
         }
-        if (es) {
-          es.textContent = expPortData.lastPricesAt
-            ? `Цены обновлены: ${expPortData.lastPricesAt}`
-            : 'Нажми, чтобы открыть эксперимент';
+
+        if (is) {
+          const pStr = portData && portData.total ? portData.total : '—';
+          const eStr = expPortData && expPortData.total ? expPortData.total : '—';
+          is.textContent = `Основной: ${pStr} · Эксперимент: ${eStr}`;
         }
       }
     }
@@ -6745,6 +6755,8 @@
         if (pt === 'sum' || pt === 'pos' || pt === 'cal') switchPortTab(pt);
         const et = sessionStorage.getItem('fin_exp_tab');
         if (et === 'sum' || et === 'pos' || et === 'cal' || et === 'plan') switchExpTab(et);
+        const sub = sessionStorage.getItem('fin_invest_subtab');
+        if (sub === 'main' || sub === 'exp') switchInvestSubTab(sub);
         const sc = sessionStorage.getItem('fin_active_screen');
         if (sc && SCREEN_TITLES[sc] && sc !== 'home') {
           switchScreen(sc);
