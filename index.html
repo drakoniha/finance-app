@@ -5175,6 +5175,13 @@
                 <span>Платёж: ${escapeHtml(d.nextPay)}</span>
                 <span>Погашено: ${d.pct}% из ${escapeHtml(d.start)}</span>
               </div>
+              ${isSplit ? `
+                <div class="sync-row" style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);" onclick="event.stopPropagation()">
+                  <input type="number" inputmode="decimal" id="splitRemSyncInput" placeholder="Факт. остаток долга, ₽">
+                  <button type="button" class="small-btn" id="btnSyncSplitRem" onclick="event.stopPropagation(); submitSplitRemSync()">Сверить</button>
+                </div>
+                <div class="toast" id="splitRemSyncToast" style="margin-top:6px;"></div>
+              ` : ''}
             </div>
           `;
         };
@@ -5215,6 +5222,44 @@
       }
 
       renderAchievements();
+    }
+
+    async function submitSplitRemSync() {
+      const inp = document.getElementById('splitRemSyncInput');
+      const btn = document.getElementById('btnSyncSplitRem');
+      const toast = document.getElementById('splitRemSyncToast');
+      if (!inp) return;
+      const val = inp.value.trim();
+      if (val === '' || isNaN(Number(val)) || Number(val) < 0) {
+        if (toast) {
+          toast.className = 'toast err';
+          toast.textContent = 'Введи актуальный остаток долга';
+        }
+        return;
+      }
+      if (btn) btn.disabled = true;
+      if (toast) {
+        toast.className = 'toast';
+        toast.textContent = 'Обновляю таблицу…';
+      }
+      try {
+        debtsData = await apiCall({ action: 'splitrem', amount: val });
+        renderDebts();
+        renderAnalyticsSummary();
+        saveLocalCache();
+        const t2 = document.getElementById('splitRemSyncToast');
+        if (t2) {
+          t2.className = 'toast';
+          t2.textContent = '✓ Остаток долга по Сплиту обновлён';
+          setTimeout(() => { t2.textContent = ''; }, 2500);
+        }
+      } catch (err) {
+        if (toast) {
+          toast.className = 'toast err';
+          toast.textContent = 'Ошибка: ' + err.message;
+        }
+        if (btn) btn.disabled = false;
+      }
     }
 
     async function deleteDebtItem(rowNum, amtStr, nameStr, btn) {
