@@ -3801,8 +3801,7 @@
           <span>${expData.startShort ? 'Доступно с ' + expData.startShort : 'Доступно'}: ${expData.availNow}</span>
           <span>Потрачено: ${expData.spent}${expData.reservedSumNum > 0 ? ' · 🔒 ' + expData.reservedSum : ''}</span>
         </div>
-        ${paceLine}
-        ${renderDayGridHtml(expData.dayGrid)}`;
+        ${paceLine}`;
 
       renderReservations();
       const listEl = document.getElementById('recentList');
@@ -4567,32 +4566,45 @@
       const diffFormatted = (diffNum > 0 ? '+' : '') + formatRubJs(diffNum);
       const diffClass = diffNum >= 0 ? 'pos' : 'neg';
 
-      const cats = analData.categories || [];
-      const topCat = cats.length ? cats[0] : null;
-      const topCatText = topCat
-        ? `${topCat.emoji} ${escapeHtml(topCat.name)} (${topCat.amount} · ${topCat.share}%)`
-        : 'трат пока нет';
-      const topCatPlain = topCat
-        ? `${topCat.emoji} ${topCat.name} (${topCat.amount}, ${topCat.share}%)`
-        : 'трат пока нет';
-
+      const incomeText = analData.income || '—';
       const savText = savData && savData.totalBalance ? savData.totalBalance : '—';
       const debtText = debtsData && debtsData.totalRem
         ? `${debtsData.totalRem} (закрыто ${debtsData.totalPct}%)`
         : '—';
 
+      const pVal = portData ? parseAmountText(portData.total) : 0;
+      const eVal = expPortData ? parseAmountText(expPortData.total) : 0;
+      const invSum = pVal + eVal;
+      const invText = (portData || expPortData) ? formatRubJs(Math.round(invSum)) : '—';
+
+      const progressPct = (rubleSplitData && typeof rubleSplitData.life === 'number')
+        ? Math.max(0, 100 - rubleSplitData.life)
+        : null;
+
       document.getElementById('summaryGrid').innerHTML = `
+        ${analData.incomeNum > 0 ? `
+          <div class="summary-row">
+            <span class="summary-lbl">Доход по плану</span>
+            <span class="summary-val">${escapeHtml(incomeText)}</span>
+          </div>
+        ` : ''}
         <div class="summary-row">
           <span class="summary-lbl">Остаток бюджета</span>
           <span class="summary-val ${diffClass}">${diffFormatted}</span>
         </div>
-        <div class="summary-row">
-          <span class="summary-lbl">Топ категория</span>
-          <span class="summary-val">${topCatText}</span>
-        </div>
+        ${progressPct !== null ? `
+          <div class="summary-row">
+            <span class="summary-lbl">Направлено в будущее</span>
+            <span class="summary-val pos">${progressPct}% дохода</span>
+          </div>
+        ` : ''}
         <div class="summary-row">
           <span class="summary-lbl">В копилках</span>
           <span class="summary-val pos">${escapeHtml(savText)}</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-lbl">Инвестиции</span>
+          <span class="summary-val pos">${escapeHtml(invText)}</span>
         </div>
         <div class="summary-row">
           <span class="summary-lbl">Остаток долгов</span>
@@ -4601,13 +4613,15 @@
       `;
 
       lastSummaryText = [
-        `✨ Итоги цикла (${monthName})`,
-        `💸 Потрачено: ${analData.totalSpent} из ${analData.totalAvail}`,
+        `✨ Итоги месяца (${monthName})`,
+        analData.incomeNum > 0 ? `📥 Доход по плану: ${incomeText}` : '',
+        `💸 Потрачено на жизнь: ${analData.totalSpent} из ${analData.totalAvail}`,
         `💰 Остаток бюджета: ${diffFormatted}`,
-        `🏆 Топ категория: ${topCatPlain}`,
+        progressPct !== null ? `🚀 Направлено в будущее (долги + копилки + инвестиции): ${progressPct}%` : '',
         `🏦 Копилки (Подушка + Фонд): ${savText}`,
+        `📈 Инвестиции: ${invText}`,
         `💳 Остаток долгов: ${debtText}`
-      ].join('\n');
+      ].filter(Boolean).join('\n');
     }
 
     async function copyMonthSummary() {
@@ -7061,9 +7075,9 @@
     const _origRenderSavings = renderSavings;
     renderSavings = function() { _origRenderSavings(); renderHome(); };
     const _origRenderPortfolio = renderPortfolio;
-    renderPortfolio = function() { _origRenderPortfolio(); renderHome(); };
+    renderPortfolio = function() { _origRenderPortfolio(); renderHome(); if (typeof renderAnalyticsSummary === 'function') renderAnalyticsSummary(); };
     const _origRenderExperiment = renderExperiment;
-    renderExperiment = function() { _origRenderExperiment(); renderHome(); };
+    renderExperiment = function() { _origRenderExperiment(); renderHome(); if (typeof renderAnalyticsSummary === 'function') renderAnalyticsSummary(); };
 
     (function restoreSessionScreen() {
       try {
@@ -7073,7 +7087,9 @@
         if (et === 'sum' || et === 'pos' || et === 'cal' || et === 'plan') switchExpTab(et);
         const sub = sessionStorage.getItem('fin_invest_subtab');
         if (sub === 'main' || sub === 'exp') switchInvestSubTab(sub);
-        const sc = sessionStorage.getItem('fin_active_screen');
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlScreen = (urlParams.get('screen') || urlParams.get('tab') || window.location.hash.replace('#', '') || '').trim();
+        const sc = (urlScreen && SCREEN_TITLES[urlScreen]) ? urlScreen : sessionStorage.getItem('fin_active_screen');
         if (sc && SCREEN_TITLES[sc] && sc !== 'home') {
           switchScreen(sc);
         } else {
