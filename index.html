@@ -10,6 +10,9 @@
   <meta name="apple-mobile-web-app-title" content="Финансы">
   <link rel="manifest" href="manifest.json">
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <title>Финансы 2.0</title>
   <style>
     :root {
@@ -36,7 +39,7 @@
     }
 
     body.dark {
-      --primary: #e0c37a;
+      --primary: #a6b9cc;
       --btn-bg: #2b2b30;
       --topup: #84d0b1;
       --topup-bg: rgba(132, 208, 177, 0.13);
@@ -50,8 +53,8 @@
       --ok: #84d0b1;
       --warn: #e2958e;
       --warn-bg: rgba(226, 149, 142, 0.14);
-      --today-bg: rgba(224, 195, 122, 0.16);
-      --today-text: #e6cb86;
+      --today-bg: rgba(166, 185, 204, 0.16);
+      --today-text: #b8cade;
       --border: rgba(255, 255, 255, 0.08);
       --hero-grad: linear-gradient(145deg, rgba(46, 46, 52, 0.88) 0%, rgba(26, 26, 30, 0.94) 100%);
       --shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
@@ -61,7 +64,7 @@
     body.dark {
       background-color: #0c0c0e;
       background-image:
-        radial-gradient(circle at 18% 8%, rgba(224, 195, 122, 0.06) 0%, transparent 42%),
+        radial-gradient(circle at 18% 8%, rgba(166, 185, 204, 0.07) 0%, transparent 42%),
         radial-gradient(circle at 86% 28%, rgba(255, 255, 255, 0.04) 0%, transparent 45%);
       background-attachment: fixed;
     }
@@ -90,19 +93,76 @@
     body.dark .btn-primary,
     body.dark .tab.active,
     body.dark .subtab.active {
-      border: 1px solid rgba(224, 195, 122, 0.28);
+      border: 1px solid rgba(166, 185, 204, 0.30);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-variant-numeric: tabular-nums;
       background: var(--bg);
       color: var(--text);
       padding: 14px 14px 36px;
       transition: background 0.2s ease, color 0.2s ease;
     }
+    button, input, select, textarea {
+      font-family: inherit;
+    }
     .hidden { display: none !important; }
+
+    .ui-ico {
+      display: inline-block;
+      width: 1.16em;
+      height: 1.16em;
+      vertical-align: -0.21em;
+      margin-right: 7px;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.85;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    body.dark .ui-ico {
+      color: #b8cade;
+    }
+    .ui-ico rect,
+    .ui-ico circle,
+    .ui-ico .dt {
+      fill: currentColor;
+      fill-opacity: 0.20;
+    }
+    .ui-ico .dt-solid {
+      fill: currentColor;
+      fill-opacity: 0.85;
+      stroke: none;
+    }
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-btn .ui-ico {
+      width: 19px;
+      height: 19px;
+      margin-right: 0;
+      vertical-align: middle;
+    }
+    .header-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .menu-item {
+      display: flex;
+      align-items: center;
+    }
+    .inv-top-tile {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
 
     /* Компактная шапка, кнопка темы и меню «три точки» */
     .app-header {
@@ -127,6 +187,9 @@
       font-weight: 800;
       color: var(--primary);
       white-space: nowrap;
+    }
+    body.dark .header-title {
+      color: #a6b9cc;
     }
     .sync-dot {
       width: 7px;
@@ -1609,7 +1672,7 @@
     }
     body.dark .inv-top-tile.active {
       color: var(--primary);
-      border-color: rgba(224, 195, 122, 0.45);
+      border-color: rgba(166, 185, 204, 0.45);
     }
   </style>
 </head>
@@ -1617,10 +1680,10 @@
 
   <div id="bioLockOverlay" class="bio-lock-overlay hidden">
     <div class="bio-lock-card">
-      <div class="bio-lock-icon">🔒</div>
+      <div class="bio-lock-icon"><span data-ico="lock"></span></div>
       <div class="bio-lock-title">Финансы 2.0</div>
       <div class="bio-lock-sub" id="bioLockSub">Подтверди вход отпечатком пальца</div>
-      <button type="button" class="btn" id="btnBioUnlock" onclick="unlockWithBiometrics()">👆 Войти по отпечатку</button>
+      <button type="button" class="btn" id="btnBioUnlock" onclick="unlockWithBiometrics()"><span data-ico="fingerprint"></span>Войти по отпечатку</button>
       <div class="bio-pin-row">
         <input class="input" id="bioPinInput" type="password" inputmode="numeric" placeholder="Или введи PIN" onkeydown="if(event.key==='Enter') unlockWithPin()">
         <button type="button" class="small-btn" onclick="unlockWithPin()" style="white-space:nowrap;">Войти</button>
@@ -1632,24 +1695,24 @@
   <div id="appRoot">
     <div class="app-header">
       <div class="header-left">
-        <div class="header-title" id="headerTitle">🏠 Главная</div>
+        <div class="header-title" id="headerTitle"><span data-ico="home"></span>Главная</div>
         <span class="sync-dot" id="syncDot" title="Обновляю данные…"></span>
       </div>
       <div class="header-actions">
-        <button class="icon-btn" id="refreshAllBtn" onclick="softRefreshAll()" title="Обновить данные" aria-label="Обновить данные">↻</button>
-        <button class="icon-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Сменить тему" aria-label="Сменить тему">🌙</button>
-        <button class="icon-btn dots" id="menuDotsBtn" onclick="toggleNavMenu(event)" aria-label="Меню">⋮</button>
+        <button class="icon-btn" id="refreshAllBtn" onclick="softRefreshAll()" title="Обновить данные" aria-label="Обновить данные"><span data-ico="refresh"></span></button>
+        <button class="icon-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Сменить тему" aria-label="Сменить тему"><span data-ico="moon"></span></button>
+        <button class="icon-btn dots" id="menuDotsBtn" onclick="toggleNavMenu(event)" aria-label="Меню"><span data-ico="dots"></span></button>
       </div>
       <div class="menu-dropdown hidden" id="navDropdown">
-        <button class="menu-item active" id="navHome" onclick="switchScreen('home')">🏠 Главная</button>
-        <button class="menu-item" id="navWallet" onclick="switchScreen('wallet')">🪪 Кошелёк</button>
-        <button class="menu-item" id="navExp" onclick="switchScreen('exp')">💸 Траты</button>
-        <button class="menu-item" id="navDist" onclick="switchScreen('dist')">📋 Распределение</button>
-        <button class="menu-item" id="navAnal" onclick="switchScreen('anal')">📊 Аналитика</button>
-        <button class="menu-item" id="navSav" onclick="switchScreen('sav')">🏦 Копилка</button>
-        <button class="menu-item" id="navDebt" onclick="switchScreen('debt')">💳 Кредиты</button>
-        <button class="menu-item" id="navInvest" onclick="switchScreen('invest')">📈 Инвестиции</button>
-        <button class="menu-item" id="navSettings" onclick="openSettingsModal()">⚙️ Настройки</button>
+        <button class="menu-item active" id="navHome" onclick="switchScreen('home')"><span data-ico="home"></span>Главная</button>
+        <button class="menu-item" id="navWallet" onclick="switchScreen('wallet')"><span data-ico="wallet"></span>Кошелёк</button>
+        <button class="menu-item" id="navExp" onclick="switchScreen('exp')"><span data-ico="exp"></span>Траты</button>
+        <button class="menu-item" id="navDist" onclick="switchScreen('dist')"><span data-ico="dist"></span>Распределение</button>
+        <button class="menu-item" id="navAnal" onclick="switchScreen('anal')"><span data-ico="anal"></span>Аналитика</button>
+        <button class="menu-item" id="navSav" onclick="switchScreen('sav')"><span data-ico="sav"></span>Копилка</button>
+        <button class="menu-item" id="navDebt" onclick="switchScreen('debt')"><span data-ico="debt"></span>Кредиты</button>
+        <button class="menu-item" id="navInvest" onclick="switchScreen('invest')"><span data-ico="invest"></span>Инвестиции</button>
+        <button class="menu-item" id="navSettings" onclick="openSettingsModal()"><span data-ico="settings"></span>Настройки</button>
       </div>
     </div>
 
@@ -1685,15 +1748,15 @@
 
     <div id="screenWallet" class="screen hidden">
       <div class="card">
-        <div class="card-title">💳 Оплата на кассе</div>
+        <div class="card-title"><span data-ico="debt"></span>Оплата на кассе</div>
         <div class="wallet-pay-row">
-          <button type="button" class="small-btn" onclick="openYandexPayApp()">📲 Яндекс Пэй</button>
-          <button type="button" class="small-btn" onclick="openMirPayApp()">📲 Mir Pay</button>
+          <button type="button" class="small-btn" onclick="openYandexPayApp()"><span data-ico="phone"></span>Яндекс Пэй</button>
+          <button type="button" class="small-btn" onclick="openMirPayApp()"><span data-ico="phone"></span>Mir Pay</button>
         </div>
         <div class="wallet-cb-section-head">
           <div class="wallet-cb-section-title">
             <span>Кэшбэки месяца</span>
-            <span class="pay-date-pill today hidden" id="cbLastDayBadge">🔔 Заполнить</span>
+            <span class="pay-date-pill today hidden" id="cbLastDayBadge"><span data-ico="bell"></span>Заполнить</span>
           </div>
           <button type="button" class="wallet-cb-add-btn" id="cbAddToggleBtn" onclick="toggleCashbackCard()">+ Добавить</button>
         </div>
@@ -1710,7 +1773,7 @@
 
       <div class="card">
         <div class="wallet-head-row">
-          <div class="card-title" style="margin-bottom:0;">🪪 Дисконтные карты</div>
+          <div class="card-title" style="margin-bottom:0;"><span data-ico="card"></span>Дисконтные карты</div>
           <button type="button" class="small-btn" onclick="openWalletAddModal()">+ Добавить</button>
         </div>
         <input type="text" id="walletSearch" class="input hidden" placeholder="Поиск магазина…" oninput="renderWallet()" style="margin-bottom:10px;">
@@ -1734,7 +1797,7 @@
 
         <div class="card-title" id="entryTitle">Новая трата</div>
         <input type="file" id="expScanInput" accept="image/*" class="hidden" onchange="onScanFileSelected(this, 'expense')">
-        <button type="button" class="scan-btn" id="btnExpScan" onclick="document.getElementById('expScanInput').click()">📷 Распознать чек / скрин</button>
+        <button type="button" class="scan-btn" id="btnExpScan" onclick="document.getElementById('expScanInput').click()"><span data-ico="camera"></span>Распознать чек / скрин</button>
         <div class="input-row">
           <input type="number" inputmode="decimal" id="expAmount" placeholder="Сумма, ₽">
           <input type="text" id="expCat" placeholder="На что">
@@ -1744,20 +1807,20 @@
           <input type="date" id="expDate" style="padding:9px 12px; font-size:14px;">
         </div>
         <div class="chips" id="expChips">
-          <button class="chip" onclick="quickExpense(42, 'проезд', this)" style="border-color:rgba(92,115,184,0.55); background:rgba(92,115,184,0.16); font-weight:700;">🚌 проезд 42 ₽</button>
-          <button class="chip" onclick="pickCat('продукты')">🛒 продукты</button>
-          <button class="chip" onclick="pickCat('проезд')">🚕 проезд</button>
-          <button class="chip" onclick="pickCat('такси')">🚕 такси</button>
-          <button class="chip" onclick="pickCat('маркетплейс')">🛍️ маркетплейс</button>
-          <button class="chip" onclick="pickCat('аптека')">💊 аптека</button>
-          <button class="chip" onclick="pickCat('кофе')">☕ кофе</button>
+          <button class="chip" onclick="quickExpense(42, 'проезд', this)" style="border-color:rgba(92,115,184,0.55); background:rgba(92,115,184,0.16); font-weight:700;"><span data-ico="bus"></span>проезд 42 ₽</button>
+          <button class="chip" onclick="pickCat('продукты')"><span data-ico="cart"></span>продукты</button>
+          <button class="chip" onclick="pickCat('проезд')"><span data-ico="bus"></span>проезд</button>
+          <button class="chip" onclick="pickCat('такси')"><span data-ico="car"></span>такси</button>
+          <button class="chip" onclick="pickCat('маркетплейс')"><span data-ico="bag"></span>маркетплейс</button>
+          <button class="chip" onclick="pickCat('аптека')"><span data-ico="pill"></span>аптека</button>
+          <button class="chip" onclick="pickCat('кофе')"><span data-ico="coffee"></span>кофе</button>
         </div>
 
         <div class="chips hidden" id="topupChips">
-          <button class="chip" onclick="pickCat('кэшбэк')">🎁 кэшбэк</button>
-          <button class="chip" onclick="pickCat('возврат')">↩️ возврат</button>
-          <button class="chip" onclick="pickCat('перевод')">➕ перевод</button>
-          <button class="chip" onclick="pickCat('бонус')">✨ бонус</button>
+          <button class="chip" onclick="pickCat('кэшбэк')"><span data-ico="gift"></span>кэшбэк</button>
+          <button class="chip" onclick="pickCat('возврат')"><span data-ico="undo"></span>возврат</button>
+          <button class="chip" onclick="pickCat('перевод')"><span data-ico="plus"></span>перевод</button>
+          <button class="chip" onclick="pickCat('бонус')"><span data-ico="sparkles"></span>бонус</button>
         </div>
 
         <button class="btn-primary" id="btnSaveExp" onclick="submitEntry()">Записать трату</button>
@@ -1767,7 +1830,7 @@
       <div class="card" style="padding:12px 14px;">
         <div class="cb-toggle-bar" onclick="toggleResCard()">
           <div class="cb-toggle-left">
-            <span>🔒 Бронь внутри цикла</span>
+            <span><span data-ico="lock"></span>Бронь внутри цикла</span>
             <span class="pay-date-pill hidden" id="resBadge">0 ₽</span>
           </div>
           <span class="cb-arrow" id="resArrow">▼</span>
@@ -1815,7 +1878,7 @@
 
       <div class="card" style="padding:11px 14px;">
         <div class="card-title" style="margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
-          <span>🎁 Премия в плане</span>
+          <span><span data-ico="gift"></span>Премия в плане</span>
           <span id="distBonusCurrent" style="font-size:12px; font-weight:600; color:var(--muted);">—</span>
         </div>
         <div class="sync-row" style="margin-top:0;">
@@ -1866,7 +1929,7 @@
       <div class="summary-card" id="analSummaryCard">
         <div class="summary-head">
           <div class="summary-title" id="summaryTitle">✨ Итог цикла</div>
-          <button class="copy-btn" id="copySummaryBtn" onclick="copyMonthSummary()">📋 Скопировать</button>
+          <button class="copy-btn" id="copySummaryBtn" onclick="copyMonthSummary()"><span data-ico="copy"></span>Скопировать</button>
         </div>
         <div class="summary-grid" id="summaryGrid">
           <div class="loading" style="padding:10px 0;">Считаю итоги…</div>
@@ -1874,22 +1937,22 @@
       </div>
 
       <div class="card" id="passiveCard">
-        <div class="card-title">☀️ Пассивный доход</div>
+        <div class="card-title"><span data-ico="sun"></span>Пассивный доход</div>
         <div id="passiveBox"><div class="loading">Загрузка…</div></div>
       </div>
 
       <div class="card" id="netWorthCard">
-        <div class="card-title">📈 Выход в плюс (Чистый капитал)</div>
+        <div class="card-title"><span data-ico="invest"></span>Выход в плюс (Чистый капитал)</div>
         <div id="netWorthBox"><div class="loading">Загрузка…</div></div>
       </div>
 
       <div class="card" id="taxDedCard">
-        <div class="card-title">🏛️ Налоговый вычет 13%</div>
+        <div class="card-title"><span data-ico="bank"></span>Налоговый вычет 13%</div>
         <div id="taxDedBox"><div class="loading">Загрузка…</div></div>
       </div>
 
       <div class="card" id="rubleSplitCard">
-        <div class="card-title">🥧 Куда уходят каждые 100 ₽ дохода</div>
+        <div class="card-title"><span data-ico="pie"></span>Куда уходят каждые 100 ₽ дохода</div>
         <div id="rubleSplitBox"><div class="loading">Загрузка…</div></div>
       </div>
 
@@ -1908,15 +1971,15 @@
         </div>
         <div class="hero-sub" id="savSub">Загрузка…</div>
         <div class="inv-toolbar">
-          <button class="inv-hero-btn" onclick="openYandexPayFromRoulette()">📲 Яндекс Пэй</button>
+          <button class="inv-hero-btn" onclick="openYandexPayFromRoulette()"><span data-ico="phone"></span>Яндекс Пэй</button>
         </div>
       </div>
 
       <div class="card" id="rouletteCard">
-        <div class="card-title" id="rouletteTitle">🎲 Копилка-рулетка дня (1–365 ₽)</div>
+        <div class="card-title" id="rouletteTitle"><span data-ico="dice"></span>Копилка-рулетка дня (1–365 ₽)</div>
         <div class="roulette-row">
           <div class="roulette-val" id="rouletteVal">? ₽</div>
-          <button class="small-btn" id="btnSpinRoulette" onclick="spinRoulette()">🎲 Крутить</button>
+          <button class="small-btn" id="btnSpinRoulette" onclick="spinRoulette()"><span data-ico="dice"></span>Крутить</button>
         </div>
         <div class="debt-sub" id="rouletteSub">Случайная сумма с шагом 10 ₽ — можно крутить 1 раз в день</div>
         <div class="roulette-actions hidden" id="rouletteActions">
@@ -1950,32 +2013,32 @@
       </div>
 
       <div class="card" id="pillowCard">
-        <div class="card-title">🛡️ Подушка</div>
+        <div class="card-title"><span data-ico="shield"></span>Подушка</div>
         <div class="loading">Загрузка…</div>
       </div>
 
       <div class="card" id="fundCard">
-        <div class="card-title">✨ Фонд</div>
+        <div class="card-title"><span data-ico="sparkles"></span>Фонд</div>
         <div class="loading">Загрузка…</div>
       </div>
 
       <div class="card" id="usdCard">
-        <div class="card-title">💵 Валютная карта (USD)</div>
+        <div class="card-title"><span data-ico="dollar"></span>Валютная карта (USD)</div>
         <div class="loading">Загрузка…</div>
       </div>
 
       <div class="card" id="pdsCard">
-        <div class="card-title">🏛️ ПДС (Т-Банк)</div>
+        <div class="card-title"><span data-ico="bank"></span>ПДС (Т-Банк)</div>
         <div class="loading">Загрузка…</div>
       </div>
 
       <div class="card" id="giftsCard">
-        <div class="card-title">🎁 Подарки (конверт)</div>
+        <div class="card-title"><span data-ico="gift"></span>Подарки (конверт)</div>
         <div class="loading">Загрузка…</div>
       </div>
 
       <div class="card">
-        <div class="card-title">🎯 Конверты / цели Фонда</div>
+        <div class="card-title"><span data-ico="target"></span>Конверты / цели Фонда</div>
         <div id="fundGoalsList"></div>
         <div class="input-row" style="margin-top:10px;">
           <input type="number" inputmode="decimal" id="goalTargetAmount" placeholder="Цель, ₽">
@@ -2002,13 +2065,13 @@
       </div>
 
       <div class="card">
-        <div class="card-title" id="debtWallTitle">🧱 Стена закрытия долгов</div>
+        <div class="card-title" id="debtWallTitle"><span data-ico="brick"></span>Стена закрытия долгов</div>
         <div class="debt-sub" id="debtWallSub">1 квадрат = 10 000 ₽</div>
         <div class="wall-grid" id="debtWallGrid"></div>
       </div>
 
       <div class="card" id="debtBurnCard">
-        <div class="card-title">🔥 Проценты банкам vs Твой пассив (в день)</div>
+        <div class="card-title"><span data-ico="flame"></span>Проценты банкам vs Твой пассив (в день)</div>
         <div id="debtBurnBox"><div class="loading">Загрузка…</div></div>
       </div>
 
@@ -2046,11 +2109,11 @@
       <div id="debtsList"><div class="loading">Загружаю кредиты…</div></div>
 
       <div class="card" id="debtCalcCard">
-        <div class="card-title">🧮 Калькулятор досрочки</div>
+        <div class="card-title"><span data-ico="calc"></span>Калькулятор досрочки</div>
         <select id="calcDebtSelect" class="full-select" onchange="calcEarlyRepayment()"></select>
         <div class="mode-switch" style="margin-bottom:10px;">
           <button type="button" class="mode-btn active topup-mode" id="calcModeTerm" onclick="setDebtCalcMode('term')">⏱️ Сократить срок</button>
-          <button type="button" class="mode-btn topup-mode" id="calcModePay" onclick="setDebtCalcMode('pay')">📉 Уменьшить платёж</button>
+          <button type="button" class="mode-btn topup-mode" id="calcModePay" onclick="setDebtCalcMode('pay')"><span data-ico="trendDown"></span>Уменьшить платёж</button>
         </div>
         <input type="number" inputmode="decimal" id="calcExtraInput" class="input" placeholder="Сумма досрочки, ₽" oninput="calcEarlyRepayment()" style="margin-bottom:8px;">
         <div class="chips" style="margin-bottom:10px;">
@@ -2074,8 +2137,8 @@
     <!-- ЭКРАН 6: ИНВЕСТИЦИИ (ОСНОВНОЙ + ЭКСПЕРИМЕНТ) -->
     <div id="screenInvest" class="screen hidden">
       <div class="inv-top-tiles">
-        <button type="button" class="inv-top-tile active" id="invMainTabBtn" onclick="switchInvestSubTab('main')">📈 Основной</button>
-        <button type="button" class="inv-top-tile" id="invExpTabBtn" onclick="switchInvestSubTab('exp')">🧪 Эксперимент</button>
+        <button type="button" class="inv-top-tile active" id="invMainTabBtn" onclick="switchInvestSubTab('main')"><span data-ico="invest"></span>Основной</button>
+        <button type="button" class="inv-top-tile" id="invExpTabBtn" onclick="switchInvestSubTab('exp')"><span data-ico="flask"></span>Эксперимент</button>
       </div>
 
     <div id="screenPort">
@@ -2091,7 +2154,7 @@
           <button class="inv-hero-btn" onclick="openInvOpModal('portfolio')">+ Операция</button>
           <button class="inv-hero-btn" onclick="openTransferModal()">⇄ Перевод</button>
           <button class="inv-hero-btn" id="btnPortPrices" onclick="refreshPrices('portfolio')">↻ Цены</button>
-          <button class="inv-hero-btn" onclick="openTInvestApp()">📲 Т-Инвестиции</button>
+          <button class="inv-hero-btn" onclick="openTInvestApp()"><span data-ico="phone"></span>Т-Инвестиции</button>
         </div>
       </div>
 
@@ -2103,24 +2166,24 @@
 
       <div id="portPaneSum">
         <div class="card">
-          <div class="card-title">🔔 5 ближайших выплат</div>
+          <div class="card-title"><span data-ico="bell"></span>5 ближайших выплат</div>
           <div class="toast" id="portUpToast" style="margin-top:0; margin-bottom:4px;"></div>
           <div id="portUpcomingList"><div class="loading">Загрузка…</div></div>
         </div>
         <div class="card">
-          <div class="card-title">⚖️ Трекер ребалансировки</div>
+          <div class="card-title"><span data-ico="scale"></span>Трекер ребалансировки</div>
           <div id="portRebalList"><div class="loading">Загрузка…</div></div>
         </div>
         <div class="card">
-          <div class="card-title">📈 Динамика роста</div>
+          <div class="card-title"><span data-ico="invest"></span>Динамика роста</div>
           <div id="portGrowthBox"><div class="loading">Загрузка…</div></div>
         </div>
         <div class="card">
-          <div class="card-title">🏆 Кто кормит портфель (доход в год)</div>
+          <div class="card-title"><span data-ico="trophy"></span>Кто кормит портфель (доход в год)</div>
           <div id="portFeedersList"><div class="loading">Загрузка…</div></div>
         </div>
         <div class="card">
-          <div class="card-title">🧾 Последние операции</div>
+          <div class="card-title"><span data-ico="receipt"></span>Последние операции</div>
           <div class="toast" id="portJournalToast" style="margin-top:0; margin-bottom:4px;"></div>
           <div id="portJournalList"><div class="loading">Загрузка…</div></div>
         </div>
@@ -2153,7 +2216,7 @@
         </div>
         <div class="card">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
-            <div class="card-title" style="margin-bottom:0;">📅 Выплаты по месяцам</div>
+            <div class="card-title" style="margin-bottom:0;"><span data-ico="calendar"></span>Выплаты по месяцам</div>
             <button type="button" class="calm-pill" onclick="openInvestorCalendarModal()" style="margin-top:0; cursor:pointer; border:1px solid rgba(92,115,184,0.45); background:rgba(92,115,184,0.14); color:var(--text);">🗓️ Календарь инвестора ›</button>
           </div>
           <div id="portCalList"><div class="loading">Загрузка…</div></div>
@@ -2174,7 +2237,7 @@
         <div class="inv-toolbar">
           <button class="inv-hero-btn" onclick="openInvOpModal('experiment')">+ Операция</button>
           <button class="inv-hero-btn" id="btnExpPrices" onclick="refreshPrices('experiment')">↻ Цены</button>
-          <button class="inv-hero-btn" onclick="openTInvestApp()">📲 Т-Инвестиции</button>
+          <button class="inv-hero-btn" onclick="openTInvestApp()"><span data-ico="phone"></span>Т-Инвестиции</button>
         </div>
       </div>
 
@@ -2187,20 +2250,20 @@
 
       <div id="expPaneSum">
         <div class="card">
-          <div class="card-title">🔔 5 ближайших выплат</div>
+          <div class="card-title"><span data-ico="bell"></span>5 ближайших выплат</div>
           <div class="toast" id="expUpToast" style="margin-top:0; margin-bottom:4px;"></div>
           <div id="expUpcomingList"><div class="loading">Загрузка…</div></div>
         </div>
         <div class="card">
-          <div class="card-title">📊 Ключевые метрики</div>
+          <div class="card-title"><span data-ico="anal"></span>Ключевые метрики</div>
           <div class="summary-grid" id="expMetricsList"><div class="loading">Загрузка…</div></div>
         </div>
         <div class="card">
-          <div class="card-title">⚖️ Факт vs Цель (60/25/10/5)</div>
+          <div class="card-title"><span data-ico="scale"></span>Факт vs Цель (60/25/10/5)</div>
           <div id="expRebalList"><div class="loading">Загрузка…</div></div>
         </div>
         <div class="card">
-          <div class="card-title">🧾 Последние операции</div>
+          <div class="card-title"><span data-ico="receipt"></span>Последние операции</div>
           <div class="toast" id="expJournalToast" style="margin-top:0; margin-bottom:4px;"></div>
           <div id="expJournalList"><div class="loading">Загрузка…</div></div>
         </div>
@@ -2208,7 +2271,7 @@
 
       <div id="expPanePos" class="hidden">
         <div class="card">
-          <div class="card-title">📦 Открытые позиции</div>
+          <div class="card-title"><span data-ico="box"></span>Открытые позиции</div>
           <div id="expPositionsList"><div class="loading">Загрузка…</div></div>
         </div>
       </div>
@@ -2235,14 +2298,14 @@
           </div>
         </div>
         <div class="card">
-          <div class="card-title">📅 Помесячный календарь (План / Факт)</div>
+          <div class="card-title"><span data-ico="calendar"></span>Помесячный календарь (План / Факт)</div>
           <div id="expCalList"><div class="loading">Загрузка…</div></div>
         </div>
       </div>
 
       <div id="expPanePlan" class="hidden">
         <div class="card">
-          <div class="card-title">📝 План покупок по месяцам</div>
+          <div class="card-title"><span data-ico="edit"></span>План покупок по месяцам</div>
           <div class="toast" id="expPlanToast" style="margin-top:0; margin-bottom:6px;"></div>
           <div id="expPlanList"><div class="loading">Загрузка…</div></div>
         </div>
@@ -2269,15 +2332,15 @@
     <div id="settingsModal" class="modal-backdrop hidden" onclick="if(event.target.id==='settingsModal') closeSettingsModal()">
       <div class="modal-sheet">
         <div class="modal-head">
-          <div class="modal-title">⚙️ Настройки</div>
+          <div class="modal-title"><span data-ico="settings"></span>Настройки</div>
           <button class="action-btn del-btn" onclick="closeSettingsModal()">✕</button>
         </div>
         <button type="button" class="settings-row" onclick="toggleBiometricLock()">
-          <span>🔒 Вход по отпечатку</span>
+          <span><span data-ico="lock"></span>Вход по отпечатку</span>
           <span class="settings-badge" id="bioStatusBadge">Выкл</span>
         </button>
         <button type="button" class="settings-row" onclick="closeSettingsModal(); openMacroModal()">
-          <span>📲 Запуск приложений</span>
+          <span><span data-ico="phone"></span>Запуск приложений</span>
           <span class="settings-badge">Настроить ›</span>
         </button>
         <div class="toast" id="settingsToast"></div>
@@ -2288,7 +2351,7 @@
     <div id="macroModal" class="modal-backdrop hidden" onclick="if(event.target.id==='macroModal') closeMacroModal()">
       <div class="modal-sheet">
         <div class="modal-head">
-          <div class="modal-title">📲 Запуск приложений (MacroDroid)</div>
+          <div class="modal-title"><span data-ico="phone"></span>Запуск приложений (MacroDroid)</div>
           <button class="action-btn del-btn" onclick="closeMacroModal()">✕</button>
         </div>
         <div class="debt-sub" style="margin-bottom:12px;">
@@ -2309,11 +2372,11 @@
     <div id="walletAddModal" class="modal-backdrop hidden" onclick="if(event.target.id==='walletAddModal') closeWalletAddModal()">
       <div class="modal-sheet">
         <div class="modal-head">
-          <div class="modal-title" id="walletAddModalTitle">🪪 Новая дисконтная карта</div>
+          <div class="modal-title" id="walletAddModalTitle"><span data-ico="card"></span>Новая дисконтная карта</div>
           <button class="action-btn del-btn" onclick="closeWalletAddModal()">✕</button>
         </div>
         <input type="file" id="walletScanFile" accept="image/*" class="hidden" onchange="scanWalletScreenshot(this)">
-        <button type="button" class="small-btn" style="width:100%; margin-bottom:12px;" onclick="document.getElementById('walletScanFile').click()">📷 Распознать штрихкод со скриншота</button>
+        <button type="button" class="small-btn" style="width:100%; margin-bottom:12px;" onclick="document.getElementById('walletScanFile').click()"><span data-ico="camera"></span>Распознать штрихкод со скриншота</button>
         <div class="chips" id="walletPresetChips" style="margin-bottom:10px;">
           <button type="button" class="chip" onclick="pickWalletPreset('Пятёрочка','5','#d9534f')">5️⃣ Пятёрочка</button>
           <button type="button" class="chip" onclick="pickWalletPreset('Магнит','М','#e05d5d')">🧲 Магнит</button>
@@ -2364,13 +2427,13 @@
           <div class="wallet-barcode-num" id="walletPassCode" onclick="copyWalletPassCode()" title="Нажми, чтобы скопировать"></div>
         </div>
         <div class="wallet-pay-row" style="margin-bottom:10px;">
-          <button type="button" class="small-btn" onclick="openYandexPayApp()">📲 Яндекс Пэй</button>
-          <button type="button" class="small-btn" onclick="openMirPayApp()">📲 Mir Pay</button>
+          <button type="button" class="small-btn" onclick="openYandexPayApp()"><span data-ico="phone"></span>Яндекс Пэй</button>
+          <button type="button" class="small-btn" onclick="openMirPayApp()"><span data-ico="phone"></span>Mir Pay</button>
         </div>
         <div id="walletPassCashback" class="wallet-cb-box" style="margin-top:0; margin-bottom:10px;"></div>
                 <div class="wallet-pay-row">
-          <button type="button" class="small-btn" onclick="openWalletEditModal()">✏️ Редактировать</button>
-          <button type="button" class="small-btn del-btn" id="btnDelWalletCard" onclick="deleteActiveWalletCard()">🗑️ Удалить</button>
+          <button type="button" class="small-btn" onclick="openWalletEditModal()"><span data-ico="edit"></span>Редактировать</button>
+          <button type="button" class="small-btn del-btn" id="btnDelWalletCard" onclick="deleteActiveWalletCard()"><span data-ico="trash"></span>Удалить</button>
         </div>
         <div class="toast" id="walletPassToast"></div>
       </div>
@@ -2628,14 +2691,18 @@
       '#b8a398', '#98aeb5'
     ];
 
+    const SCREEN_ICONS = {
+      home: 'home', wallet: 'wallet', exp: 'exp', dist: 'dist',
+      anal: 'anal', sav: 'sav', debt: 'debt', invest: 'invest'
+    };
     const SCREEN_TITLES = {
-      home: '🏠 Главная',
-      wallet: '🪪 Кошелёк',
-      exp: '💸 Траты',
-      dist: '📋 Распределение',
-      anal: '📊 Аналитика',
-      sav: '🏦 Копилка',
-      debt: '💳 Кредиты'
+      home: 'Главная',
+      wallet: 'Кошелёк',
+      exp: 'Траты',
+      dist: 'Распределение',
+      anal: 'Аналитика',
+      sav: 'Копилка',
+      debt: 'Кредиты'
     };
 
     let walletCardsData = [];
@@ -2794,10 +2861,72 @@
       if (dot) dot.classList.toggle('syncing', Boolean(flag));
     }
 
+    const UI_ICONS = {
+      home: '<path class="dt" d="M5 10v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V10l-7-6Z"/><path d="M3 10.5 12 3l9 7.5"/><path d="M9 21v-6h6v6"/>',
+      wallet: '<rect class="dt" x="2" y="6" width="20" height="14" rx="2.2"/><path d="M19 6V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14"/><circle class="dt-solid" cx="16.5" cy="13" r="1.3"/>',
+      exp: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
+      dist: '<rect x="8" y="2" width="8" height="4" rx="1"/><path class="dt" d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2Z"/><path d="M9 12h6M9 16h6"/>',
+      anal: '<path d="M3 3v18h18"/><rect x="7" y="11" width="3" height="6" rx="0.6"/><rect x="12.5" y="7" width="3" height="10" rx="0.6"/><rect x="18" y="4" width="3" height="13" rx="0.6"/>',
+      sav: '<path d="M3 21h18"/><path class="dt" d="M5 21V9l7-5 7 5v12Z"/><path d="M9 21v-6h6v6"/>',
+      debt: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/>',
+      invest: '<path class="dt" d="M3 17l6-6 4 4 8-8v12H3Z" stroke="none"/><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',
+      settings: '<circle cx="12" cy="12" r="3"/><path class="dt" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>',
+      refresh: '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>',
+      moon: '<path class="dt" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/>',
+      sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+      dots: '<circle class="dt-solid" cx="12" cy="5" r="1.4"/><circle class="dt-solid" cx="12" cy="12" r="1.4"/><circle class="dt-solid" cx="12" cy="19" r="1.4"/>',
+      phone: '<rect x="6" y="2" width="12" height="20" rx="2.2"/><path d="M11 18h2"/>',
+      card: '<rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.6-1.4 1.8-2 3-2s2.4.6 3 2"/><path d="M14 10h5M14 14h4"/>',
+      edit: '<path d="M12 20h9"/><path class="dt" d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>',
+      trash: '<path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path class="dt" d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6Z"/>',
+      camera: '<path class="dt" d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z"/><circle cx="12" cy="13" r="4"/>',
+      gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path class="dt" d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7Z"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C9 3 12 8 12 8s3-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
+      calc: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8"/><path d="M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>',
+      shield: '<path class="dt" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>',
+      sparkles: '<path class="dt" d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>',
+      dollar: '<circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2.5 0 0 0-5 0c0 2 5 1.5 5 3.5a2.5 2.5 0 0 1-5 0"/><path d="M12 6.5v11"/>',
+      bank: '<path d="M3 21h18"/><path d="M3 10h18"/><path class="dt" d="M5 6l7-3 7 3v4H5Z"/><path d="M6 10v11M10 10v11M14 10v11M18 10v11"/>',
+      target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle class="dt-solid" cx="12" cy="12" r="1.4"/>',
+      bell: '<path class="dt" d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9Z"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+      scale: '<path d="M12 3v18"/><path d="M5 7h14"/><path class="dt" d="M5 7l-2.5 6a3 3 0 0 0 5 0L5 7Z"/><path class="dt" d="M19 7l-2.5 6a3 3 0 0 0 5 0L19 7Z"/>',
+      trophy: '<path d="M6 9H4a2 2 0 0 1-2-2V5h4"/><path d="M18 9h2a2 2 0 0 0 2-2V5h-4"/><path class="dt" d="M6 4h12v6a6 6 0 0 1-12 0V4Z"/><path d="M12 16v5"/><path d="M8 21h8"/>',
+      receipt: '<path class="dt" d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+      calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+      flask: '<path d="M9 3h6"/><path class="dt" d="M10 3v5l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3Z"/>',
+      box: '<path class="dt" d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+      pie: '<path class="dt" d="M21.21 15.89A10 10 0 1 1 8 2.83V12Z"/><path class="dt" d="M22 12A10 10 0 0 0 12 2v10Z"/>',
+      dice: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle class="dt-solid" cx="8.5" cy="8.5" r="1.1"/><circle class="dt-solid" cx="15.5" cy="8.5" r="1.1"/><circle class="dt-solid" cx="12" cy="12" r="1.1"/><circle class="dt-solid" cx="8.5" cy="15.5" r="1.1"/><circle class="dt-solid" cx="15.5" cy="15.5" r="1.1"/>',
+      flame: '<path class="dt" d="M12 2c1 4-3 6-3 10a4 4 0 0 0 8 0c0-3-2-5-2-7 3 2 5 5 5 8a8 8 0 1 1-16 0c0-4 3-7 8-11Z"/>',
+      brick: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+      fingerprint: '<path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>',
+      lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+      bus: '<path class="dt" d="M4 6h14c1.1 0 2.1.8 2.4 2l1.4 5c.1.4.2.8.2 1.2V18h-20V8a2 2 0 0 1 2-2Z"/><path d="M8 6v6M15 6v6M2 12h19.6"/><circle cx="7" cy="18" r="2"/><circle cx="16" cy="18" r="2"/>',
+      cart: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path class="dt" d="M4.5 6h16.3l-1.65 7.43a2 2 0 0 1-1.95 1.57H7.32a2 2 0 0 1-2-1.58Z"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
+      car: '<path class="dt" d="M3 12l1.4-2.9c.3-.5.8-.9 1.4-.9h6c.7 0 1.3.3 1.8.7L16 10s2.7.6 4.5 1.1c.8.2 1.5 1 1.5 1.9v3c0 .6-.4 1-1 1H3Z"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
+      bag: '<path class="dt" d="M3 6h18v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M6 2 3 6h18l-3-4Z"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+      pill: '<path class="dt" d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/>',
+      coffee: '<path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path class="dt" d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v2M10 2v2M14 2v2"/>',
+      undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>',
+      plus: '<path d="M12 5v14M5 12h14"/>',
+      copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+      trendDown: '<path class="dt" d="M3 7l6 6 4-4 8 8V7H3Z" stroke="none"/><path d="M3 7l6 6 4-4 8 8"/><path d="M14 17h7v-7"/>'
+    };
+
+    function uiIcon(name) {
+      const body = UI_ICONS[name] || '';
+      return body ? `<svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true">${body}</svg>` : '';
+    }
+
+    function hydrateUiIcons() {
+      document.querySelectorAll('[data-ico]').forEach(el => {
+        el.innerHTML = uiIcon(el.getAttribute('data-ico'));
+      });
+    }
+
     function applyTheme(isDark) {
       document.body.classList.toggle('dark', isDark);
       const btn = document.getElementById('themeToggleBtn');
-      if (btn) btn.textContent = isDark ? '☀️' : '🌙';
+      if (btn) btn.innerHTML = isDark ? uiIcon('sun') : uiIcon('moon');
       const meta = document.getElementById('metaThemeColor');
       if (meta) meta.setAttribute('content', isDark ? '#0c0c0e' : '#9d6f85');
     }
@@ -2820,6 +2949,7 @@
       applyTheme(isDarkNow);
     }
 
+    hydrateUiIcons();
     initTheme();
 
     function getKey() {
@@ -2887,7 +3017,7 @@
       document.getElementById('navSav').classList.toggle('active', name === 'sav');
       document.getElementById('navDebt').classList.toggle('active', name === 'debt');
 
-      document.getElementById('headerTitle').textContent = SCREEN_TITLES[name] || 'Финансы 2.0';
+      document.getElementById('headerTitle').innerHTML = uiIcon(SCREEN_ICONS[name] || 'home') + escapeHtml(SCREEN_TITLES[name] || 'Финансы 2.0');
       document.getElementById('navDropdown').classList.add('hidden');
 
       if (name === 'wallet') {
@@ -3660,7 +3790,7 @@
         ${subLine}
         <div class="hero-meta">
           <span>${expData.startShort ? 'Доступно с ' + expData.startShort : 'Доступно'}: ${expData.availNow}</span>
-          <span>Потрачено: ${expData.spent}${expData.reservedSumNum > 0 ? ' · 🔒 ' + expData.reservedSum : ''}</span>
+          <span>Потрачено: ${expData.spent}${expData.reservedSumNum > 0 ? ' · ' + uiIcon('lock') + expData.reservedSum : ''}</span>
         </div>
         ${paceLine}`;
 
@@ -4610,7 +4740,7 @@
       const calmText = formatCalmDaysText(p.balanceNum);
       document.getElementById('pillowCard').innerHTML = `
         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
-          <div class="card-title" style="margin-bottom:0;">🛡️ Подушка</div>
+          <div class="card-title" style="margin-bottom:0;"><span data-ico="shield"></span>Подушка</div>
           <div class="calm-pill" style="margin-top:0;">🧘 ${escapeHtml(calmText)}</div>
         </div>
         <div class="piggy-top">
@@ -4627,7 +4757,7 @@
       const f = savData.fund;
       const unallocText = savData.unallocatedFund ? ` · свободно: ${savData.unallocatedFund}` : '';
       document.getElementById('fundCard').innerHTML = `
-        <div class="card-title">✨ Фонд</div>
+        <div class="card-title"><span data-ico="sparkles"></span>Фонд</div>
         <div class="piggy-top">
           <div class="piggy-bal">${f.balance}</div>
           <div class="piggy-pct">+${f.interest} %</div>
@@ -4636,7 +4766,7 @@
 
       const cur = savData.currency || { usd: '$0,00', rub: '0 ₽', rateNum: 0 };
       document.getElementById('usdCard').innerHTML = `
-        <div class="card-title">💵 Валютная карта (USD)</div>
+        <div class="card-title"><span data-ico="dollar"></span>Валютная карта (USD)</div>
         <div class="piggy-top">
           <div class="piggy-bal">${escapeHtml(cur.usd)}</div>
           <div class="pay-date-pill">≈ ${escapeHtml(cur.rub)}</div>
@@ -4645,7 +4775,7 @@
 
       const pds = savData.pds || { balance: '0 ₽', balanceNum: 0 };
       document.getElementById('pdsCard').innerHTML = `
-        <div class="card-title">🏛️ ПДС (Т-Банк)</div>
+        <div class="card-title"><span data-ico="bank"></span>ПДС (Т-Банк)</div>
         <div class="piggy-top">
           <div class="piggy-bal">${escapeHtml(pds.balance)}</div>
           <div class="pay-date-pill">вычет 13%</div>
@@ -4658,7 +4788,7 @@
 
       const g = savData.gifts || { balance: '0 ₽', base: '0 ₽', interest: '0 ₽' };
       document.getElementById('giftsCard').innerHTML = `
-        <div class="card-title">🎁 Подарки (конверт · 13%)</div>
+        <div class="card-title"><span data-ico="gift"></span>Подарки (конверт · 13%)</div>
         <div class="piggy-top">
           <div class="piggy-bal">${g.balance}</div>
           <div class="piggy-pct">+${g.interest} %</div>
@@ -5199,7 +5329,7 @@
     let activeInvScope = 'portfolio';
     let openPortAccounts = {};
 
-    SCREEN_TITLES.invest = '📈 Инвестиции';
+    SCREEN_TITLES.invest = 'Инвестиции';
     let currentInvestSubTab = 'main';
 
     function switchInvestSubTab(sub) {
@@ -6453,7 +6583,7 @@
     function openInvOpModal(scope) {
       activeInvScope = scope;
       document.getElementById('invOpModalTitle').textContent =
-        scope === 'experiment' ? '🧪 Операция (Эксперимент)' : '📈 Операция (Портфели)';
+        scope === 'experiment' ? 'Операция (Эксперимент)' : 'Операция (Портфели)';
       document.getElementById('invOpToast').textContent = '';
       document.getElementById('invOpQty').value = '';
       document.getElementById('invOpPrice').value = '';
@@ -7185,7 +7315,7 @@
 
     function openWalletAddModal() {
       editingWalletCardId = null;
-      document.getElementById('walletAddModalTitle').textContent = '🪪 Новая дисконтная карта';
+      document.getElementById('walletAddModalTitle').innerHTML = uiIcon('card') + 'Новая дисконтная карта';
       document.getElementById('btnSaveWalletCard').textContent = 'Сохранить карту';
       document.getElementById('wcStore').value = '';
       document.getElementById('wcCode').value = '';
@@ -7204,7 +7334,7 @@
       const card = (walletCardsData || []).find(c => c.id === activeWalletCardId);
       if (!card) return;
       editingWalletCardId = card.id;
-      document.getElementById('walletAddModalTitle').textContent = '✏️ Редактировать карту';
+      document.getElementById('walletAddModalTitle').innerHTML = uiIcon('edit') + 'Редактировать карту';
       document.getElementById('btnSaveWalletCard').textContent = 'Сохранить изменения';
       document.getElementById('wcStore').value = card.store || '';
       document.getElementById('wcCode').value = card.code || '';
