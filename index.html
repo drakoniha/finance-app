@@ -2866,6 +2866,7 @@
         expData = data.expenses;
         cashbackData = Array.isArray(data.cashback) ? data.cashback : [];
         walletCardsData = Array.isArray(data.walletCards) ? data.walletCards : [];
+        if (data.macroUrls) applyMacroUrlsFromServer(data.macroUrls);
         distData = data.distribution || null;
         analData = data.analytics || null;
         savData = data.savings || null;
@@ -3459,7 +3460,14 @@
       document.getElementById('macroModal').classList.add('hidden');
     }
 
-    function saveMacroModal() {
+    function applyMacroUrlsFromServer(urls) {
+      if (!urls || typeof urls !== 'object') return;
+      if (urls.yandex) localStorage.setItem(MD_YANDEX_KEY, urls.yandex);
+      if (urls.mirpay) localStorage.setItem(MD_MIRPAY_KEY, urls.mirpay);
+      if (urls.tinvest) localStorage.setItem(MD_TINVEST_KEY, urls.tinvest);
+    }
+
+    async function saveMacroModal() {
       const yVal = (document.getElementById('mdYandexUrl').value || '').trim();
       const mVal = (document.getElementById('mdMirPayUrl').value || '').trim();
       const tVal = (document.getElementById('mdTinvestUrl').value || '').trim();
@@ -3472,9 +3480,18 @@
       const toast = document.getElementById('macroToast');
       if (toast) {
         toast.className = 'toast';
-        toast.textContent = '✓ Сохранено';
+        toast.textContent = 'Сохраняю в облако…';
       }
-      setTimeout(closeMacroModal, 500);
+      try {
+        await apiCall({ action: 'setmacrourls', yandex: yVal, mirpay: mVal, tinvest: tVal });
+        if (toast) toast.textContent = '✓ Сохранено на все устройства';
+        setTimeout(closeMacroModal, 550);
+      } catch (err) {
+        if (toast) {
+          toast.className = 'toast err';
+          toast.textContent = 'Сохранено локально (облако: ' + err.message + ')';
+        }
+      }
     }
 
     let manualPosEditRow = null;
@@ -3668,6 +3685,9 @@
             if (fastRes && Array.isArray(fastRes.walletCards)) {
               walletCardsData = fastRes.walletCards;
               renderWallet();
+            }
+            if (fastRes && fastRes.macroUrls) {
+              applyMacroUrlsFromServer(fastRes.macroUrls);
             }
             saveLocalCache();
           })
