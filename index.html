@@ -16,24 +16,24 @@
   <title>Финансы 2.0</title>
   <style>
     :root {
-      --primary: #4e6b85;
-      --btn-bg: #5c7994;
-      --topup: #3f8a7e;
-      --topup-bg: rgba(63, 138, 126, 0.13);
-      --bg: #dfe6ee;
-      --card: rgba(242, 246, 250, 0.30);
-      --input-bg: rgba(236, 241, 247, 0.38);
+      --primary: #3b556e;
+      --btn-bg: #48637d;
+      --topup: #4e8076;
+      --topup-bg: rgba(78, 128, 118, 0.12);
+      --bg: #c6d0dc;
+      --card: rgba(214, 224, 236, 0.28);
+      --input-bg: rgba(216, 226, 238, 0.42);
       --soft: rgba(94, 118, 142, 0.12);
       --track: rgba(94, 118, 142, 0.15);
-      --text: #222d38;
-      --muted: #5d6e80;
-      --ok: #3f8a7e;
+      --text: #1b2530;
+      --muted: #4b5c6e;
+      --ok: #4e8076;
       --warn: #b8626e;
       --warn-bg: rgba(184, 98, 110, 0.13);
       --today-bg: rgba(94, 118, 142, 0.14);
       --today-text: #445f78;
       --border: rgba(94, 118, 142, 0.18);
-      --hero-grad: linear-gradient(135deg, rgba(102, 126, 150, 0.54) 0%, rgba(132, 154, 176, 0.44) 100%);
+      --hero-grad: linear-gradient(135deg, rgba(72, 94, 118, 0.36) 0%, rgba(96, 118, 142, 0.26) 100%);
       --shadow: 0 4px 16px rgba(52, 70, 90, 0.08);
       --menu-shadow: 0 12px 30px rgba(34, 45, 56, 0.14);
       --gl-f1: rgba(255, 255, 255, 0.78);
@@ -50,8 +50,8 @@
     body.dark {
       --primary: #a6b9cc;
       --btn-bg: #2b2b30;
-      --topup: #84d0b1;
-      --topup-bg: rgba(132, 208, 177, 0.13);
+      --topup: #78b8a3;
+      --topup-bg: rgba(120, 184, 163, 0.12);
       --bg: #0c0c0e;
       --card: rgba(28, 30, 36, 0.26);
       --input-bg: rgba(38, 42, 50, 0.30);
@@ -59,13 +59,13 @@
       --track: rgba(255, 255, 255, 0.09);
       --text: #f3f3f5;
       --muted: #8b8c94;
-      --ok: #84d0b1;
+      --ok: #78b8a3;
       --warn: #e2958e;
       --warn-bg: rgba(226, 149, 142, 0.14);
       --today-bg: rgba(166, 185, 204, 0.16);
       --today-text: #b8cade;
       --border: rgba(255, 255, 255, 0.08);
-      --hero-grad: linear-gradient(145deg, rgba(64, 76, 94, 0.26) 0%, rgba(22, 25, 32, 0.34) 100%);
+      --hero-grad: linear-gradient(145deg, rgba(64, 76, 94, 0.16) 0%, rgba(22, 25, 32, 0.22) 100%);
       --shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
       --menu-shadow: 0 14px 36px rgba(0, 0, 0, 0.78);
       --gl-f1: rgba(255, 255, 255, 0.28);
@@ -83,7 +83,7 @@
       background-color: #0c0c0e;
       background-image:
         radial-gradient(circle at 18% 8%, rgba(166, 185, 204, 0.13) 0%, transparent 46%),
-        radial-gradient(circle at 86% 28%, rgba(132, 208, 177, 0.06) 0%, transparent 48%);
+        radial-gradient(circle at 86% 28%, rgba(129, 140, 248, 0.09) 0%, transparent 48%);
       background-attachment: fixed;
     }
 
@@ -94,25 +94,31 @@
     .summary-card,
     .hero,
     .inv-top-tile {
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(14px) saturate(145%);
+      -webkit-backdrop-filter: blur(14px) saturate(145%);
     }
     .card,
     .kpi,
     .acc-card,
     .summary-card,
     .app-header {
-      border: 1px solid rgba(255, 255, 255, 0.42);
+      background: rgba(214, 224, 236, 0.26);
+      border: 1px solid rgba(255, 255, 255, 0.28);
     }
 
     body.dark .card,
     body.dark .kpi,
     body.dark .acc-card,
     body.dark .summary-card,
+    body.dark .app-header {
+      background: rgba(20, 22, 28, 0.20);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+    }
     body.dark .modal-sheet,
-    body.dark .menu-dropdown,
     body.dark .menu-dropdown {
-      background: rgba(24, 26, 32, 0.88);
+      background: rgba(22, 24, 30, 0.90);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
     }
     body.dark .bio-lock-card {
       backdrop-filter: blur(18px);
@@ -247,11 +253,11 @@
       z-index: 0;
       pointer-events: none;
       overflow: hidden;
-      opacity: 0.36;
+      opacity: 0.46;
       transition: opacity 0.35s ease;
     }
     body.dark .screen-bg-layer {
-      opacity: 0.28;
+      opacity: 0.78;
     }
     .screen-bg-layer svg {
       width: 100%;
@@ -461,9 +467,15 @@
       box-shadow: 0 1px 4px rgba(0,0,0,0.12);
     }
     .mode-btn.active.topup-mode {
-      background: var(--topup);
+      background: #5c8e84;
       color: #fff;
-      box-shadow: 0 2px 6px rgba(36, 138, 99, 0.25);
+      box-shadow: 0 2px 6px rgba(74, 118, 108, 0.20);
+    }
+    body.dark .mode-btn.active.topup-mode {
+      background: #243d38;
+      color: #d8ece7;
+      border: 1px solid rgba(120, 184, 163, 0.34);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
     }
     .card-title {
       font-size: 13px;
@@ -544,8 +556,12 @@
       cursor: pointer;
     }
     body.dark .btn-primary { background: var(--btn-bg); }
-    .btn-primary.topup-btn { background: #248a63; }
-    body.dark .btn-primary.topup-btn { background: #289e72; }
+    .btn-primary.topup-btn { background: #5c8e84; color: #fff; }
+    body.dark .btn-primary.topup-btn {
+      background: #243d38;
+      color: #d8ece7;
+      border: 1px solid rgba(120, 184, 163, 0.34);
+    }
     .btn-primary:disabled { opacity: 0.6; }
     .toast {
       margin-top: 8px;
@@ -3119,84 +3135,244 @@
     });
 
     const SCREEN_BG_ART = {
-      home: `<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
+      home: `<svg viewBox="0 0 400 820" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <radialGradient id="bgA" cx="20%" cy="15%" r="55%"><stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.35"/><stop offset="100%" stop-color="#7dd3fc" stop-opacity="0"/></radialGradient>
-          <radialGradient id="bgB" cx="85%" cy="70%" r="55%"><stop offset="0%" stop-color="#6ee7b7" stop-opacity="0.28"/><stop offset="100%" stop-color="#6ee7b7" stop-opacity="0"/></radialGradient>
+          <filter id="shH" x="-25%" y="-25%" width="150%" height="150%">
+            <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#0f172a" flood-opacity="0.42"/>
+          </filter>
+          <filter id="glBlurH" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
+          <radialGradient id="hGlow1" cx="25%" cy="18%" r="52%"><stop offset="0%" stop-color="#60a5fa" stop-opacity="0.52"/><stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/></radialGradient>
+          <radialGradient id="hGlow2" cx="80%" cy="64%" r="54%"><stop offset="0%" stop-color="#818cf8" stop-opacity="0.46"/><stop offset="100%" stop-color="#818cf8" stop-opacity="0"/></radialGradient>
+          <radialGradient id="hOrb3d" cx="32%" cy="28%" r="72%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.62"/>
+            <stop offset="28%" stop-color="#93c5fd" stop-opacity="0.34"/>
+            <stop offset="72%" stop-color="#3b82f6" stop-opacity="0.16"/>
+            <stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.36"/>
+          </radialGradient>
+          <linearGradient id="hBlock3d" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.52"/>
+            <stop offset="45%" stop-color="#818cf8" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="#1e293b" stop-opacity="0.34"/>
+          </linearGradient>
+          <linearGradient id="hWave3d" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#c7d2fe" stop-opacity="0.42"/>
+            <stop offset="40%" stop-color="#6366f1" stop-opacity="0.16"/>
+            <stop offset="100%" stop-color="#0f172a" stop-opacity="0.28"/>
+          </linearGradient>
+          <linearGradient id="hRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.82"/><stop offset="55%" stop-color="#93c5fd" stop-opacity="0.32"/><stop offset="100%" stop-color="#a5b4fc" stop-opacity="0.16"/></linearGradient>
         </defs>
-        <rect width="400" height="800" fill="url(#bgA)"/><rect width="400" height="800" fill="url(#bgB)"/>
-        <path d="M-40 520 Q120 430 240 500 T450 440" fill="none" stroke="var(--gl-r2)" stroke-width="1.5" stroke-opacity="0.35"/>
-        <circle cx="310" cy="180" r="95" fill="none" stroke="var(--gl-r3)" stroke-width="1.2" stroke-opacity="0.28"/>
-        <circle cx="90" cy="640" r="120" fill="none" stroke="var(--gl-r2)" stroke-width="1.2" stroke-opacity="0.24"/>
+        <rect width="400" height="820" fill="url(#hGlow1)"/><rect width="400" height="820" fill="url(#hGlow2)"/>
+        <circle cx="95" cy="245" r="52" fill="#60a5fa" fill-opacity="0.24" filter="url(#glBlurH)"/>
+        <path d="M-30 390 C90 310 210 470 430 340 L430 840 L-30 840 Z" fill="url(#hWave3d)" stroke="url(#hRim)" stroke-width="1.5" filter="url(#shH)"/>
+        <g filter="url(#shH)">
+          <circle cx="295" cy="185" r="96" fill="url(#hOrb3d)" stroke="url(#hRim)" stroke-width="1.8"/>
+          <ellipse cx="262" cy="140" rx="46" ry="19" transform="rotate(-26 262 140)" fill="#ffffff" fill-opacity="0.34"/>
+          <path d="M225 235 A82 82 0 0 0 365 225" fill="none" stroke="#93c5fd" stroke-width="2.5" stroke-opacity="0.45" stroke-linecap="round"/>
+        </g>
+        <g filter="url(#shH)" transform="rotate(18 122 597)">
+          <rect x="43" y="518" width="175" height="175" rx="42" fill="#0f172a" fill-opacity="0.22"/>
+          <rect x="35" y="510" width="175" height="175" rx="42" fill="url(#hBlock3d)" stroke="url(#hRim)" stroke-width="1.8"/>
+          <rect x="52" y="527" width="84" height="22" rx="11" fill="#ffffff" fill-opacity="0.28"/>
+        </g>
+        <circle cx="95" cy="245" r="46" fill="url(#hOrb3d)" stroke="url(#hRim)" stroke-width="1.4" filter="url(#shH)"/>
       </svg>`,
-      wallet: `<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
+      wallet: `<svg viewBox="0 0 400 820" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <radialGradient id="bgW" cx="75%" cy="22%" r="55%"><stop offset="0%" stop-color="#93c5fd" stop-opacity="0.35"/><stop offset="100%" stop-color="#93c5fd" stop-opacity="0"/></radialGradient>
+          <filter id="shW" x="-25%" y="-25%" width="150%" height="150%">
+            <feDropShadow dx="0" dy="18" stdDeviation="15" flood-color="#0f172a" flood-opacity="0.44"/>
+          </filter>
+          <radialGradient id="wGlow1" cx="76%" cy="22%" r="52%"><stop offset="0%" stop-color="#60a5fa" stop-opacity="0.52"/><stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/></radialGradient>
+          <radialGradient id="wGlow2" cx="20%" cy="74%" r="52%"><stop offset="0%" stop-color="#a78bfa" stop-opacity="0.46"/><stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/></radialGradient>
+          <linearGradient id="wCardA" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f0f9ff" stop-opacity="0.54"/><stop offset="45%" stop-color="#60a5fa" stop-opacity="0.24"/><stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.34"/></linearGradient>
+          <linearGradient id="wCardB" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f5f3ff" stop-opacity="0.48"/><stop offset="50%" stop-color="#a78bfa" stop-opacity="0.22"/><stop offset="100%" stop-color="#1e293b" stop-opacity="0.32"/></linearGradient>
+          <radialGradient id="wCoin3d" cx="32%" cy="28%" r="72%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.60"/><stop offset="32%" stop-color="#93c5fd" stop-opacity="0.30"/><stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.38"/></radialGradient>
+          <linearGradient id="wRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.82"/><stop offset="100%" stop-color="#93c5fd" stop-opacity="0.22"/></linearGradient>
         </defs>
-        <rect width="400" height="800" fill="url(#bgW)"/>
-        <rect x="190" y="110" width="220" height="140" rx="22" transform="rotate(-12 300 180)" fill="none" stroke="var(--gl-r2)" stroke-width="1.5" stroke-opacity="0.36"/>
-        <rect x="-30" y="470" width="230" height="145" rx="22" transform="rotate(14 85 540)" fill="none" stroke="var(--gl-r3)" stroke-width="1.5" stroke-opacity="0.28"/>
-        <circle cx="290" cy="620" r="68" fill="none" stroke="var(--gl-a2)" stroke-width="1.3" stroke-opacity="0.25"/>
+        <rect width="400" height="820" fill="url(#wGlow1)"/><rect width="400" height="820" fill="url(#wGlow2)"/>
+        <g transform="rotate(-12 265 185)" filter="url(#shW)">
+          <rect x="142" y="113" width="255" height="156" rx="24" fill="#0f172a" fill-opacity="0.24"/>
+          <rect x="135" y="105" width="255" height="156" rx="24" fill="url(#wCardA)" stroke="url(#wRim)" stroke-width="1.8"/>
+          <path d="M165 105 L252 105 L195 261 L135 261 Z" fill="#ffffff" fill-opacity="0.18"/>
+          <rect x="164" y="146" width="46" height="34" rx="8" fill="#e2e8f0" fill-opacity="0.38" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.65"/>
+        </g>
+        <g transform="rotate(13 105 550)" filter="url(#shW)">
+          <rect x="-13" y="480" width="250" height="152" rx="24" fill="#0f172a" fill-opacity="0.22"/>
+          <rect x="-20" y="472" width="250" height="152" rx="24" fill="url(#wCardB)" stroke="url(#wRim)" stroke-width="1.8"/>
+          <rect x="18" y="512" width="165" height="18" rx="9" fill="#ffffff" fill-opacity="0.20"/>
+        </g>
+        <g filter="url(#shW)">
+          <circle cx="305" cy="615" r="56" fill="url(#wCoin3d)" stroke="url(#wRim)" stroke-width="1.8"/>
+          <circle cx="305" cy="615" r="42" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.30"/>
+          <ellipse cx="288" cy="588" rx="24" ry="10" transform="rotate(-24 288 588)" fill="#ffffff" fill-opacity="0.34"/>
+        </g>
       </svg>`,
-      exp: `<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
+      exp: `<svg viewBox="0 0 400 820" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <radialGradient id="bgE" cx="18%" cy="28%" r="58%"><stop offset="0%" stop-color="#6ee7b7" stop-opacity="0.30"/><stop offset="100%" stop-color="#6ee7b7" stop-opacity="0"/></radialGradient>
+          <filter id="shE" x="-25%" y="-25%" width="150%" height="150%">
+            <feDropShadow dx="0" dy="18" stdDeviation="15" flood-color="#0f172a" flood-opacity="0.42"/>
+          </filter>
+          <radialGradient id="eGlow1" cx="22%" cy="22%" r="52%"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.50"/><stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+          <radialGradient id="eGlow2" cx="82%" cy="72%" r="52%"><stop offset="0%" stop-color="#818cf8" stop-opacity="0.46"/><stop offset="100%" stop-color="#818cf8" stop-opacity="0"/></radialGradient>
+          <linearGradient id="eGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f0f9ff" stop-opacity="0.50"/><stop offset="48%" stop-color="#60a5fa" stop-opacity="0.22"/><stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.34"/></linearGradient>
+          <radialGradient id="eOrb3d" cx="32%" cy="28%" r="72%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.58"/><stop offset="32%" stop-color="#93c5fd" stop-opacity="0.30"/><stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.38"/></radialGradient>
+          <linearGradient id="eRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.80"/><stop offset="100%" stop-color="#93c5fd" stop-opacity="0.22"/></linearGradient>
         </defs>
-        <rect width="400" height="800" fill="url(#bgE)"/>
-        <path d="M-30 260 C90 210 180 330 430 220" fill="none" stroke="var(--gl-a2)" stroke-width="1.6" stroke-opacity="0.34"/>
-        <path d="M-30 590 C120 520 260 660 430 540" fill="none" stroke="var(--gl-r2)" stroke-width="1.4" stroke-opacity="0.28"/>
-        <circle cx="315" cy="390" r="78" fill="none" stroke="var(--gl-r3)" stroke-width="1.2" stroke-opacity="0.25"/>
+        <rect width="400" height="820" fill="url(#eGlow1)"/><rect width="400" height="820" fill="url(#eGlow2)"/>
+        <path d="M-25 250 C95 180 205 330 425 215 L425 385 C255 470 115 350 -25 425 Z" fill="url(#eGlass)" stroke="url(#eRim)" stroke-width="1.6" filter="url(#shE)"/>
+        <g transform="rotate(11 285 442)" filter="url(#shE)">
+          <rect x="217" y="348" width="150" height="205" rx="26" fill="#0f172a" fill-opacity="0.22"/>
+          <rect x="210" y="340" width="150" height="205" rx="26" fill="url(#eGlass)" stroke="url(#eRim)" stroke-width="1.8"/>
+          <rect x="234" y="378" width="88" height="13" rx="6.5" fill="#ffffff" fill-opacity="0.28"/>
+          <rect x="234" y="406" width="60" height="11" rx="5.5" fill="#ffffff" fill-opacity="0.20"/>
+        </g>
+        <g filter="url(#shE)">
+          <circle cx="90" cy="605" r="78" fill="url(#eOrb3d)" stroke="url(#eRim)" stroke-width="1.8"/>
+          <ellipse cx="66" cy="570" rx="34" ry="14" transform="rotate(-25 66 570)" fill="#ffffff" fill-opacity="0.34"/>
+        </g>
       </svg>`,
-      dist: `<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
+      dist: `<svg viewBox="0 0 400 820" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <radialGradient id="bgD" cx="80%" cy="18%" r="55%"><stop offset="0%" stop-color="#a5b4fc" stop-opacity="0.32"/><stop offset="100%" stop-color="#a5b4fc" stop-opacity="0"/></radialGradient>
+          <filter id="shD" x="-25%" y="-25%" width="150%" height="150%">
+            <feDropShadow dx="0" dy="18" stdDeviation="15" flood-color="#0f172a" flood-opacity="0.44"/>
+          </filter>
+          <radialGradient id="dGlow1" cx="76%" cy="20%" r="52%"><stop offset="0%" stop-color="#818cf8" stop-opacity="0.52"/><stop offset="100%" stop-color="#818cf8" stop-opacity="0"/></radialGradient>
+          <radialGradient id="dGlow2" cx="22%" cy="76%" r="52%"><stop offset="0%" stop-color="#60a5fa" stop-opacity="0.44"/><stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/></radialGradient>
+          <radialGradient id="dOrb3d" cx="32%" cy="28%" r="72%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.58"/><stop offset="32%" stop-color="#a5b4fc" stop-opacity="0.30"/><stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.38"/></radialGradient>
+          <linearGradient id="dGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#eef2ff" stop-opacity="0.50"/><stop offset="50%" stop-color="#818cf8" stop-opacity="0.22"/><stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.34"/></linearGradient>
+          <linearGradient id="dRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.80"/><stop offset="100%" stop-color="#a5b4fc" stop-opacity="0.22"/></linearGradient>
         </defs>
-        <rect width="400" height="800" fill="url(#bgD)"/>
-        <polygon points="320,90 390,210 250,210" fill="none" stroke="var(--gl-r3)" stroke-width="1.4" stroke-opacity="0.30"/>
-        <rect x="30" y="510" width="160" height="160" rx="28" transform="rotate(18 110 590)" fill="none" stroke="var(--gl-r2)" stroke-width="1.4" stroke-opacity="0.26"/>
+        <rect width="400" height="820" fill="url(#dGlow1)"/><rect width="400" height="820" fill="url(#dGlow2)"/>
+        <g filter="url(#shD)">
+          <circle cx="285" cy="195" r="102" fill="url(#dOrb3d)" stroke="url(#dRim)" stroke-width="1.8"/>
+          <path d="M300 180 L300 78 A102 102 0 0 1 394 220 Z" fill="#93c5fd" fill-opacity="0.34" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.72"/>
+          <ellipse cx="250" cy="150" rx="40" ry="16" transform="rotate(-24 250 150)" fill="#ffffff" fill-opacity="0.26"/>
+        </g>
+        <g transform="rotate(14 108 565)" filter="url(#shD)">
+          <rect x="35" y="493" width="160" height="160" rx="32" fill="#0f172a" fill-opacity="0.22"/>
+          <rect x="28" y="485" width="160" height="160" rx="32" fill="url(#dGlass)" stroke="url(#dRim)" stroke-width="1.7"/>
+        </g>
+        <g transform="rotate(-14 205 605)" filter="url(#shD)">
+          <rect x="151" y="552" width="120" height="120" rx="26" fill="#0f172a" fill-opacity="0.22"/>
+          <rect x="145" y="545" width="120" height="120" rx="26" fill="url(#dGlass)" stroke="url(#dRim)" stroke-width="1.6"/>
+        </g>
       </svg>`,
-      anal: `<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
+      anal: `<svg viewBox="0 0 400 820" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <radialGradient id="bgAn" cx="25%" cy="22%" r="58%"><stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.32"/><stop offset="100%" stop-color="#7dd3fc" stop-opacity="0"/></radialGradient>
+          <filter id="shA" x="-25%" y="-25%" width="150%" height="150%">
+            <feDropShadow dx="0" dy="18" stdDeviation="15" flood-color="#0f172a" flood-opacity="0.44"/>
+          </filter>
+          <radialGradient id="aGlow1" cx="24%" cy="22%" r="54%"><stop offset="0%" stop-color="#60a5fa" stop-opacity="0.52"/><stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/></radialGradient>
+          <radialGradient id="aGlow2" cx="80%" cy="74%" r="52%"><stop offset="0%" stop-color="#a78bfa" stop-opacity="0.44"/><stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/></radialGradient>
+          <linearGradient id="aGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#eff6ff" stop-opacity="0.52"/><stop offset="50%" stop-color="#60a5fa" stop-opacity="0.22"/><stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.34"/></linearGradient>
+          <linearGradient id="aRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.82"/><stop offset="100%" stop-color="#93c5fd" stop-opacity="0.22"/></linearGradient>
         </defs>
-        <rect width="400" height="800" fill="url(#bgAn)"/>
-        <path d="M20 640 L110 550 L185 590 L290 430 L380 465" fill="none" stroke="var(--gl-a1)" stroke-width="1.8" stroke-opacity="0.34"/>
-        <circle cx="290" cy="430" r="6" fill="var(--gl-a2)" fill-opacity="0.45"/>
-        <circle cx="110" cy="210" r="88" fill="none" stroke="var(--gl-r2)" stroke-width="1.3" stroke-opacity="0.26"/>
+        <rect width="400" height="820" fill="url(#aGlow1)"/><rect width="400" height="820" fill="url(#aGlow2)"/>
+        <g filter="url(#shA)">
+          <rect x="58" y="151" width="44" height="115" rx="14" fill="#0f172a" fill-opacity="0.22"/>
+          <rect x="52" y="145" width="44" height="115" rx="14" fill="url(#aGlass)" stroke="url(#aRim)" stroke-width="1.6"/>
+          <rect x="116" y="111" width="44" height="155" rx="14" fill="#0f172a" fill-opacity="0.22"/>
+          <rect x="110" y="105" width="44" height="155" rx="14" fill="url(#aGlass)" stroke="url(#aRim)" stroke-width="1.7"/>
+          <rect x="174" y="171" width="44" height="95" rx="14" fill="#0f172a" fill-opacity="0.22"/>
+          <rect x="168" y="165" width="44" height="95" rx="14" fill="url(#aGlass)" stroke="url(#aRim)" stroke-width="1.6"/>
+        </g>
+        <path d="M-15 655 L95 545 L180 590 L290 405 L415 455 L415 830 L-15 830 Z" fill="url(#aGlass)" stroke="url(#aRim)" stroke-width="1.8" filter="url(#shA)"/>
+        <circle cx="290" cy="405" r="24" fill="#c7d2fe" fill-opacity="0.38" stroke="#ffffff" stroke-width="1.6" stroke-opacity="0.78" filter="url(#shA)"/>
       </svg>`,
-      sav: `<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
+      sav: `<svg viewBox="0 0 400 820" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <radialGradient id="bgS" cx="72%" cy="24%" r="58%"><stop offset="0%" stop-color="#6ee7b7" stop-opacity="0.34"/><stop offset="100%" stop-color="#6ee7b7" stop-opacity="0"/></radialGradient>
+          <filter id="shS" x="-25%" y="-25%" width="150%" height="150%">
+            <feDropShadow dx="0" dy="18" stdDeviation="15" flood-color="#0f172a" flood-opacity="0.44"/>
+          </filter>
+          <radialGradient id="sGlow1" cx="72%" cy="22%" r="54%"><stop offset="0%" stop-color="#60a5fa" stop-opacity="0.52"/><stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/></radialGradient>
+          <radialGradient id="sGlow2" cx="22%" cy="74%" r="52%"><stop offset="0%" stop-color="#c4b5fd" stop-opacity="0.44"/><stop offset="100%" stop-color="#c4b5fd" stop-opacity="0"/></radialGradient>
+          <linearGradient id="sGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f0f9ff" stop-opacity="0.52"/><stop offset="48%" stop-color="#93c5fd" stop-opacity="0.22"/><stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.36"/></linearGradient>
+          <radialGradient id="sOrb3d" cx="32%" cy="28%" r="72%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.58"/><stop offset="32%" stop-color="#93c5fd" stop-opacity="0.30"/><stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.38"/></radialGradient>
+          <linearGradient id="sRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.82"/><stop offset="100%" stop-color="#a5b4fc" stop-opacity="0.24"/></linearGradient>
         </defs>
-        <rect width="400" height="800" fill="url(#bgS)"/>
-        <path d="M300 100 L370 132 V200 C370 255 300 290 300 290 C300 290 230 255 230 200 V132 Z" fill="none" stroke="var(--gl-a2)" stroke-width="1.5" stroke-opacity="0.34"/>
-        <circle cx="95" cy="590" r="105" fill="none" stroke="var(--gl-r2)" stroke-width="1.3" stroke-opacity="0.26"/>
+        <rect width="400" height="820" fill="url(#sGlow1)"/><rect width="400" height="820" fill="url(#sGlow2)"/>
+        <g filter="url(#shS)">
+          <path d="M298 98 L384 136 V220 C384 288 298 331 298 331 C298 331 212 288 212 220 V136 Z" fill="#0f172a" fill-opacity="0.22"/>
+          <path d="M292 92 L378 130 V214 C378 282 292 325 292 325 C292 325 206 282 206 214 V130 Z" fill="url(#sGlass)" stroke="url(#sRim)" stroke-width="1.9"/>
+          <path d="M262 206 L284 228 L326 180" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.72"/>
+        </g>
+        <g filter="url(#shS)">
+          <circle cx="96" cy="592" r="106" fill="url(#sOrb3d)" stroke="url(#sRim)" stroke-width="1.8"/>
+          <circle cx="96" cy="592" r="56" fill="#0f172a" fill-opacity="0.16" stroke="url(#sRim)" stroke-width="1.4"/>
+          <ellipse cx="64" cy="542" rx="42" ry="17" transform="rotate(-24 64 542)" fill="#ffffff" fill-opacity="0.30"/>
+        </g>
       </svg>`,
-      debt: `<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
+      debt: `<svg viewBox="0 0 400 820" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <radialGradient id="bgDb" cx="22%" cy="20%" r="58%"><stop offset="0%" stop-color="#c4b5fd" stop-opacity="0.30"/><stop offset="100%" stop-color="#c4b5fd" stop-opacity="0"/></radialGradient>
+          <filter id="shDb" x="-25%" y="-25%" width="150%" height="150%">
+            <feDropShadow dx="0" dy="18" stdDeviation="15" flood-color="#0f172a" flood-opacity="0.44"/>
+          </filter>
+          <radialGradient id="dbGlow1" cx="24%" cy="18%" r="54%"><stop offset="0%" stop-color="#a78bfa" stop-opacity="0.50"/><stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/></radialGradient>
+          <radialGradient id="dbGlow2" cx="80%" cy="74%" r="52%"><stop offset="0%" stop-color="#60a5fa" stop-opacity="0.44"/><stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/></radialGradient>
+          <linearGradient id="dbGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f5f3ff" stop-opacity="0.50"/><stop offset="48%" stop-color="#a78bfa" stop-opacity="0.22"/><stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.36"/></linearGradient>
+          <radialGradient id="dbOrb3d" cx="32%" cy="28%" r="72%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.58"/><stop offset="32%" stop-color="#c4b5fd" stop-opacity="0.30"/><stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.38"/></radialGradient>
+          <linearGradient id="dbRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.80"/><stop offset="100%" stop-color="#c4b5fd" stop-opacity="0.22"/></linearGradient>
         </defs>
-        <rect width="400" height="800" fill="url(#bgDb)"/>
-        <path d="M-20 220 Q160 320 420 180" fill="none" stroke="var(--gl-r3)" stroke-width="1.5" stroke-opacity="0.30"/>
-        <path d="M-20 620 Q180 510 420 650" fill="none" stroke="var(--gl-r2)" stroke-width="1.4" stroke-opacity="0.26"/>
+        <rect width="400" height="820" fill="url(#dbGlow1)"/><rect width="400" height="820" fill="url(#dbGlow2)"/>
+        <path d="M-25 225 Q160 335 425 170 L425 -10 L-25 -10 Z" fill="url(#dbGlass)" stroke="url(#dbRim)" stroke-width="1.7" filter="url(#shDb)"/>
+        <g filter="url(#shDb)">
+          <rect x="52" y="391" width="125" height="34" rx="14" fill="#0f172a" fill-opacity="0.22"/>
+          <rect x="46" y="385" width="125" height="34" rx="14" fill="url(#dbGlass)" stroke="url(#dbRim)" stroke-width="1.6"/>
+          <rect x="52" y="438" width="88" height="34" rx="14" fill="#0f172a" fill-opacity="0.22"/>
+          <rect x="46" y="432" width="88" height="34" rx="14" fill="url(#dbGlass)" stroke="url(#dbRim)" stroke-width="1.6"/>
+        </g>
+        <g filter="url(#shDb)">
+          <circle cx="295" cy="435" r="76" fill="url(#dbOrb3d)" stroke="url(#dbRim)" stroke-width="1.8"/>
+          <ellipse cx="272" cy="402" rx="32" ry="13" transform="rotate(-24 272 402)" fill="#ffffff" fill-opacity="0.32"/>
+        </g>
+        <path d="M-25 630 Q180 505 425 645 L425 830 L-25 830 Z" fill="url(#dbGlass)" stroke="url(#dbRim)" stroke-width="1.7" filter="url(#shDb)"/>
       </svg>`,
-      invest: `<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
+      invest: `<svg viewBox="0 0 400 820" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <radialGradient id="bgI" cx="78%" cy="16%" r="55%"><stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.35"/><stop offset="100%" stop-color="#7dd3fc" stop-opacity="0"/></radialGradient>
-          <radialGradient id="bgI2" cx="20%" cy="76%" r="55%"><stop offset="0%" stop-color="#6ee7b7" stop-opacity="0.28"/><stop offset="100%" stop-color="#6ee7b7" stop-opacity="0"/></radialGradient>
+          <filter id="shI" x="-25%" y="-25%" width="150%" height="150%">
+            <feDropShadow dx="0" dy="18" stdDeviation="15" flood-color="#0f172a" flood-opacity="0.44"/>
+          </filter>
+          <radialGradient id="iGlow1" cx="76%" cy="16%" r="52%"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.52"/><stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+          <radialGradient id="iGlow2" cx="18%" cy="74%" r="52%"><stop offset="0%" stop-color="#818cf8" stop-opacity="0.46"/><stop offset="100%" stop-color="#818cf8" stop-opacity="0"/></radialGradient>
+          <linearGradient id="iGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f0f9ff" stop-opacity="0.52"/><stop offset="48%" stop-color="#60a5fa" stop-opacity="0.22"/><stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.36"/></linearGradient>
+          <radialGradient id="iOrb3d" cx="32%" cy="28%" r="72%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.60"/><stop offset="32%" stop-color="#93c5fd" stop-opacity="0.30"/><stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.38"/></radialGradient>
+          <linearGradient id="iRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.82"/><stop offset="100%" stop-color="#93c5fd" stop-opacity="0.24"/></linearGradient>
         </defs>
-        <rect width="400" height="800" fill="url(#bgI)"/><rect width="400" height="800" fill="url(#bgI2)"/>
-        <path d="M-20 630 C80 570 150 590 230 470 C300 365 340 270 420 210" fill="none" stroke="var(--gl-a2)" stroke-width="2" stroke-opacity="0.38"/>
-        <circle cx="315" cy="180" r="80" fill="none" stroke="var(--gl-r2)" stroke-width="1.2" stroke-opacity="0.25"/>
+        <rect width="400" height="820" fill="url(#iGlow1)"/><rect width="400" height="820" fill="url(#iGlow2)"/>
+        <g filter="url(#shI)">
+          <line x1="88" y1="195" x2="88" y2="310" stroke="#bae6fd" stroke-width="2.2" stroke-opacity="0.62"/>
+          <rect x="75" y="226" width="36" height="66" rx="10" fill="#0f172a" fill-opacity="0.22"/>
+          <rect x="70" y="220" width="36" height="66" rx="10" fill="url(#iGlass)" stroke="url(#iRim)" stroke-width="1.7"/>
+          <line x1="142" y1="150" x2="142" y2="285" stroke="#a5b4fc" stroke-width="2.2" stroke-opacity="0.64"/>
+          <rect x="129" y="182" width="36" height="80" rx="10" fill="#0f172a" fill-opacity="0.22"/>
+          <rect x="124" y="176" width="36" height="80" rx="10" fill="url(#iGlass)" stroke="url(#iRim)" stroke-width="1.7"/>
+        </g>
+        <g filter="url(#shI)">
+          <circle cx="310" cy="182" r="82" fill="url(#iOrb3d)" stroke="url(#iRim)" stroke-width="1.8"/>
+          <ellipse cx="284" cy="144" rx="36" ry="15" transform="rotate(-24 284 144)" fill="#ffffff" fill-opacity="0.34"/>
+        </g>
+        <path d="M-20 650 C85 575 150 600 230 470 C295 365 340 265 420 205 L420 830 L-20 830 Z" fill="url(#iGlass)" stroke="url(#iRim)" stroke-width="1.9" filter="url(#shI)"/>
       </svg>`,
-      settings: `<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
+      settings: `<svg viewBox="0 0 400 820" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <radialGradient id="bgSt" cx="50%" cy="22%" r="60%"><stop offset="0%" stop-color="#94a3b8" stop-opacity="0.32"/><stop offset="100%" stop-color="#94a3b8" stop-opacity="0"/></radialGradient>
+          <filter id="shSt" x="-25%" y="-25%" width="150%" height="150%">
+            <feDropShadow dx="0" dy="18" stdDeviation="15" flood-color="#0f172a" flood-opacity="0.44"/>
+          </filter>
+          <radialGradient id="stGlow1" cx="50%" cy="22%" r="54%"><stop offset="0%" stop-color="#94a3b8" stop-opacity="0.50"/><stop offset="100%" stop-color="#94a3b8" stop-opacity="0"/></radialGradient>
+          <radialGradient id="stGlow2" cx="25%" cy="76%" r="50%"><stop offset="0%" stop-color="#60a5fa" stop-opacity="0.40"/><stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/></radialGradient>
+          <radialGradient id="stOrb3d" cx="32%" cy="28%" r="72%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.58"/><stop offset="34%" stop-color="#cbd5e1" stop-opacity="0.28"/><stop offset="100%" stop-color="#0f172a" stop-opacity="0.38"/></radialGradient>
+          <linearGradient id="stGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f8fafc" stop-opacity="0.48"/><stop offset="55%" stop-color="#94a3b8" stop-opacity="0.20"/><stop offset="100%" stop-color="#0f172a" stop-opacity="0.34"/></linearGradient>
+          <linearGradient id="stRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.80"/><stop offset="100%" stop-color="#94a3b8" stop-opacity="0.22"/></linearGradient>
         </defs>
-        <rect width="400" height="800" fill="url(#bgSt)"/>
-        <circle cx="310" cy="200" r="90" fill="none" stroke="var(--gl-r2)" stroke-width="1.3" stroke-opacity="0.28"/>
-        <circle cx="310" cy="200" r="44" fill="none" stroke="var(--gl-a1)" stroke-width="1.3" stroke-opacity="0.30"/>
-        <circle cx="85" cy="600" r="110" fill="none" stroke="var(--gl-r3)" stroke-width="1.2" stroke-opacity="0.24"/>
+        <rect width="400" height="820" fill="url(#stGlow1)"/><rect width="400" height="820" fill="url(#stGlow2)"/>
+        <g filter="url(#shSt)">
+          <circle cx="300" cy="205" r="96" fill="url(#stOrb3d)" stroke="url(#stRim)" stroke-width="1.8"/>
+          <circle cx="300" cy="205" r="46" fill="#0f172a" fill-opacity="0.26" stroke="url(#stRim)" stroke-width="1.6"/>
+          <ellipse cx="268" cy="158" rx="38" ry="15" transform="rotate(-24 268 158)" fill="#ffffff" fill-opacity="0.30"/>
+        </g>
+        <g transform="rotate(-14 126 577)" filter="url(#shSt)">
+          <rect x="52" y="503" width="165" height="165" rx="38" fill="#0f172a" fill-opacity="0.22"/>
+          <rect x="44" y="495" width="165" height="165" rx="38" fill="url(#stGlass)" stroke="url(#stRim)" stroke-width="1.7"/>
+        </g>
       </svg>`
     };
 
@@ -3891,39 +4067,87 @@
       }
     }
 
-    async function load(month, analyticsMonth) {
+    const loadedSections = { home: false, dist: false, anal: false, debt: false };
+
+    async function loadDistSection(month) {
+      setSyncing(true);
+      try {
+        const params = { action: 'dist' };
+        if (month) params.month = month;
+        const d = await apiCall(params);
+        if (d.distribution) distData = d.distribution;
+        if (d.rubleSplit !== undefined) rubleSplitData = d.rubleSplit;
+        loadedSections.dist = true;
+        renderDist();
+        if (loadedSections.anal) renderAnalytics();
+        saveLocalCache();
+      } catch (err) {
+      } finally {
+        setSyncing(false);
+      }
+    }
+
+    async function loadAnalSection(analyticsMonth) {
+      setSyncing(true);
+      try {
+        const params = { action: 'anal_bundle' };
+        if (analyticsMonth) params.analyticsMonth = analyticsMonth;
+        const d = await apiCall(params);
+        if (d.analytics) analData = d.analytics;
+        if (d.taxDeduction !== undefined) taxDedData = d.taxDeduction;
+        if (d.netWorth !== undefined) netWorthData = d.netWorth;
+        loadedSections.anal = true;
+        renderAnalytics();
+        saveLocalCache();
+      } catch (err) {
+      } finally {
+        setSyncing(false);
+      }
+    }
+
+    async function loadDebtsSection() {
+      setSyncing(true);
+      try {
+        const d = await apiCall({ action: 'debts' });
+        debtsData = d;
+        loadedSections.debt = true;
+        renderDebts();
+        saveLocalCache();
+      } catch (err) {
+      } finally {
+        setSyncing(false);
+      }
+    }
+
+    async function load(month, analyticsMonth, forceFresh) {
       const hasCache = restoreLocalCache();
       renderCashback();
       renderRoulette();
       setSyncing(true);
 
-      if (!month && !analyticsMonth) {
-        apiCall({ action: 'fast' })
-          .then(fastRes => {
-            if (fastRes && fastRes.expenses) {
-              expData = fastRes.expenses;
-              renderExpenses();
-            }
-            if (fastRes && Array.isArray(fastRes.cashback)) {
-              cashbackData = fastRes.cashback;
-              renderCashback();
-            }
-            if (fastRes && Array.isArray(fastRes.walletCards)) {
-              walletCardsData = fastRes.walletCards;
-              renderWallet();
-            }
-            if (fastRes && fastRes.macroUrls) {
-              applyMacroUrlsFromServer(fastRes.macroUrls);
-            }
-            saveLocalCache();
-          })
-          .catch(() => {});
-      }
-
       try {
+        if (!month && !analyticsMonth && !forceFresh) {
+          const data = await apiCall({ action: 'home' });
+          expData = data.expenses;
+          cashbackData = Array.isArray(data.cashback) ? data.cashback : [];
+          walletCardsData = Array.isArray(data.walletCards) ? data.walletCards : [];
+          if (data.macroUrls) applyMacroUrlsFromServer(data.macroUrls);
+          savData = data.savings;
+          passiveData = data.passive;
+          loadedSections.home = true;
+          renderExpenses();
+          renderCashback();
+          renderWallet();
+          renderSavings();
+          if (currentScreenName === 'home') renderHome();
+          saveLocalCache();
+          return;
+        }
+
         const params = { action: 'get' };
         if (month) params.month = month;
         if (analyticsMonth) params.analyticsMonth = analyticsMonth;
+        if (forceFresh) params.nocache = '1';
         const data = await apiCall(params);
         expData = data.expenses;
         cashbackData = Array.isArray(data.cashback) ? data.cashback : [];
@@ -3936,6 +4160,11 @@
         netWorthData = data.netWorth;
         debtsData = data.debts;
         walletCardsData = Array.isArray(data.walletCards) ? data.walletCards : [];
+        if (data.macroUrls) applyMacroUrlsFromServer(data.macroUrls);
+        loadedSections.home = true;
+        loadedSections.dist = true;
+        loadedSections.anal = true;
+        loadedSections.debt = true;
         renderExpenses();
         renderCashback();
         renderWallet();
@@ -3943,6 +4172,7 @@
         renderAnalytics();
         renderSavings();
         renderDebts();
+        if (currentScreenName === 'home') renderHome();
         saveLocalCache();
       } catch (err) {
         if (!hasCache) {
@@ -5589,6 +5819,15 @@
         if (!portData) loadPortfolio();
         if (!expPortData) loadExperiment();
       }
+      if (name === 'dist' && !loadedSections.dist) {
+        loadDistSection(distData ? distData.month : null);
+      }
+      if (name === 'anal' && !loadedSections.anal) {
+        loadAnalSection(analData ? analData.selectedMonth : null);
+      }
+      if (name === 'debt' && !loadedSections.debt) {
+        loadDebtsSection();
+      }
       if (name === 'invest') {
         if (!portData || currentInvestSubTab === 'main') loadPortfolio();
         if (!expPortData || currentInvestSubTab === 'exp') loadExperiment();
@@ -5601,10 +5840,11 @@
       try {
         await load(
           distData ? distData.month : null,
-          analData ? analData.selectedMonth : null
+          analData ? analData.selectedMonth : null,
+          true
         );
         if (currentScreenName === 'home' || currentScreenName === 'invest') {
-          await Promise.all([loadPortfolio(), loadExperiment()]);
+          await Promise.all([loadPortfolio(true), loadExperiment(true)]);
           renderHome();
         }
       } finally {
@@ -5638,11 +5878,13 @@
     }
     restoreInvCache();
 
-    async function loadPortfolio() {
+    async function loadPortfolio(forceFresh) {
       if (portData) renderPortfolio();
       setSyncing(true);
       try {
-        portData = await apiCall({ action: 'portfolio' });
+        const p = { action: 'portfolio' };
+        if (forceFresh) p.nocache = '1';
+        portData = await apiCall(p);
         renderPortfolio();
         saveInvCache();
       } catch (err) {
@@ -5654,11 +5896,13 @@
       }
     }
 
-    async function loadExperiment() {
+    async function loadExperiment(forceFresh) {
       if (expPortData) renderExperiment();
       setSyncing(true);
       try {
-        expPortData = await apiCall({ action: 'experiment' });
+        const p = { action: 'experiment' };
+        if (forceFresh) p.nocache = '1';
+        expPortData = await apiCall(p);
         renderExperiment();
         saveInvCache();
       } catch (err) {
