@@ -3068,7 +3068,6 @@
     }
 
     hydrateUiIcons();
-    updateScreenBg('home');
     initTheme();
 
     function getKey() {
@@ -3206,6 +3205,7 @@
       if (!layer) return;
       layer.innerHTML = SCREEN_BG_ART[name] || SCREEN_BG_ART.home;
     }
+    updateScreenBg('home');
 
     function switchScreen(name) {
       document.getElementById('screenHome').classList.toggle('hidden', name !== 'home');
@@ -3525,14 +3525,11 @@
     function openSettingsModal() {
       const dd = document.getElementById('navDropdown');
       if (dd) dd.classList.add('hidden');
-      const toast = document.getElementById('settingsToast');
-      if (toast) toast.textContent = '';
-      updateBioBadge();
-      document.getElementById('settingsModal').classList.remove('hidden');
+      switchScreen('settings');
     }
 
     function closeSettingsModal() {
-      document.getElementById('settingsModal').classList.add('hidden');
+      switchScreen('home');
     }
 
     async function toggleBiometricLock() {
@@ -3683,19 +3680,11 @@
     function openMacroModal() {
       const dd = document.getElementById('navDropdown');
       if (dd) dd.classList.add('hidden');
-      const yInp = document.getElementById('mdYandexUrl');
-      const mInp = document.getElementById('mdMirPayUrl');
-      const tInp = document.getElementById('mdTinvestUrl');
-      const toast = document.getElementById('macroToast');
-      if (yInp) yInp.value = localStorage.getItem(MD_YANDEX_KEY) || '';
-      if (mInp) mInp.value = localStorage.getItem(MD_MIRPAY_KEY) || '';
-      if (tInp) tInp.value = localStorage.getItem(MD_TINVEST_KEY) || '';
-      if (toast) toast.textContent = '';
-      document.getElementById('macroModal').classList.remove('hidden');
+      switchScreen('settings');
     }
 
     function closeMacroModal() {
-      document.getElementById('macroModal').classList.add('hidden');
+      switchScreen('home');
     }
 
     function applyMacroUrlsFromServer(urls) {
