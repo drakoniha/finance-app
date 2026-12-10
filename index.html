@@ -738,101 +738,6 @@
     .avg-up { color: var(--warn); font-weight: 700; }
     .avg-down { color: var(--topup); font-weight: 700; }
 
-    /* Доска достижений (Ачивки) */
-    .ach-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .ach-counter {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--topup);
-      background: var(--topup-bg);
-      padding: 4px 10px;
-      border-radius: 12px;
-      white-space: nowrap;
-    }
-    .ach-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 12px;
-    }
-    .ach-card {
-      background: var(--bg);
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 11px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      opacity: 0.72;
-      transition: opacity 0.2s ease;
-    }
-    .ach-card.unlocked {
-      background: var(--card);
-      border-color: var(--topup);
-      opacity: 1;
-      box-shadow: var(--shadow);
-    }
-    .ach-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-    .ach-icon {
-      font-size: 20px;
-      line-height: 1;
-    }
-    .ach-card:not(.unlocked) .ach-icon {
-      filter: grayscale(0.75);
-    }
-    .ach-check {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--topup);
-      background: var(--topup-bg);
-      padding: 2px 6px;
-      border-radius: 8px;
-    }
-    .ach-pct {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-    }
-    .ach-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text);
-      line-height: 1.25;
-    }
-    .ach-desc {
-      font-size: 11px;
-      color: var(--muted);
-      line-height: 1.3;
-      flex: 1;
-    }
-    .ach-track {
-      width: 100%;
-      height: 5px;
-      background: var(--track);
-      border-radius: 99px;
-      overflow: hidden;
-      margin-top: 2px;
-    }
-    .ach-fill {
-      height: 100%;
-      border-radius: 99px;
-      background: var(--primary);
-    }
-    .ach-card.unlocked .ach-fill {
-      background: var(--topup);
-    }
-
     .piggy-top {
       display: flex;
       align-items: baseline;
@@ -1288,29 +1193,6 @@
       vertical-align: middle;
     }
 
-    .hero-days {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(255,255,255,0.16);
-      display: grid;
-      grid-template-columns: repeat(15, 1fr);
-      gap: 4px;
-    }
-    .day-sq {
-      aspect-ratio: 1 / 1;
-      border-radius: 3.5px;
-      cursor: pointer;
-    }
-    .day-sq.ok { background: #6ee7b7; }
-    .day-sq.over { background: #fca5a5; }
-    .day-sq.future { background: rgba(255,255,255,0.22); }
-    .day-sq.today { outline: 1.5px solid #fff; outline-offset: 1px; }
-    .hero-day-hint {
-      margin-top: 6px;
-      font-size: 11.5px;
-      opacity: 0.9;
-      min-height: 15px;
-    }
     .seg-bar {
       display: flex;
       width: 100%;
@@ -3012,8 +2894,7 @@
         renderWallet();
       }
       if (name === 'anal') {
-        renderAchievements();
-      }
+        }
       if (name === 'sav') {
         renderRoulette();
       }
@@ -3745,26 +3626,6 @@
       } finally {
         setSyncing(false);
       }
-    }
-
-    function renderDayGridHtml(grid) {
-      if (!grid || !grid.length) return '';
-      const cols = grid.length <= 16 ? grid.length : Math.ceil(grid.length / 2);
-      const squares = grid.map(d =>
-        `<div class="day-sq ${d.status}${d.isToday ? ' today' : ''}" onclick="showDayHint('${escapeHtml(d.date)}', '${escapeHtml(d.spent)}', '${d.status}')" title="${escapeHtml(d.date)}: ${escapeHtml(d.spent)}"></div>`
-      ).join('');
-      return `
-        <div class="hero-days" style="grid-template-columns: repeat(${cols}, 1fr);">${squares}</div>
-        <div class="hero-day-hint hidden" id="dayGridHint"></div>`;
-    }
-
-    function showDayHint(dateStr, spentStr, status) {
-      const el = document.getElementById('dayGridHint');
-      if (!el) return;
-      el.textContent = status === 'future'
-        ? `${dateStr} — будущий день`
-        : `${dateStr} — потрачено ${spentStr}`;
-      el.classList.remove('hidden');
     }
 
     function renderExpenses() {
@@ -4643,160 +4504,6 @@
       }
     }
 
-    function renderAchievements() {
-      const gridEl = document.getElementById('achGrid');
-      const counterEl = document.getElementById('achCounter');
-      const totalBarEl = document.getElementById('achTotalBar');
-      if (!gridEl) return;
-
-      const debtPct = debtsData ? (Number(debtsData.totalPct) || 0) : 0;
-      const debtItems = (debtsData && debtsData.items) ? debtsData.items : [];
-      const debtJournal = (debtsData && debtsData.journal) ? debtsData.journal : [];
-      const closedCount = debtItems.filter(d => Number(d.remNum) <= 0).length;
-      const borisItem = debtItems.find(d => (d.name || '').toLowerCase().includes('борис'));
-      const borisPct = borisItem ? (Number(borisItem.pct) || 0) : 0;
-      const borisClosed = borisItem ? Number(borisItem.remNum) <= 0 : false;
-      const allDebtsClosed = debtsData && Number(debtsData.totalRemNum) <= 0;
-
-      const pillowBal = savData && savData.pillow ? (Number(savData.pillow.balanceNum) || 0) : 0;
-      const fundBal = savData && savData.fund ? (Number(savData.fund.balanceNum) || 0) : 0;
-      const totalSav = pillowBal + fundBal;
-      const goals = (savData && savData.goals) ? savData.goals : [];
-      const maxGoalPct = goals.length ? Math.max(...goals.map(g => Number(g.pct) || 0)) : 0;
-
-      const availNum = analData ? parseAmountText(analData.totalAvail) : 0;
-      const spentNum = analData ? (Number(analData.totalSpentNum) || parseAmountText(analData.totalSpent)) : 0;
-      const cycleInPlus = availNum > 0 && spentNum > 0 && spentNum <= availNum;
-      const cats = (analData && analData.categories) ? analData.categories : [];
-      const hasMp = cats.some(c => {
-        const n = (c.name || '').toLowerCase();
-        return n.includes('маркетплейс') || n.includes('wb') || n.includes('ozon');
-      });
-      const noMpInCycle = analData && spentNum > 0 && !hasMp;
-
-      const list = [
-        {
-          icon: '🏁',
-          title: 'Первый шаг',
-          desc: 'Внесён первый платёж в журнал долгов',
-          unlocked: debtJournal.length > 0,
-          pct: debtJournal.length > 0 ? 100 : 0
-        },
-        {
-          icon: '📉',
-          title: 'Минус 10%',
-          desc: 'Погашено 10% от общего долга',
-          unlocked: debtPct >= 10,
-          pct: Math.min(100, Math.round((debtPct / 10) * 100))
-        },
-        {
-          icon: '🔥',
-          title: 'Четверть пути',
-          desc: 'Погашено 25% от общего долга',
-          unlocked: debtPct >= 25,
-          pct: Math.min(100, Math.round((debtPct / 25) * 100))
-        },
-        {
-          icon: '⛰️',
-          title: 'Экватор',
-          desc: 'Половина всех долгов позади',
-          unlocked: debtPct >= 50,
-          pct: Math.min(100, Math.round((debtPct / 50) * 100))
-        },
-        {
-          icon: '🎯',
-          title: 'Первый закрытый',
-          desc: 'Один из кредитов доведён до 0 ₽',
-          unlocked: closedCount > 0,
-          pct: closedCount > 0 ? 100 : Math.min(99, Math.round(Math.max(0, ...debtItems.map(d => Number(d.pct) || 0))))
-        },
-        {
-          icon: '🤝',
-          title: 'Расчёт с Борисом',
-          desc: 'Личный долг полностью закрыт',
-          unlocked: borisClosed,
-          pct: borisClosed ? 100 : Math.min(99, Math.round(borisPct))
-        },
-        {
-          icon: '🕊️',
-          title: 'Полная свобода',
-          desc: 'Общий остаток всех долгов — 0 ₽',
-          unlocked: Boolean(allDebtsClosed),
-          pct: allDebtsClosed ? 100 : Math.min(99, Math.round(debtPct))
-        },
-        {
-          icon: '🛡️',
-          title: 'Подушка 50к',
-          desc: 'Накоплено 50 000 ₽ в Подушке',
-          unlocked: pillowBal >= 50000,
-          pct: Math.min(100, Math.round((pillowBal / 50000) * 100))
-        },
-        {
-          icon: '🏰',
-          title: 'Подушка 100к',
-          desc: 'Накоплено 100 000 ₽ в Подушке',
-          unlocked: pillowBal >= 100000,
-          pct: Math.min(100, Math.round((pillowBal / 100000) * 100))
-        },
-        {
-          icon: '💎',
-          title: 'Свои 100к',
-          desc: 'В Подушке и Фонде вместе 100 000 ₽',
-          unlocked: totalSav >= 100000,
-          pct: Math.min(100, Math.round((totalSav / 100000) * 100))
-        },
-        {
-          icon: '✨',
-          title: 'Первая мечта',
-          desc: 'Создан первый конверт-цель в Фонде',
-          unlocked: goals.length > 0,
-          pct: goals.length > 0 ? 100 : 0
-        },
-        {
-          icon: '🎉',
-          title: 'Цель собрана',
-          desc: 'Конверт в Фонде заполнен на 100%',
-          unlocked: maxGoalPct >= 100,
-          pct: Math.min(100, Math.round(maxGoalPct))
-        },
-        {
-          icon: '💚',
-          title: 'Цикл в плюсе',
-          desc: 'Траты цикла не превышают бюджет',
-          unlocked: cycleInPlus,
-          pct: cycleInPlus ? 100 : 0
-        },
-        {
-          icon: '🛍️',
-          title: 'Без маркетплейсов',
-          desc: '0 ₽ на маркетплейсы в этом цикле',
-          unlocked: Boolean(noMpInCycle),
-          pct: noMpInCycle ? 100 : 0
-        }
-      ];
-
-      const unlockedCount = list.filter(a => a.unlocked).length;
-      const totalPct = Math.round((unlockedCount / list.length) * 100);
-      counterEl.textContent = `${unlockedCount} из ${list.length}`;
-      totalBarEl.style.width = `${totalPct}%`;
-
-      gridEl.innerHTML = list.map(a => `
-        <div class="ach-card ${a.unlocked ? 'unlocked' : ''}">
-          <div class="ach-top">
-            <span class="ach-icon">${a.icon}</span>
-            ${a.unlocked
-              ? '<span class="ach-check">✓</span>'
-              : `<span class="ach-pct">${a.pct}%</span>`}
-          </div>
-          <div class="ach-title">${escapeHtml(a.title)}</div>
-          <div class="ach-desc">${escapeHtml(a.desc)}</div>
-          <div class="ach-track">
-            <div class="ach-fill" style="width:${a.unlocked ? 100 : a.pct}%;"></div>
-          </div>
-        </div>
-      `).join('');
-    }
-
     function renderAnalytics() {
       if (!analData) return;
       const sel = document.getElementById('analMonthSelect');
@@ -5001,7 +4708,6 @@
         `).join('');
       }
 
-      renderAchievements();
     }
 
     async function submitPillowFact() {
@@ -5255,7 +4961,6 @@
         `).join('');
       }
 
-      renderAchievements();
     }
 
     let debtCalcMode = 'term';
@@ -6963,15 +6668,11 @@
 
 
     function renderHome() {
-      // 1. На руках (верхняя панель Трат, без сетки дней)
+      // 1. На руках (верхняя панель Трат)
       const expHeroSrc = document.getElementById('expHero');
       const homeExpHero = document.getElementById('homeExpHero');
       if (expHeroSrc && homeExpHero && expData && !expData.error) {
         homeExpHero.innerHTML = expHeroSrc.innerHTML;
-        const gridEl = homeExpHero.querySelector('.hero-days');
-        const hintEl = homeExpHero.querySelector('.hero-day-hint');
-        if (gridEl) gridEl.remove();
-        if (hintEl) hintEl.remove();
       }
 
       // 2. Пассивный доход (в стиле .hero, с полоской цели, без кнопок)
