@@ -2163,6 +2163,25 @@
 
       <div id="debtsList"><div class="loading">Загружаю кредиты…</div></div>
 
+      <div class="card" id="debtCalcCard">
+        <div class="card-title">🧮 Калькулятор досрочки</div>
+        <select id="calcDebtSelect" class="full-select" onchange="calcEarlyRepayment()"></select>
+        <div class="mode-switch" style="margin-bottom:10px;">
+          <button type="button" class="mode-btn active topup-mode" id="calcModeTerm" onclick="setDebtCalcMode('term')">⏱️ Сократить срок</button>
+          <button type="button" class="mode-btn topup-mode" id="calcModePay" onclick="setDebtCalcMode('pay')">📉 Уменьшить платёж</button>
+        </div>
+        <input type="number" inputmode="decimal" id="calcExtraInput" class="input" placeholder="Сумма досрочки, ₽" oninput="calcEarlyRepayment()" style="margin-bottom:8px;">
+        <div class="chips" style="margin-bottom:10px;">
+          <button type="button" class="chip" onclick="pickCalcExtra(5000)">+5 000 ₽</button>
+          <button type="button" class="chip" onclick="pickCalcExtra(10000)">+10 000 ₽</button>
+          <button type="button" class="chip" onclick="pickCalcExtra(20000)">+20 000 ₽</button>
+          <button type="button" class="chip" onclick="pickCalcExtra(50000)">+50 000 ₽</button>
+        </div>
+        <div id="calcResultBox" class="wallet-cb-group" style="padding:10px 12px; display:flex; flex-direction:column; gap:6px;">
+          <div class="debt-sub">Выбери кредит и введи сумму — покажу экономию на процентах</div>
+        </div>
+      </div>
+
       <div class="card" id="debtJournalCard">
         <div class="card-title">Последние платежи по кредитам</div>
         <div class="toast" id="debtJournalToast" style="margin-top:0; margin-bottom:6px;"></div>
@@ -3000,6 +3019,7 @@
       }
       if (name === 'debt') {
         onDebtSelectChange();
+      populateDebtCalcSelect();
       }
     }
 
@@ -5222,6 +5242,133 @@
       }
 
       renderAchievements();
+    }
+
+    let debtCalcMode = 'term';
+
+    function setDebtCalcMode(mode) {
+      debtCalcMode = mode === 'pay' ? 'pay' : 'term';
+      const bt = document.getElementById('calcModeTerm');
+      const bp = document.getElementById('calcModePay');
+      if (bt) bt.classList.toggle('active', debtCalcMode === 'term');
+      if (bp) bp.classList.toggle('active', debtCalcMode === 'pay');
+      calcEarlyRepayment();
+    }
+
+    function pickCalcExtra(amt) {
+      const inp = document.getElementById('calcExtraInput');
+      if (!inp) return;
+      inp.value = amt;
+      calcEarlyRepayment();
+    }
+
+    function populateDebtCalcSelect() {
+      const sel = document.getElementById('calcDebtSelect');
+      if (!sel || !debtsData || !debtsData.items) return;
+      const active = debtsData.items.filter(d => Number(d.remNum) > 0 && Number(d.nextPayNum) > 0 && !(d.name || '').toLowerCase().includes('сплит'));
+      if (!active.length) {
+        sel.innerHTML = '<option value="">Нет активных кредитов</option>';
+        calcEarlyRepayment();
+        return;
+      }
+      const prev = sel.value;
+      const sorted = [...active].sort((a, b) => {
+        const ra = parseFloat(String(a.rate || '0').replace(',', '.')) || 0;
+        const rb = parseFloat(String(b.rate || '0').replace(',', '.')) || 0;
+        return rb - ra;
+      });
+      const defName = active.some(d => d.name === prev) ? prev : sorted[0].name;
+      sel.innerHTML = active.map(d =>
+        `<option value="${escapeHtml(d.name)}" ${d.name === defName ? 'selected' : ''}>${escapeHtml(d.name)} (${escapeHtml(d.rem)}${d.rate ? ' · ' + escapeHtml(d.rate) : ''})</option>`
+      ).join('');
+      calcEarlyRepayment();
+    }
+
+    function simulateLoanSchedule(principal, ratePct, monthlyPay) {
+      let rem = Number(principal) || 0;
+      const r = (Number(ratePct) || 0) / 100 / 12;
+      const pay = Number(monthlyPay) || 0;
+      if (rem <= 0) return { months: 0, totalInterest: 0 };
+      if (pay <= 0) return { months: 0, totalInterest: 0, invalid: true };
+      let months = 0;
+      let totalInterest = 0;
+      while (rem > 0.5 && months < 360) {
+        const interest = rem * r;
+        if (pay <= interest + 0.01 && r > 0) {
+          return { months: 360, totalInterest: totalInterest + interest * 12, invalid: true };
+        }
+        const paid = Math.min(rem + interest, pay);
+        totalInterest += interest;
+        rem = rem + interest - paid;
+        months++;
+      }
+      return { months, totalInterest: Math.round(totalInterest) };
+    }
+
+    function formatMonthOffsetLabel(monthsAhead) {
+      if (monthsAhead <= 0) return 'Закрыт сразу 🎉';
+      const now = new Date();
+      const dt = new Date(now.getFullYear(), now.getMonth() + monthsAhead, 1);
+      const names = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+      return `${names[dt.getMonth()]} ${dt.getFullYear()}`;
+    }
+
+    function calcEarlyRepayment() {
+      const box = document.getElementById('calcResultBox');
+      const sel = document.getElementById('calcDebtSelect');
+      const inp = document.getElementById('calcExtraInput');
+      if (!box || !sel || !debtsData || !debtsData.items) return;
+
+      const d = debtsData.items.find(it => it.name === sel.value);
+      if (!d || Number(d.remNum) <= 0) {
+        box.innerHTML = '<div class="debt-sub">Нет активных долгов для расчёта</div>';
+        return;
+      }
+      const extra = Math.max(0, Number(inp && inp.value ? inp.value : 0) || 0);
+      if (!extra) {
+        box.innerHTML = '<div class="debt-sub">Введи сумму досрочки или выбери кнопку выше — покажу экономию на процентах</div>';
+        return;
+      }
+
+      const rem = Number(d.remNum) || 0;
+      const ratePct = parseFloat(String(d.rate || '0').replace(',', '.')) || 0;
+      const pay = Number(d.nextPayNum) || 0;
+      const base = simulateLoanSchedule(rem, ratePct, pay);
+      const newRem = Math.max(0, rem - extra);
+
+      if (newRem <= 0) {
+        box.innerHTML = `
+          <div class="wallet-cb-compact-line"><span>Итог</span><b style="color:var(--topup);">Закрыт полностью 🎉</b></div>
+          <div class="wallet-cb-compact-line"><span>Экономия на процентах</span><b style="color:var(--topup);">+${formatRubJs(base.totalInterest)}</b></div>
+          <div class="wallet-cb-compact-line"><span>Высвободится в месяц</span><b>+${formatRubJs(pay)}</b></div>
+        `;
+        return;
+      }
+
+      if (debtCalcMode === 'term') {
+        const next = simulateLoanSchedule(newRem, ratePct, pay);
+        const monthsSaved = Math.max(0, base.months - next.months);
+        const interestSaved = Math.max(0, base.totalInterest - next.totalInterest);
+        box.innerHTML = `
+          <div class="wallet-cb-compact-line"><span>Закрытие</span><b>${formatMonthOffsetLabel(base.months)} → ${formatMonthOffsetLabel(next.months)}</b></div>
+          <div class="wallet-cb-compact-line"><span>Быстрее на</span><b style="color:var(--topup);">${monthsSaved} мес.</b></div>
+          <div class="wallet-cb-compact-line"><span>Экономия на процентах</span><b style="color:var(--topup);">+${formatRubJs(interestSaved)}</b></div>
+        `;
+      } else {
+        const n = Math.max(1, base.months);
+        const r = ratePct / 100 / 12;
+        const newPay = r > 0
+          ? Math.round(newRem * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1))
+          : Math.round(newRem / n);
+        const next = simulateLoanSchedule(newRem, ratePct, newPay);
+        const interestSaved = Math.max(0, base.totalInterest - next.totalInterest);
+        const payDrop = Math.max(0, pay - newPay);
+        box.innerHTML = `
+          <div class="wallet-cb-compact-line"><span>Новый платёж</span><b>${formatRubJs(pay)} → ${formatRubJs(newPay)}</b></div>
+          <div class="wallet-cb-compact-line"><span>Снижение нагрузки</span><b style="color:var(--topup);">−${formatRubJs(payDrop)}/мес.</b></div>
+          <div class="wallet-cb-compact-line"><span>Экономия на процентах</span><b style="color:var(--topup);">+${formatRubJs(interestSaved)}</b></div>
+        `;
+      }
     }
 
     async function submitSplitRemSync() {
