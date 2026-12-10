@@ -49,12 +49,12 @@
 
     body.dark {
       --primary: #a6b9cc;
-      --btn-bg: #2b2b30;
+      --btn-bg: #13171e;
       --topup: #78b8a3;
       --topup-bg: rgba(120, 184, 163, 0.12);
-      --bg: #0c0c0e;
-      --card: rgba(28, 30, 36, 0.26);
-      --input-bg: rgba(38, 42, 50, 0.30);
+      --bg: #020203;
+      --card: rgba(6, 7, 10, 0.42);
+      --input-bg: rgba(10, 12, 16, 0.56);
       --soft: rgba(166, 185, 204, 0.08);
       --track: rgba(255, 255, 255, 0.09);
       --text: #f3f3f5;
@@ -65,7 +65,7 @@
       --today-bg: rgba(166, 185, 204, 0.16);
       --today-text: #b8cade;
       --border: rgba(255, 255, 255, 0.08);
-      --hero-grad: linear-gradient(145deg, rgba(64, 76, 94, 0.16) 0%, rgba(22, 25, 32, 0.22) 100%);
+      --hero-grad: linear-gradient(145deg, rgba(16, 22, 30, 0.36) 0%, rgba(4, 5, 8, 0.48) 100%);
       --shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
       --menu-shadow: 0 14px 36px rgba(0, 0, 0, 0.78);
       --gl-f1: rgba(255, 255, 255, 0.28);
@@ -80,10 +80,10 @@
     }
 
     body.dark {
-      background-color: #0c0c0e;
+      background-color: #020203;
       background-image:
-        radial-gradient(circle at 18% 8%, rgba(166, 185, 204, 0.13) 0%, transparent 46%),
-        radial-gradient(circle at 86% 28%, rgba(129, 140, 248, 0.09) 0%, transparent 48%);
+        radial-gradient(circle at 18% 8%, rgba(50, 72, 102, 0.05) 0%, transparent 46%),
+        radial-gradient(circle at 86% 28%, rgba(34, 48, 72, 0.03) 0%, transparent 48%);
       background-attachment: fixed;
     }
 
@@ -96,6 +96,9 @@
     .inv-top-tile {
       backdrop-filter: blur(14px) saturate(145%);
       -webkit-backdrop-filter: blur(14px) saturate(145%);
+      transform: translateZ(0);
+      -webkit-transform: translateZ(0);
+      isolation: isolate;
     }
     .card,
     .kpi,
@@ -106,17 +109,27 @@
       border: 1px solid rgba(255, 255, 255, 0.28);
     }
 
+    body.dark .app-header,
+    body.dark .card,
+    body.dark .kpi,
+    body.dark .acc-card,
+    body.dark .summary-card,
+    body.dark .hero,
+    body.dark .inv-top-tile {
+      backdrop-filter: blur(14px) saturate(115%);
+      -webkit-backdrop-filter: blur(14px) saturate(115%);
+    }
     body.dark .card,
     body.dark .kpi,
     body.dark .acc-card,
     body.dark .summary-card,
     body.dark .app-header {
-      background: rgba(20, 22, 28, 0.20);
-      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: rgba(6, 7, 10, 0.42);
+      border: 1px solid rgba(148, 174, 204, 0.08);
     }
     body.dark .modal-sheet,
     body.dark .menu-dropdown {
-      background: rgba(22, 24, 30, 0.90);
+      background: rgba(6, 7, 10, 0.96);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
     }
@@ -128,8 +141,6 @@
     }
 
     body.dark .hero {
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
       border: 1px solid rgba(255, 255, 255, 0.11);
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.09);
     }
@@ -147,6 +158,7 @@
       font-family: "Jost", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-weight: 400;
       font-variant-numeric: tabular-nums;
+      font-size: 17px;
       background: var(--bg);
       background-image:
         radial-gradient(circle at 15% 10%, rgba(102, 126, 150, 0.22) 0%, transparent 48%),
@@ -257,7 +269,7 @@
       transition: opacity 0.35s ease;
     }
     body.dark .screen-bg-layer {
-      opacity: 0.78;
+      opacity: 0.50;
     }
     .screen-bg-layer svg {
       width: 100%;
@@ -270,7 +282,7 @@
     }
     .field-lbl {
       display: block;
-      font-size: 12px;
+      font-size: 15px;
       font-weight: 600;
       color: var(--muted);
       margin-bottom: 5px;
@@ -296,7 +308,7 @@
       min-width: 0;
     }
     .header-title {
-      font-size: 17px;
+      font-size: 18.5px;
       font-weight: 800;
       color: var(--primary);
       white-space: nowrap;
@@ -370,7 +382,7 @@
       text-align: left;
       padding: 11px 12px;
       border-radius: 10px;
-      font-size: 15px;
+      font-size: 16.5px;
       font-weight: 600;
       cursor: pointer;
       display: flex;
@@ -389,12 +401,13 @@
     .hero {
       background: var(--hero-grad);
       color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
       border-radius: 18px;
       padding: 18px 16px;
       margin-bottom: 12px;
       box-shadow: 0 4px 14px rgba(45, 56, 92, 0.25);
     }
-    .hero-label { font-size: 13px; opacity: 0.88; margin-bottom: 4px; }
+    .hero-label { font-size: 16px; opacity: 0.88; margin-bottom: 4px; }
     .hero-top {
       display: flex;
       align-items: center;
@@ -408,23 +421,23 @@
       background: rgba(255, 255, 255, 0.22);
       padding: 6px 12px;
       border-radius: 20px;
-      font-size: 13px;
+      font-size: 15.5px;
       font-weight: 700;
       white-space: nowrap;
     }
-    .hero-sub { margin-top: 8px; font-size: 13px; opacity: 0.92; line-height: 1.4; }
+    .hero-sub { margin-top: 8px; font-size: 16px; opacity: 0.92; line-height: 1.42; }
     .hero-meta {
       margin-top: 10px;
       padding-top: 10px;
       border-top: 1px solid rgba(255,255,255,0.18);
       display: flex;
       justify-content: space-between;
-      font-size: 12px;
+      font-size: 15px;
       opacity: 0.88;
     }
     .hero-pace {
       margin-top: 7px;
-      font-size: 12px;
+      font-size: 15px;
       opacity: 0.94;
       display: flex;
       align-items: center;
@@ -452,10 +465,10 @@
       margin-bottom: 12px;
     }
     .mode-btn {
-      border: none;
+      border: 1px solid transparent;
       padding: 8px;
       border-radius: 9px;
-      font-size: 14px;
+      font-size: 15.5px;
       font-weight: 700;
       background: transparent;
       color: var(--muted);
@@ -478,7 +491,7 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
     }
     .card-title {
-      font-size: 13px;
+      font-size: 15.5px;
       font-weight: 700;
       color: var(--muted);
       text-transform: uppercase;
@@ -492,7 +505,7 @@
       margin-bottom: 10px;
     }
     .field-label {
-      font-size: 12px;
+      font-size: 15px;
       font-weight: 600;
       color: var(--muted);
       padding-left: 2px;
@@ -514,7 +527,7 @@
       padding: 12px;
       border-radius: 12px;
       border: 1.5px solid var(--border);
-      font-size: 16px;
+      font-size: 17.5px;
       background: var(--input-bg);
       color: var(--text);
       outline: none;
@@ -525,7 +538,7 @@
       padding: 12px;
       border-radius: 12px;
       border: 1.5px solid var(--border);
-      font-size: 15px;
+      font-size: 16.5px;
       font-weight: 600;
       background: var(--input-bg);
       color: var(--text);
@@ -539,19 +552,19 @@
       color: var(--text);
       padding: 7px 11px;
       border-radius: 20px;
-      font-size: 13px;
+      font-size: 15.5px;
       font-weight: 500;
       cursor: pointer;
     }
     .chip:active { background: var(--soft); border-color: var(--primary); }
     .btn-primary {
       width: 100%;
-      border: none;
+      border: 1px solid transparent;
       padding: 13px;
       border-radius: 12px;
       background: var(--btn-bg);
       color: #fff;
-      font-size: 16px;
+      font-size: 17.5px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -565,7 +578,7 @@
     .btn-primary:disabled { opacity: 0.6; }
     .toast {
       margin-top: 8px;
-      font-size: 13px;
+      font-size: 14.5px;
       font-weight: 600;
       color: var(--ok);
       text-align: center;
@@ -587,12 +600,12 @@
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
-      font-size: 14px;
+      font-size: 15.5px;
       font-weight: 700;
       color: var(--primary);
     }
     .cb-arrow {
-      font-size: 12px;
+      font-size: 13.5px;
       color: var(--muted);
       transition: transform 0.2s ease;
     }
@@ -612,12 +625,12 @@
     }
     .cb-item:last-child { border-bottom: none; }
     .cb-bank {
-      font-size: 14px;
+      font-size: 15.5px;
       font-weight: 700;
       color: var(--text);
     }
     .cb-cats {
-      font-size: 13px;
+      font-size: 14.5px;
       color: var(--muted);
       margin-top: 2px;
       line-height: 1.35;
@@ -655,7 +668,7 @@
       margin-top: 8px;
       padding: 5px 10px;
       border-radius: 10px;
-      font-size: 12px;
+      font-size: 13.5px;
       font-weight: 700;
       background: var(--soft);
       color: var(--primary);
@@ -671,9 +684,9 @@
     .recent-item:last-child { border-bottom: none; padding-bottom: 0; }
     .recent-emoji { font-size: 18px; width: 24px; text-align: center; }
     .recent-info { flex: 1; min-width: 0; }
-    .recent-cat { font-size: 14px; font-weight: 600; }
-    .recent-dt { font-size: 12px; color: var(--muted); }
-    .recent-amt { font-size: 14px; font-weight: 700; white-space: nowrap; }
+    .recent-cat { font-size: 17px; font-weight: 600; }
+    .recent-dt { font-size: 14.5px; color: var(--muted); }
+    .recent-amt { font-size: 17px; font-weight: 700; white-space: nowrap; }
     .recent-actions {
       display: flex;
       align-items: center;
@@ -687,7 +700,7 @@
       width: 30px;
       height: 30px;
       border-radius: 9px;
-      font-size: 15px;
+      font-size: 16.5px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
@@ -701,7 +714,7 @@
     }
     .action-btn.del-btn {
       color: var(--warn);
-      font-size: 13px;
+      font-size: 14.5px;
     }
     .action-btn.del-btn:active {
       background: var(--warn-bg);
@@ -725,7 +738,7 @@
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--card);
-      font-size: 14px;
+      font-size: 15.5px;
       font-weight: 600;
       color: var(--text);
     }
@@ -741,7 +754,7 @@
       padding: 12px;
       box-shadow: var(--shadow);
     }
-    .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .kpi-label { font-size: 14.5px; color: var(--muted); margin-bottom: 4px; }
     .kpi-val { font-size: 18px; font-weight: 700; color: var(--primary); }
     .tabs {
       display: grid;
@@ -750,10 +763,10 @@
       margin-bottom: 12px;
     }
     .tab {
-      border: none;
+      border: 1px solid transparent;
       padding: 10px;
       border-radius: 12px;
-      font-size: 14px;
+      font-size: 15.5px;
       font-weight: 600;
       background: var(--soft);
       color: var(--primary);
@@ -762,7 +775,7 @@
     .tab.active { background: var(--btn-bg); color: #fff; }
     body.dark .tab.active { background: var(--btn-bg); }
     .subhead {
-      font-size: 12px;
+      font-size: 13.5px;
       color: var(--muted);
       padding: 2px 0 8px;
       border-bottom: 1px solid var(--border);
@@ -784,9 +797,9 @@
       flex-shrink: 0;
     }
     .info { flex: 1; min-width: 0; }
-    .name { font-size: 15px; font-weight: 600; }
-    .comment { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .amount { font-size: 15px; font-weight: 700; white-space: nowrap; }
+    .name { font-size: 17.5px; font-weight: 600; }
+    .comment { font-size: 14.5px; color: var(--muted); margin-top: 2px; }
+    .amount { font-size: 17.5px; font-weight: 700; white-space: nowrap; }
     .item.done .name, .item.done .amount {
       text-decoration: line-through;
       color: var(--muted);
@@ -809,7 +822,7 @@
       margin-bottom: 12px;
     }
     .summary-title {
-      font-size: 15px;
+      font-size: 17.5px;
       font-weight: 800;
       color: var(--primary);
     }
@@ -819,7 +832,7 @@
       color: var(--primary);
       padding: 6px 11px;
       border-radius: 10px;
-      font-size: 12px;
+      font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -838,7 +851,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      font-size: 14px;
+      font-size: 16.5px;
       padding-bottom: 8px;
       border-bottom: 1px dashed var(--border);
     }
@@ -881,7 +894,7 @@
       min-width: 0;
     }
     .cat-bar-name {
-      font-size: 14px;
+      font-size: 16.5px;
       font-weight: 600;
       white-space: nowrap;
       overflow: hidden;
@@ -894,12 +907,12 @@
       white-space: nowrap;
     }
     .cat-bar-pct {
-      font-size: 12px;
+      font-size: 14.5px;
       font-weight: 600;
       color: var(--muted);
     }
     .cat-bar-sum {
-      font-size: 14px;
+      font-size: 16.5px;
       font-weight: 700;
       color: var(--text);
     }
@@ -916,7 +929,7 @@
       transition: width 0.35s ease;
     }
     .cat-avg-line {
-      font-size: 11.5px;
+      font-size: 13px;
       color: var(--muted);
       display: flex;
       align-items: center;
@@ -938,7 +951,7 @@
       color: var(--primary);
     }
     .piggy-pct {
-      font-size: 13px;
+      font-size: 14.5px;
       font-weight: 700;
       color: var(--topup);
       background: var(--topup-bg);
@@ -948,7 +961,7 @@
     }
     .piggy-sub {
       margin-top: 6px;
-      font-size: 13px;
+      font-size: 14.5px;
       color: var(--muted);
     }
 
@@ -966,7 +979,7 @@
       color: var(--primary);
       padding: 11px 14px;
       border-radius: 11px;
-      font-size: 13px;
+      font-size: 14.5px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -990,14 +1003,14 @@
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 6px;
-      font-size: 14px;
+      font-size: 15.5px;
     }
     .goal-right {
       display: flex;
       align-items: center;
       gap: 8px;
       white-space: nowrap;
-      font-size: 13px;
+      font-size: 14.5px;
       font-weight: 700;
     }
 
@@ -1016,7 +1029,7 @@
       gap: 6px;
     }
     .debt-name {
-      font-size: 16px;
+      font-size: 17.5px;
       font-weight: 700;
       color: var(--text);
     }
@@ -1024,7 +1037,7 @@
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      font-size: 11px;
+      font-size: 12.5px;
       font-weight: 700;
       padding: 3px 7px;
       border-radius: 8px;
@@ -1039,12 +1052,12 @@
       border-color: transparent;
     }
     .debt-sub {
-      font-size: 12px;
+      font-size: 14.5px;
       color: var(--muted);
       margin-top: 3px;
     }
     .debt-badge {
-      font-size: 12px;
+      font-size: 13.5px;
       font-weight: 700;
       color: var(--primary);
       background: var(--soft);
@@ -1066,7 +1079,7 @@
     .debt-meta {
       display: flex;
       justify-content: space-between;
-      font-size: 12px;
+      font-size: 13.5px;
       color: var(--muted);
       margin-top: 8px;
     }
@@ -1087,7 +1100,7 @@
       border-color: var(--topup);
     }
 
-    .loading { text-align: center; padding: 32px 0; color: var(--muted); font-size: 14px; }
+    .loading { text-align: center; padding: 32px 0; color: var(--muted); font-size: 15.5px; }
 
     /* === ИНВЕСТИЦИИ: ПОРТФЕЛИ И ЭКСПЕРИМЕНТ === */
     .inv-toolbar {
@@ -1104,7 +1117,7 @@
       color: #fff;
       padding: 9px 10px;
       border-radius: 11px;
-      font-size: 13px;
+      font-size: 14.5px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -1138,10 +1151,10 @@
       margin-bottom: 12px;
     }
     .subtab {
-      border: none;
+      border: 1px solid transparent;
       padding: 9px 6px;
       border-radius: 11px;
-      font-size: 13px;
+      font-size: 14.5px;
       font-weight: 700;
       background: var(--soft);
       color: var(--primary);
@@ -1170,11 +1183,11 @@
     }
     .acc-head:active { background: var(--bg); }
     .acc-left { min-width: 0; }
-    .acc-name { font-size: 15px; font-weight: 700; color: var(--text); }
-    .acc-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .acc-name { font-size: 17.5px; font-weight: 700; color: var(--text); }
+    .acc-meta { font-size: 14.5px; color: var(--muted); margin-top: 2px; }
     .acc-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-    .acc-sum { font-size: 15px; font-weight: 800; color: var(--primary); text-align: right; }
-    .acc-arrow { font-size: 12px; color: var(--muted); transition: transform 0.2s ease; }
+    .acc-sum { font-size: 16.5px; font-weight: 800; color: var(--primary); text-align: right; }
+    .acc-arrow { font-size: 13.5px; color: var(--muted); transition: transform 0.2s ease; }
     .acc-arrow.open { transform: rotate(180deg); }
     .acc-body {
       padding: 0 14px 12px;
@@ -1190,18 +1203,18 @@
     }
     .pos-row:last-child { border-bottom: none; padding-bottom: 0; }
     .pos-info { min-width: 0; flex: 1; }
-    .pos-name { font-size: 14px; font-weight: 600; color: var(--text); }
-    .pos-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .pos-name { font-size: 16.5px; font-weight: 600; color: var(--text); }
+    .pos-sub { font-size: 14.5px; color: var(--muted); margin-top: 2px; }
     .pos-right { text-align: right; flex-shrink: 0; }
-    .pos-val { font-size: 14px; font-weight: 700; color: var(--text); }
-    .pos-qty { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .pos-pnl { font-size: 11.5px; font-weight: 600; margin-top: 2px; white-space: nowrap; }
+    .pos-val { font-size: 16.5px; font-weight: 700; color: var(--text); }
+    .pos-qty { font-size: 14.5px; color: var(--muted); margin-top: 2px; }
+    .pos-pnl { font-size: 14px; font-weight: 600; margin-top: 2px; white-space: nowrap; }
     .pos-pnl.pos { color: var(--topup); }
     .pos-pnl.neg { color: var(--warn); }
     .acc-sum-col { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
     .pnl-pill {
       display: inline-block;
-      font-size: 11px;
+      font-size: 12.5px;
       font-weight: 700;
       padding: 2px 8px;
       border-radius: 999px;
@@ -1213,7 +1226,7 @@
     .hero-pnl {
       display: inline-block;
       margin-top: 6px;
-      font-size: 12px;
+      font-size: 13.5px;
       font-weight: 700;
       padding: 3px 9px;
       border-radius: 999px;
@@ -1224,7 +1237,7 @@
 
     .rebal-tag {
       display: inline-block;
-      font-size: 11px;
+      font-size: 12.5px;
       font-weight: 700;
       padding: 2px 7px;
       border-radius: 8px;
@@ -1247,10 +1260,10 @@
       gap: 8px;
       padding: 9px 0;
       border-bottom: 1px solid var(--border);
-      font-size: 13.5px;
+      font-size: 15px;
     }
     .cal-row:last-child { border-bottom: none; padding-bottom: 0; }
-    .cal-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .cal-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
     .cal-sum { font-weight: 700; color: var(--topup); white-space: nowrap; text-align: right; }
 
     .plan-card {
@@ -1269,7 +1282,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 14px;
+      font-size: 15.5px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -1279,7 +1292,7 @@
       accent-color: var(--topup);
     }
     .plan-lines {
-      font-size: 12.5px;
+      font-size: 14px;
       color: var(--muted);
       line-height: 1.45;
       margin-bottom: 8px;
@@ -1314,7 +1327,7 @@
       margin-bottom: 12px;
     }
     .modal-title {
-      font-size: 16px;
+      font-size: 17.5px;
       font-weight: 800;
       color: var(--primary);
     }
@@ -1327,9 +1340,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 14px;
+      font-size: 15.5px;
     }
-    .preview-val { font-size: 16px; font-weight: 800; color: var(--primary); }
+    .preview-val { font-size: 17.5px; font-weight: 800; color: var(--primary); }
     .preview-val.pos { color: var(--topup); }
     .preview-val.neg { color: var(--warn); }
 
@@ -1345,10 +1358,10 @@
     }
     .up-row:last-child { border-bottom: none; padding-bottom: 0; }
     .up-info { min-width: 0; flex: 1; }
-    .up-name { font-size: 13.5px; font-weight: 700; color: var(--text); }
-    .up-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .up-name { font-size: 16.5px; font-weight: 700; color: var(--text); }
+    .up-sub { font-size: 14.5px; color: var(--muted); margin-top: 2px; }
     .up-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .up-amt { font-size: 13.5px; font-weight: 800; color: var(--topup); white-space: nowrap; }
+    .up-amt { font-size: 16.5px; font-weight: 800; color: var(--topup); white-space: nowrap; }
     .up-check {
       width: 22px;
       height: 22px;
@@ -1367,7 +1380,7 @@
     .chart-legend {
       display: flex;
       gap: 14px;
-      font-size: 11.5px;
+      font-size: 13px;
       color: var(--muted);
       margin-bottom: 6px;
       padding-left: 4px;
@@ -1395,7 +1408,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px 10px;
-      font-size: 12.5px;
+      font-size: 14px;
     }
     .seg-item { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .soft-banner {
@@ -1403,7 +1416,7 @@
       color: var(--today-text);
       border-radius: 11px;
       padding: 9px 11px;
-      font-size: 12.5px;
+      font-size: 14px;
       font-weight: 600;
       margin-bottom: 10px;
       line-height: 1.35;
@@ -1415,7 +1428,7 @@
       color: var(--primary);
       padding: 10px 12px;
       border-radius: 12px;
-      font-size: 13.5px;
+      font-size: 15px;
       font-weight: 700;
       cursor: pointer;
       margin-bottom: 10px;
@@ -1465,7 +1478,7 @@
       margin-bottom: 6px;
     }
     .bio-lock-sub {
-      font-size: 13px;
+      font-size: 14.5px;
       color: var(--muted);
       margin-bottom: 18px;
     }
@@ -1485,7 +1498,7 @@
       border: 1px solid var(--border);
       background: var(--input-bg);
       color: var(--text);
-      font-size: 14px;
+      font-size: 15.5px;
       font-weight: 600;
       cursor: pointer;
       margin-bottom: 10px;
@@ -1493,7 +1506,7 @@
     }
     .settings-row:active { opacity: 0.85; }
     .settings-badge {
-      font-size: 12px;
+      font-size: 13.5px;
       font-weight: 700;
       padding: 3px 9px;
       border-radius: 999px;
@@ -1516,7 +1529,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      font-size: 12px;
+      font-size: 13.5px;
       color: var(--muted);
     }
     .wallet-cb-section-head {
@@ -1529,7 +1542,7 @@
       gap: 8px;
     }
     .wallet-cb-section-title {
-      font-size: 12.5px;
+      font-size: 14px;
       font-weight: 700;
       color: var(--muted);
       display: flex;
@@ -1542,7 +1555,7 @@
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 4px 10px;
-      font-size: 12px;
+      font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -1566,7 +1579,7 @@
       text-align: left;
     }
     .wallet-cb-bank {
-      font-size: 13px;
+      font-size: 14.5px;
       font-weight: 700;
       color: var(--text);
       display: flex;
@@ -1583,11 +1596,11 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 11.5px;
+      font-size: 13px;
       color: var(--muted);
     }
     .wallet-cb-arrow {
-      font-size: 10px;
+      font-size: 11.5px;
       transition: transform 0.18s ease;
     }
     .wallet-cb-arrow.open { transform: rotate(180deg); }
@@ -1603,7 +1616,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 12.5px;
+      font-size: 14px;
       line-height: 1.35;
       color: var(--text);
     }
@@ -1611,7 +1624,7 @@
       background: none;
       border: none;
       color: var(--muted);
-      font-size: 12px;
+      font-size: 13.5px;
       line-height: 1;
       padding: 2px 5px;
       cursor: pointer;
@@ -1627,7 +1640,7 @@
       display: flex;
       justify-content: space-between;
       gap: 8px;
-      font-size: 12px;
+      font-size: 13.5px;
       line-height: 1.35;
     }
     .wallet-cb-compact-line b { color: var(--text); }
@@ -1684,7 +1697,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 14px;
+      font-size: 15.5px;
       font-weight: 800;
       color: #ffffff;
       letter-spacing: -0.3px;
@@ -1703,7 +1716,7 @@
       display: block;
     }
     .wallet-card-kind {
-      font-size: 10px;
+      font-size: 11.5px;
       font-weight: 600;
       letter-spacing: 0.4px;
       text-transform: uppercase;
@@ -1711,7 +1724,7 @@
       opacity: 0.85;
     }
     .wallet-card-name {
-      font-size: 14px;
+      font-size: 15.5px;
       font-weight: 700;
       color: var(--text);
       white-space: nowrap;
@@ -1719,7 +1732,7 @@
       text-overflow: ellipsis;
     }
     .wallet-card-num {
-      font-size: 11px;
+      font-size: 12.5px;
       color: var(--muted);
       margin-top: 2px;
       white-space: nowrap;
@@ -1743,7 +1756,7 @@
     }
     .wallet-barcode-num {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 15px;
+      font-size: 16.5px;
       font-weight: 700;
       letter-spacing: 1.8px;
       color: #111111;
@@ -1780,7 +1793,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 11px 12px;
-      font-size: 13.5px;
+      font-size: 15px;
       font-weight: 700;
       color: var(--muted);
       box-shadow: var(--shadow);
@@ -1951,7 +1964,7 @@
         </div>
 
         <div class="field-group" id="expDateGroup" style="margin-bottom:10px;">
-          <input type="date" id="expDate" style="padding:9px 12px; font-size:14px;">
+          <input type="date" id="expDate" style="padding:9px 12px; font-size:15.5px;">
         </div>
         <div class="chips" id="expChips">
           <button class="chip" onclick="quickExpense(42, 'проезд', this)" style="border-color:rgba(92,115,184,0.55); background:rgba(92,115,184,0.16); font-weight:700;"><span data-ico="bus"></span>проезд 42 ₽</button>
@@ -2027,7 +2040,7 @@
       <div class="card" style="padding:11px 14px;">
         <div class="card-title" style="margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
           <span><span data-ico="gift"></span>Премия в плане</span>
-          <span id="distBonusCurrent" style="font-size:12px; font-weight:600; color:var(--muted);">—</span>
+          <span id="distBonusCurrent" style="font-size:13.5px; font-weight:600; color:var(--muted);">—</span>
         </div>
         <div class="sync-row" style="margin-top:0;">
           <input type="number" inputmode="decimal" id="distBonusInput" placeholder="Сумма премии, ₽">
@@ -2577,19 +2590,19 @@
       <div class="modal-sheet" style="height:84vh; max-height:84vh; display:flex; flex-direction:column;">
         <div class="modal-head" style="flex-shrink:0;">
           <div style="display:flex; align-items:center; gap:10px;">
-            <button class="action-btn" onclick="closeInvestorCalendarModal()" title="Назад" style="font-size:16px;">‹</button>
+            <button class="action-btn" onclick="closeInvestorCalendarModal()" title="Назад" style="font-size:17.5px;">‹</button>
             <div class="modal-title" style="margin:0;"><span data-ico="calendar"></span>Календарь инвестора</div>
           </div>
           <button class="action-btn del-btn" onclick="closeInvestorCalendarModal()">✕</button>
         </div>
         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; flex-shrink:0;">
-          <button type="button" class="action-btn" onclick="shiftInvestorCalMonth(-1)" style="width:34px; height:34px; font-size:16px;">‹</button>
+          <button type="button" class="action-btn" onclick="shiftInvestorCalMonth(-1)" style="width:34px; height:34px; font-size:17.5px;">‹</button>
           <select id="invCalMonthSel" class="full-select" style="margin:0; flex:1; text-align:center; font-weight:700; padding:7px 10px;" onchange="onInvestorCalMonthSelect()"></select>
-          <button type="button" class="action-btn" onclick="shiftInvestorCalMonth(1)" style="width:34px; height:34px; font-size:16px;">›</button>
+          <button type="button" class="action-btn" onclick="shiftInvestorCalMonth(1)" style="width:34px; height:34px; font-size:17.5px;">›</button>
         </div>
-        <div id="invCalMonthSummary" style="font-size:12px; color:var(--muted); text-align:center; margin-bottom:10px; flex-shrink:0;"></div>
+        <div id="invCalMonthSummary" style="font-size:13.5px; color:var(--muted); text-align:center; margin-bottom:10px; flex-shrink:0;"></div>
         <div style="flex-shrink:0;">
-          <div style="display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; text-align:center; font-size:11px; font-weight:700; color:var(--muted); margin-bottom:6px;">
+          <div style="display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; text-align:center; font-size:12.5px; font-weight:700; color:var(--muted); margin-bottom:6px;">
             <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
           </div>
           <div id="invCalGrid" style="display:grid; grid-template-columns:repeat(7, 1fr); gap:4px;"></div>
@@ -2603,12 +2616,12 @@
       <div class="modal-sheet" style="max-height:88vh; display:flex; flex-direction:column;">
         <div class="modal-head" style="flex-shrink:0;">
           <div style="display:flex; align-items:center; gap:10px;">
-            <button class="action-btn" onclick="closeSplitModal()" title="Назад" style="font-size:16px;">‹</button>
+            <button class="action-btn" onclick="closeSplitModal()" title="Назад" style="font-size:17.5px;">‹</button>
             <div class="modal-title" style="margin:0;">График платежей Сплит</div>
           </div>
           <button class="action-btn" onclick="openSplitAddModal()" title="Добавить платёж" style="background:var(--accent); color:#fff; width:32px; height:32px; border-radius:10px; font-size:20px; font-weight:700; display:flex; align-items:center; justify-content:center;">+</button>
         </div>
-        <div id="splitModalSub" style="font-size:12px; color:var(--muted); margin:-4px 0 10px; flex-shrink:0;"></div>
+        <div id="splitModalSub" style="font-size:13.5px; color:var(--muted); margin:-4px 0 10px; flex-shrink:0;"></div>
         <div class="toast" id="splitToast" style="margin:0 0 8px; flex-shrink:0;"></div>
         <div id="splitScheduleList" style="overflow-y:auto; flex:1; padding-right:2px;"></div>
       </div>
@@ -2642,7 +2655,7 @@
             </select>
           </div>
         </div>
-        <div id="splitAddPreview" style="font-size:12px; color:var(--muted); margin:6px 0 12px; line-height:1.4;"></div>
+        <div id="splitAddPreview" style="font-size:13.5px; color:var(--muted); margin:6px 0 12px; line-height:1.4;"></div>
         <div class="toast" id="splitAddToast" style="margin:0 0 8px;"></div>
         <button class="btn-primary" id="btnSplitAddSave" onclick="submitSplitAdd()">Добавить в график</button>
       </div>
@@ -2655,29 +2668,29 @@
           <div class="modal-title">Изменение в текущем цикле</div>
           <button class="action-btn del-btn" onclick="cancelSplitConfirm()">✕</button>
         </div>
-        <div id="splitConfirmDesc" style="font-size:13.5px; line-height:1.45; margin-bottom:12px;"></div>
+        <div id="splitConfirmDesc" style="font-size:15px; line-height:1.45; margin-bottom:12px;"></div>
         <div class="field-group">
           <label class="field-label">Откуда списать / куда направить разницу:</label>
           <div style="display:flex; flex-direction:column; gap:8px;" id="splitCoverOptions">
             <label style="display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; background:var(--card-soft); cursor:pointer;">
               <input type="radio" name="splitCoverSource" value="pillow" checked>
               <div>
-                <div style="font-weight:600; font-size:13.5px;">Из Подушки</div>
-                <div id="splitCoverPillowHint" style="font-size:12px; color:var(--muted);"></div>
+                <div style="font-weight:600; font-size:15px;">Из Подушки</div>
+                <div id="splitCoverPillowHint" style="font-size:13.5px; color:var(--muted);"></div>
               </div>
             </label>
             <label style="display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; background:var(--card-soft); cursor:pointer;">
               <input type="radio" name="splitCoverSource" value="life">
               <div>
-                <div style="font-weight:600; font-size:13.5px;">Из бюджета «На жизнь»</div>
-                <div id="splitCoverLifeHint" style="font-size:12px; color:var(--muted);"></div>
+                <div style="font-weight:600; font-size:15px;">Из бюджета «На жизнь»</div>
+                <div id="splitCoverLifeHint" style="font-size:13.5px; color:var(--muted);"></div>
               </div>
             </label>
             <label style="display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; background:var(--card-soft); cursor:pointer;">
               <input type="radio" name="splitCoverSource" value="none">
               <div>
-                <div style="font-weight:600; font-size:13.5px;">Только обновить график</div>
-                <div style="font-size:12px; color:var(--muted);">Подушку и лимит «На жизнь» не менять</div>
+                <div style="font-weight:600; font-size:15px;">Только обновить график</div>
+                <div style="font-size:13.5px; color:var(--muted);">Подушку и лимит «На жизнь» не менять</div>
               </div>
             </label>
           </div>
@@ -2762,7 +2775,7 @@
 
         <div class="field-group" style="margin-top:8px;">
           <label class="field-label">Дата операции</label>
-          <input type="date" id="invOpDate" style="padding:10px 12px; font-size:14.5px;">
+          <input type="date" id="invOpDate" style="padding:10px 12px; font-size:16px;">
         </div>
 
         <div class="field-group" style="margin-top:8px;">
@@ -3137,241 +3150,231 @@
     const SCREEN_BG_ART = {
       home: `<svg viewBox="0 0 400 820" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <filter id="shH" x="-25%" y="-25%" width="150%" height="150%">
-            <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#0f172a" flood-opacity="0.42"/>
-          </filter>
-          <filter id="glBlurH" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
-          <radialGradient id="hGlow1" cx="25%" cy="18%" r="52%"><stop offset="0%" stop-color="#60a5fa" stop-opacity="0.52"/><stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/></radialGradient>
-          <radialGradient id="hGlow2" cx="80%" cy="64%" r="54%"><stop offset="0%" stop-color="#818cf8" stop-opacity="0.46"/><stop offset="100%" stop-color="#818cf8" stop-opacity="0"/></radialGradient>
-          <radialGradient id="hOrb3d" cx="32%" cy="28%" r="72%">
-            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.62"/>
-            <stop offset="28%" stop-color="#93c5fd" stop-opacity="0.34"/>
-            <stop offset="72%" stop-color="#3b82f6" stop-opacity="0.16"/>
-            <stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.36"/>
-          </radialGradient>
-          <linearGradient id="hBlock3d" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.52"/>
-            <stop offset="45%" stop-color="#818cf8" stop-opacity="0.22"/>
-            <stop offset="100%" stop-color="#1e293b" stop-opacity="0.34"/>
-          </linearGradient>
-          <linearGradient id="hWave3d" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#c7d2fe" stop-opacity="0.42"/>
-            <stop offset="40%" stop-color="#6366f1" stop-opacity="0.16"/>
-            <stop offset="100%" stop-color="#0f172a" stop-opacity="0.28"/>
-          </linearGradient>
-          <linearGradient id="hRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.82"/><stop offset="55%" stop-color="#93c5fd" stop-opacity="0.32"/><stop offset="100%" stop-color="#a5b4fc" stop-opacity="0.16"/></linearGradient>
+          <filter id="shH" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#020617" flood-opacity="0.58"/></filter>
+          <radialGradient id="hGlow1" cx="25%" cy="18%" r="48%"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/><stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+          <radialGradient id="hGlow2" cx="78%" cy="66%" r="50%"><stop offset="0%" stop-color="#818cf8" stop-opacity="0.24"/><stop offset="100%" stop-color="#818cf8" stop-opacity="0"/></radialGradient>
+          <linearGradient id="hGlass1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.46"/><stop offset="42%" stop-color="#8ee3f8" stop-opacity="0.20"/><stop offset="78%" stop-color="#818cf8" stop-opacity="0.12"/><stop offset="100%" stop-color="#0f172a" stop-opacity="0.32"/></linearGradient>
+          <linearGradient id="hGlass2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.40"/><stop offset="50%" stop-color="#a5b4fc" stop-opacity="0.16"/><stop offset="100%" stop-color="#0f172a" stop-opacity="0.34"/></linearGradient>
+          <radialGradient id="hOrb3d" cx="30%" cy="26%" r="72%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.72"/><stop offset="26%" stop-color="#8ee3f8" stop-opacity="0.38"/><stop offset="68%" stop-color="#6366f1" stop-opacity="0.18"/><stop offset="100%" stop-color="#090d16" stop-opacity="0.48"/></radialGradient>
+          <linearGradient id="hRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.92"/><stop offset="38%" stop-color="#8ee3f8" stop-opacity="0.58"/><stop offset="74%" stop-color="#c4b5fd" stop-opacity="0.42"/><stop offset="100%" stop-color="#60a5fa" stop-opacity="0.22"/></linearGradient>
         </defs>
         <rect width="400" height="820" fill="url(#hGlow1)"/><rect width="400" height="820" fill="url(#hGlow2)"/>
-        <circle cx="95" cy="245" r="52" fill="#60a5fa" fill-opacity="0.24" filter="url(#glBlurH)"/>
-        <path d="M-30 390 C90 310 210 470 430 340 L430 840 L-30 840 Z" fill="url(#hWave3d)" stroke="url(#hRim)" stroke-width="1.5" filter="url(#shH)"/>
+        <path d="M-30 390 C90 310 210 470 430 340 L430 840 L-30 840 Z" fill="url(#hGlass2)" stroke="url(#hRim)" stroke-width="1.2" stroke-opacity="0.28" filter="url(#shH)"/>
+        <g filter="url(#shH)" transform="rotate(-18 92 225)">
+          <rect x="42" y="175" width="100" height="100" rx="26" fill="#020617" fill-opacity="0.34"/>
+          <rect x="34" y="167" width="100" height="100" rx="26" fill="url(#hGlass1)" stroke="url(#hRim)" stroke-width="1.8"/>
+          <path d="M52 167 L94 167 L66 267 L34 267 Z" fill="#ffffff" fill-opacity="0.16"/>
+        </g>
         <g filter="url(#shH)">
-          <circle cx="295" cy="185" r="96" fill="url(#hOrb3d)" stroke="url(#hRim)" stroke-width="1.8"/>
-          <ellipse cx="262" cy="140" rx="46" ry="19" transform="rotate(-26 262 140)" fill="#ffffff" fill-opacity="0.34"/>
-          <path d="M225 235 A82 82 0 0 0 365 225" fill="none" stroke="#93c5fd" stroke-width="2.5" stroke-opacity="0.45" stroke-linecap="round"/>
+          <circle cx="295" cy="185" r="96" fill="url(#hOrb3d)" stroke="url(#hRim)" stroke-width="2"/>
+          <circle cx="295" cy="185" r="76" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+          <ellipse cx="260" cy="138" rx="46" ry="18" transform="rotate(-26 260 138)" fill="#ffffff" fill-opacity="0.40"/>
+          <path d="M225 235 A82 82 0 0 0 365 225" fill="none" stroke="#8ee3f8" stroke-width="2.6" stroke-opacity="0.55" stroke-linecap="round"/>
         </g>
         <g filter="url(#shH)" transform="rotate(18 122 597)">
-          <rect x="43" y="518" width="175" height="175" rx="42" fill="#0f172a" fill-opacity="0.22"/>
-          <rect x="35" y="510" width="175" height="175" rx="42" fill="url(#hBlock3d)" stroke="url(#hRim)" stroke-width="1.8"/>
-          <rect x="52" y="527" width="84" height="22" rx="11" fill="#ffffff" fill-opacity="0.28"/>
+          <rect x="44" y="520" width="175" height="175" rx="42" fill="#020617" fill-opacity="0.36"/>
+          <rect x="35" y="510" width="175" height="175" rx="42" fill="url(#hGlass1)" stroke="url(#hRim)" stroke-width="2"/>
+          <path d="M65 510 L132 510 L92 685 L35 685 Z" fill="#ffffff" fill-opacity="0.14"/>
+          <rect x="54" y="529" width="84" height="22" rx="11" fill="#ffffff" fill-opacity="0.32"/>
         </g>
-        <circle cx="95" cy="245" r="46" fill="url(#hOrb3d)" stroke="url(#hRim)" stroke-width="1.4" filter="url(#shH)"/>
+        <g filter="url(#shH)">
+          <polygon points="318,455 372,515 318,575 264,515" fill="url(#hGlass1)" stroke="url(#hRim)" stroke-width="1.8"/>
+          <polygon points="318,455 372,515 318,515" fill="#ffffff" fill-opacity="0.18"/>
+        </g>
       </svg>`,
       wallet: `<svg viewBox="0 0 400 820" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <filter id="shW" x="-25%" y="-25%" width="150%" height="150%">
-            <feDropShadow dx="0" dy="18" stdDeviation="15" flood-color="#0f172a" flood-opacity="0.44"/>
-          </filter>
-          <radialGradient id="wGlow1" cx="76%" cy="22%" r="52%"><stop offset="0%" stop-color="#60a5fa" stop-opacity="0.52"/><stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/></radialGradient>
-          <radialGradient id="wGlow2" cx="20%" cy="74%" r="52%"><stop offset="0%" stop-color="#a78bfa" stop-opacity="0.46"/><stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/></radialGradient>
-          <linearGradient id="wCardA" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f0f9ff" stop-opacity="0.54"/><stop offset="45%" stop-color="#60a5fa" stop-opacity="0.24"/><stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.34"/></linearGradient>
-          <linearGradient id="wCardB" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f5f3ff" stop-opacity="0.48"/><stop offset="50%" stop-color="#a78bfa" stop-opacity="0.22"/><stop offset="100%" stop-color="#1e293b" stop-opacity="0.32"/></linearGradient>
-          <radialGradient id="wCoin3d" cx="32%" cy="28%" r="72%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.60"/><stop offset="32%" stop-color="#93c5fd" stop-opacity="0.30"/><stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.38"/></radialGradient>
-          <linearGradient id="wRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.82"/><stop offset="100%" stop-color="#93c5fd" stop-opacity="0.22"/></linearGradient>
+          <filter id="shW" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#020617" flood-opacity="0.58"/></filter>
+          <radialGradient id="wGlow1" cx="76%" cy="22%" r="48%"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/><stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+          <radialGradient id="wGlow2" cx="20%" cy="74%" r="48%"><stop offset="0%" stop-color="#a78bfa" stop-opacity="0.24"/><stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/></radialGradient>
+          <linearGradient id="wCardA" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.48"/><stop offset="45%" stop-color="#8ee3f8" stop-opacity="0.22"/><stop offset="100%" stop-color="#0f172a" stop-opacity="0.36"/></linearGradient>
+          <linearGradient id="wCardB" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ede9fe" stop-opacity="0.44"/><stop offset="50%" stop-color="#c4b5fd" stop-opacity="0.20"/><stop offset="100%" stop-color="#0f172a" stop-opacity="0.34"/></linearGradient>
+          <radialGradient id="wCoin3d" cx="30%" cy="26%" r="72%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.72"/><stop offset="30%" stop-color="#8ee3f8" stop-opacity="0.36"/><stop offset="100%" stop-color="#090d16" stop-opacity="0.48"/></radialGradient>
+          <linearGradient id="wRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.92"/><stop offset="40%" stop-color="#8ee3f8" stop-opacity="0.56"/><stop offset="75%" stop-color="#c4b5fd" stop-opacity="0.40"/><stop offset="100%" stop-color="#60a5fa" stop-opacity="0.22"/></linearGradient>
         </defs>
         <rect width="400" height="820" fill="url(#wGlow1)"/><rect width="400" height="820" fill="url(#wGlow2)"/>
         <g transform="rotate(-12 265 185)" filter="url(#shW)">
-          <rect x="142" y="113" width="255" height="156" rx="24" fill="#0f172a" fill-opacity="0.24"/>
-          <rect x="135" y="105" width="255" height="156" rx="24" fill="url(#wCardA)" stroke="url(#wRim)" stroke-width="1.8"/>
-          <path d="M165 105 L252 105 L195 261 L135 261 Z" fill="#ffffff" fill-opacity="0.18"/>
-          <rect x="164" y="146" width="46" height="34" rx="8" fill="#e2e8f0" fill-opacity="0.38" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.65"/>
+          <rect x="144" y="115" width="255" height="156" rx="24" fill="#020617" fill-opacity="0.36"/>
+          <rect x="135" y="105" width="255" height="156" rx="24" fill="url(#wCardA)" stroke="url(#wRim)" stroke-width="2"/>
+          <path d="M165 105 L252 105 L195 261 L135 261 Z" fill="#ffffff" fill-opacity="0.20"/>
+          <rect x="164" y="146" width="46" height="34" rx="8" fill="#ffffff" fill-opacity="0.34" stroke="url(#wRim)" stroke-width="1.4"/>
+          <circle cx="340" cy="220" r="14" fill="#8ee3f8" fill-opacity="0.36" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.6"/>
         </g>
         <g transform="rotate(13 105 550)" filter="url(#shW)">
-          <rect x="-13" y="480" width="250" height="152" rx="24" fill="#0f172a" fill-opacity="0.22"/>
-          <rect x="-20" y="472" width="250" height="152" rx="24" fill="url(#wCardB)" stroke="url(#wRim)" stroke-width="1.8"/>
-          <rect x="18" y="512" width="165" height="18" rx="9" fill="#ffffff" fill-opacity="0.20"/>
+          <rect x="-11" y="482" width="250" height="152" rx="24" fill="#020617" fill-opacity="0.34"/>
+          <rect x="-20" y="472" width="250" height="152" rx="24" fill="url(#wCardB)" stroke="url(#wRim)" stroke-width="2"/>
+          <path d="M25 472 L95 472 L45 624 L-20 624 Z" fill="#ffffff" fill-opacity="0.16"/>
+          <rect x="18" y="512" width="165" height="18" rx="9" fill="#ffffff" fill-opacity="0.22"/>
         </g>
         <g filter="url(#shW)">
-          <circle cx="305" cy="615" r="56" fill="url(#wCoin3d)" stroke="url(#wRim)" stroke-width="1.8"/>
-          <circle cx="305" cy="615" r="42" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.30"/>
-          <ellipse cx="288" cy="588" rx="24" ry="10" transform="rotate(-24 288 588)" fill="#ffffff" fill-opacity="0.34"/>
+          <circle cx="305" cy="615" r="58" fill="url(#wCoin3d)" stroke="url(#wRim)" stroke-width="2"/>
+          <circle cx="305" cy="615" r="42" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.38"/>
+          <ellipse cx="286" cy="586" rx="25" ry="10" transform="rotate(-24 286 586)" fill="#ffffff" fill-opacity="0.40"/>
+        </g>
+        <g filter="url(#shW)">
+          <polygon points="82,250 124,292 82,334 40,292" fill="url(#wCardA)" stroke="url(#wRim)" stroke-width="1.6"/>
+          <polygon points="82,250 124,292 82,292" fill="#ffffff" fill-opacity="0.18"/>
         </g>
       </svg>`,
       exp: `<svg viewBox="0 0 400 820" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <filter id="shE" x="-25%" y="-25%" width="150%" height="150%">
-            <feDropShadow dx="0" dy="18" stdDeviation="15" flood-color="#0f172a" flood-opacity="0.42"/>
-          </filter>
-          <radialGradient id="eGlow1" cx="22%" cy="22%" r="52%"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.50"/><stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
-          <radialGradient id="eGlow2" cx="82%" cy="72%" r="52%"><stop offset="0%" stop-color="#818cf8" stop-opacity="0.46"/><stop offset="100%" stop-color="#818cf8" stop-opacity="0"/></radialGradient>
-          <linearGradient id="eGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f0f9ff" stop-opacity="0.50"/><stop offset="48%" stop-color="#60a5fa" stop-opacity="0.22"/><stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.34"/></linearGradient>
-          <radialGradient id="eOrb3d" cx="32%" cy="28%" r="72%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.58"/><stop offset="32%" stop-color="#93c5fd" stop-opacity="0.30"/><stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.38"/></radialGradient>
-          <linearGradient id="eRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.80"/><stop offset="100%" stop-color="#93c5fd" stop-opacity="0.22"/></linearGradient>
+          <filter id="shE" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#020617" flood-opacity="0.58"/></filter>
+          <radialGradient id="eGlow1" cx="22%" cy="22%" r="48%"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/><stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+          <radialGradient id="eGlow2" cx="82%" cy="72%" r="48%"><stop offset="0%" stop-color="#818cf8" stop-opacity="0.24"/><stop offset="100%" stop-color="#818cf8" stop-opacity="0"/></radialGradient>
+          <linearGradient id="eGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.46"/><stop offset="46%" stop-color="#8ee3f8" stop-opacity="0.20"/><stop offset="100%" stop-color="#0f172a" stop-opacity="0.34"/></linearGradient>
+          <radialGradient id="eOrb3d" cx="30%" cy="26%" r="72%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.72"/><stop offset="30%" stop-color="#8ee3f8" stop-opacity="0.36"/><stop offset="100%" stop-color="#090d16" stop-opacity="0.48"/></radialGradient>
+          <linearGradient id="eRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.92"/><stop offset="40%" stop-color="#8ee3f8" stop-opacity="0.56"/><stop offset="75%" stop-color="#c4b5fd" stop-opacity="0.40"/><stop offset="100%" stop-color="#60a5fa" stop-opacity="0.22"/></linearGradient>
         </defs>
         <rect width="400" height="820" fill="url(#eGlow1)"/><rect width="400" height="820" fill="url(#eGlow2)"/>
         <path d="M-25 250 C95 180 205 330 425 215 L425 385 C255 470 115 350 -25 425 Z" fill="url(#eGlass)" stroke="url(#eRim)" stroke-width="1.6" filter="url(#shE)"/>
         <g transform="rotate(11 285 442)" filter="url(#shE)">
-          <rect x="217" y="348" width="150" height="205" rx="26" fill="#0f172a" fill-opacity="0.22"/>
-          <rect x="210" y="340" width="150" height="205" rx="26" fill="url(#eGlass)" stroke="url(#eRim)" stroke-width="1.8"/>
-          <rect x="234" y="378" width="88" height="13" rx="6.5" fill="#ffffff" fill-opacity="0.28"/>
-          <rect x="234" y="406" width="60" height="11" rx="5.5" fill="#ffffff" fill-opacity="0.20"/>
+          <rect x="219" y="350" width="150" height="205" rx="26" fill="#020617" fill-opacity="0.36"/>
+          <rect x="210" y="340" width="150" height="205" rx="26" fill="url(#eGlass)" stroke="url(#eRim)" stroke-width="2"/>
+          <path d="M238 340 L300 340 L260 545 L210 545 Z" fill="#ffffff" fill-opacity="0.16"/>
+          <rect x="234" y="378" width="88" height="13" rx="6.5" fill="#ffffff" fill-opacity="0.30"/>
+          <rect x="234" y="406" width="60" height="11" rx="5.5" fill="#ffffff" fill-opacity="0.22"/>
         </g>
         <g filter="url(#shE)">
-          <circle cx="90" cy="605" r="78" fill="url(#eOrb3d)" stroke="url(#eRim)" stroke-width="1.8"/>
-          <ellipse cx="66" cy="570" rx="34" ry="14" transform="rotate(-25 66 570)" fill="#ffffff" fill-opacity="0.34"/>
+          <circle cx="90" cy="605" r="80" fill="url(#eOrb3d)" stroke="url(#eRim)" stroke-width="2"/>
+          <ellipse cx="64" cy="568" rx="36" ry="14" transform="rotate(-25 64 568)" fill="#ffffff" fill-opacity="0.40"/>
+        </g>
+        <g filter="url(#shE)" transform="rotate(-15 110 155)">
+          <rect x="65" y="110" width="90" height="90" rx="22" fill="url(#eGlass)" stroke="url(#eRim)" stroke-width="1.8"/>
+          <rect x="78" y="124" width="44" height="14" rx="7" fill="#ffffff" fill-opacity="0.28"/>
         </g>
       </svg>`,
       dist: `<svg viewBox="0 0 400 820" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <filter id="shD" x="-25%" y="-25%" width="150%" height="150%">
-            <feDropShadow dx="0" dy="18" stdDeviation="15" flood-color="#0f172a" flood-opacity="0.44"/>
-          </filter>
-          <radialGradient id="dGlow1" cx="76%" cy="20%" r="52%"><stop offset="0%" stop-color="#818cf8" stop-opacity="0.52"/><stop offset="100%" stop-color="#818cf8" stop-opacity="0"/></radialGradient>
-          <radialGradient id="dGlow2" cx="22%" cy="76%" r="52%"><stop offset="0%" stop-color="#60a5fa" stop-opacity="0.44"/><stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/></radialGradient>
-          <radialGradient id="dOrb3d" cx="32%" cy="28%" r="72%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.58"/><stop offset="32%" stop-color="#a5b4fc" stop-opacity="0.30"/><stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.38"/></radialGradient>
-          <linearGradient id="dGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#eef2ff" stop-opacity="0.50"/><stop offset="50%" stop-color="#818cf8" stop-opacity="0.22"/><stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.34"/></linearGradient>
-          <linearGradient id="dRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.80"/><stop offset="100%" stop-color="#a5b4fc" stop-opacity="0.22"/></linearGradient>
+          <filter id="shD" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#020617" flood-opacity="0.58"/></filter>
+          <radialGradient id="dGlow1" cx="76%" cy="20%" r="48%"><stop offset="0%" stop-color="#818cf8" stop-opacity="0.28"/><stop offset="100%" stop-color="#818cf8" stop-opacity="0"/></radialGradient>
+          <radialGradient id="dGlow2" cx="22%" cy="76%" r="48%"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.24"/><stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+          <radialGradient id="dOrb3d" cx="30%" cy="26%" r="72%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.72"/><stop offset="30%" stop-color="#a5b4fc" stop-opacity="0.36"/><stop offset="100%" stop-color="#090d16" stop-opacity="0.48"/></radialGradient>
+          <linearGradient id="dGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.46"/><stop offset="48%" stop-color="#818cf8" stop-opacity="0.22"/><stop offset="100%" stop-color="#0f172a" stop-opacity="0.34"/></linearGradient>
+          <linearGradient id="dRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.92"/><stop offset="40%" stop-color="#8ee3f8" stop-opacity="0.56"/><stop offset="75%" stop-color="#c4b5fd" stop-opacity="0.40"/><stop offset="100%" stop-color="#60a5fa" stop-opacity="0.22"/></linearGradient>
         </defs>
         <rect width="400" height="820" fill="url(#dGlow1)"/><rect width="400" height="820" fill="url(#dGlow2)"/>
         <g filter="url(#shD)">
-          <circle cx="285" cy="195" r="102" fill="url(#dOrb3d)" stroke="url(#dRim)" stroke-width="1.8"/>
-          <path d="M300 180 L300 78 A102 102 0 0 1 394 220 Z" fill="#93c5fd" fill-opacity="0.34" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.72"/>
-          <ellipse cx="250" cy="150" rx="40" ry="16" transform="rotate(-24 250 150)" fill="#ffffff" fill-opacity="0.26"/>
+          <circle cx="285" cy="195" r="102" fill="url(#dOrb3d)" stroke="url(#dRim)" stroke-width="2"/>
+          <path d="M300 180 L300 78 A102 102 0 0 1 394 220 Z" fill="#8ee3f8" fill-opacity="0.38" stroke="#ffffff" stroke-width="1.6" stroke-opacity="0.80"/>
+          <ellipse cx="248" cy="148" rx="40" ry="16" transform="rotate(-24 248 148)" fill="#ffffff" fill-opacity="0.34"/>
         </g>
         <g transform="rotate(14 108 565)" filter="url(#shD)">
-          <rect x="35" y="493" width="160" height="160" rx="32" fill="#0f172a" fill-opacity="0.22"/>
-          <rect x="28" y="485" width="160" height="160" rx="32" fill="url(#dGlass)" stroke="url(#dRim)" stroke-width="1.7"/>
+          <rect x="37" y="495" width="160" height="160" rx="32" fill="#020617" fill-opacity="0.36"/>
+          <rect x="28" y="485" width="160" height="160" rx="32" fill="url(#dGlass)" stroke="url(#dRim)" stroke-width="1.9"/>
+          <path d="M55 485 L118 485 L80 645 L28 645 Z" fill="#ffffff" fill-opacity="0.16"/>
         </g>
         <g transform="rotate(-14 205 605)" filter="url(#shD)">
-          <rect x="151" y="552" width="120" height="120" rx="26" fill="#0f172a" fill-opacity="0.22"/>
-          <rect x="145" y="545" width="120" height="120" rx="26" fill="url(#dGlass)" stroke="url(#dRim)" stroke-width="1.6"/>
+          <rect x="153" y="554" width="120" height="120" rx="26" fill="#020617" fill-opacity="0.36"/>
+          <rect x="145" y="545" width="120" height="120" rx="26" fill="url(#dGlass)" stroke="url(#dRim)" stroke-width="1.8"/>
         </g>
       </svg>`,
       anal: `<svg viewBox="0 0 400 820" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <filter id="shA" x="-25%" y="-25%" width="150%" height="150%">
-            <feDropShadow dx="0" dy="18" stdDeviation="15" flood-color="#0f172a" flood-opacity="0.44"/>
-          </filter>
-          <radialGradient id="aGlow1" cx="24%" cy="22%" r="54%"><stop offset="0%" stop-color="#60a5fa" stop-opacity="0.52"/><stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/></radialGradient>
-          <radialGradient id="aGlow2" cx="80%" cy="74%" r="52%"><stop offset="0%" stop-color="#a78bfa" stop-opacity="0.44"/><stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/></radialGradient>
-          <linearGradient id="aGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#eff6ff" stop-opacity="0.52"/><stop offset="50%" stop-color="#60a5fa" stop-opacity="0.22"/><stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.34"/></linearGradient>
-          <linearGradient id="aRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.82"/><stop offset="100%" stop-color="#93c5fd" stop-opacity="0.22"/></linearGradient>
+          <filter id="shA" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#020617" flood-opacity="0.58"/></filter>
+          <radialGradient id="aGlow1" cx="24%" cy="22%" r="50%"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/><stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+          <radialGradient id="aGlow2" cx="80%" cy="74%" r="48%"><stop offset="0%" stop-color="#a78bfa" stop-opacity="0.24"/><stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/></radialGradient>
+          <linearGradient id="aGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.48"/><stop offset="48%" stop-color="#8ee3f8" stop-opacity="0.22"/><stop offset="100%" stop-color="#0f172a" stop-opacity="0.34"/></linearGradient>
+          <linearGradient id="aRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.92"/><stop offset="40%" stop-color="#8ee3f8" stop-opacity="0.56"/><stop offset="75%" stop-color="#c4b5fd" stop-opacity="0.40"/><stop offset="100%" stop-color="#60a5fa" stop-opacity="0.22"/></linearGradient>
         </defs>
         <rect width="400" height="820" fill="url(#aGlow1)"/><rect width="400" height="820" fill="url(#aGlow2)"/>
         <g filter="url(#shA)">
-          <rect x="58" y="151" width="44" height="115" rx="14" fill="#0f172a" fill-opacity="0.22"/>
-          <rect x="52" y="145" width="44" height="115" rx="14" fill="url(#aGlass)" stroke="url(#aRim)" stroke-width="1.6"/>
-          <rect x="116" y="111" width="44" height="155" rx="14" fill="#0f172a" fill-opacity="0.22"/>
-          <rect x="110" y="105" width="44" height="155" rx="14" fill="url(#aGlass)" stroke="url(#aRim)" stroke-width="1.7"/>
-          <rect x="174" y="171" width="44" height="95" rx="14" fill="#0f172a" fill-opacity="0.22"/>
-          <rect x="168" y="165" width="44" height="95" rx="14" fill="url(#aGlass)" stroke="url(#aRim)" stroke-width="1.6"/>
+          <rect x="59" y="153" width="44" height="115" rx="14" fill="#020617" fill-opacity="0.36"/>
+          <rect x="52" y="145" width="44" height="115" rx="14" fill="url(#aGlass)" stroke="url(#aRim)" stroke-width="1.8"/>
+          <rect x="117" y="113" width="44" height="155" rx="14" fill="#020617" fill-opacity="0.36"/>
+          <rect x="110" y="105" width="44" height="155" rx="14" fill="url(#aGlass)" stroke="url(#aRim)" stroke-width="1.9"/>
+          <rect x="175" y="173" width="44" height="95" rx="14" fill="#020617" fill-opacity="0.36"/>
+          <rect x="168" y="165" width="44" height="95" rx="14" fill="url(#aGlass)" stroke="url(#aRim)" stroke-width="1.8"/>
         </g>
-        <path d="M-15 655 L95 545 L180 590 L290 405 L415 455 L415 830 L-15 830 Z" fill="url(#aGlass)" stroke="url(#aRim)" stroke-width="1.8" filter="url(#shA)"/>
-        <circle cx="290" cy="405" r="24" fill="#c7d2fe" fill-opacity="0.38" stroke="#ffffff" stroke-width="1.6" stroke-opacity="0.78" filter="url(#shA)"/>
+        <path d="M-15 655 L95 545 L180 590 L290 405 L415 455 L415 830 L-15 830 Z" fill="url(#aGlass)" stroke="url(#aRim)" stroke-width="1.9" filter="url(#shA)"/>
+        <circle cx="290" cy="405" r="26" fill="#8ee3f8" fill-opacity="0.38" stroke="#ffffff" stroke-width="1.8" stroke-opacity="0.82" filter="url(#shA)"/>
       </svg>`,
       sav: `<svg viewBox="0 0 400 820" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <filter id="shS" x="-25%" y="-25%" width="150%" height="150%">
-            <feDropShadow dx="0" dy="18" stdDeviation="15" flood-color="#0f172a" flood-opacity="0.44"/>
-          </filter>
-          <radialGradient id="sGlow1" cx="72%" cy="22%" r="54%"><stop offset="0%" stop-color="#60a5fa" stop-opacity="0.52"/><stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/></radialGradient>
-          <radialGradient id="sGlow2" cx="22%" cy="74%" r="52%"><stop offset="0%" stop-color="#c4b5fd" stop-opacity="0.44"/><stop offset="100%" stop-color="#c4b5fd" stop-opacity="0"/></radialGradient>
-          <linearGradient id="sGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f0f9ff" stop-opacity="0.52"/><stop offset="48%" stop-color="#93c5fd" stop-opacity="0.22"/><stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.36"/></linearGradient>
-          <radialGradient id="sOrb3d" cx="32%" cy="28%" r="72%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.58"/><stop offset="32%" stop-color="#93c5fd" stop-opacity="0.30"/><stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.38"/></radialGradient>
-          <linearGradient id="sRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.82"/><stop offset="100%" stop-color="#a5b4fc" stop-opacity="0.24"/></linearGradient>
+          <filter id="shS" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#020617" flood-opacity="0.58"/></filter>
+          <radialGradient id="sGlow1" cx="72%" cy="22%" r="50%"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/><stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+          <radialGradient id="sGlow2" cx="22%" cy="74%" r="48%"><stop offset="0%" stop-color="#c4b5fd" stop-opacity="0.24"/><stop offset="100%" stop-color="#c4b5fd" stop-opacity="0"/></radialGradient>
+          <linearGradient id="sGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.48"/><stop offset="48%" stop-color="#8ee3f8" stop-opacity="0.22"/><stop offset="100%" stop-color="#0f172a" stop-opacity="0.36"/></linearGradient>
+          <radialGradient id="sOrb3d" cx="30%" cy="26%" r="72%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.72"/><stop offset="30%" stop-color="#8ee3f8" stop-opacity="0.36"/><stop offset="100%" stop-color="#090d16" stop-opacity="0.48"/></radialGradient>
+          <linearGradient id="sRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.92"/><stop offset="40%" stop-color="#8ee3f8" stop-opacity="0.56"/><stop offset="75%" stop-color="#c4b5fd" stop-opacity="0.40"/><stop offset="100%" stop-color="#60a5fa" stop-opacity="0.22"/></linearGradient>
         </defs>
         <rect width="400" height="820" fill="url(#sGlow1)"/><rect width="400" height="820" fill="url(#sGlow2)"/>
         <g filter="url(#shS)">
-          <path d="M298 98 L384 136 V220 C384 288 298 331 298 331 C298 331 212 288 212 220 V136 Z" fill="#0f172a" fill-opacity="0.22"/>
-          <path d="M292 92 L378 130 V214 C378 282 292 325 292 325 C292 325 206 282 206 214 V130 Z" fill="url(#sGlass)" stroke="url(#sRim)" stroke-width="1.9"/>
-          <path d="M262 206 L284 228 L326 180" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.72"/>
+          <path d="M300 100 L386 138 V222 C386 290 300 333 300 333 C300 333 214 290 214 222 V138 Z" fill="#020617" fill-opacity="0.36"/>
+          <path d="M292 92 L378 130 V214 C378 282 292 325 292 325 C292 325 206 282 206 214 V130 Z" fill="url(#sGlass)" stroke="url(#sRim)" stroke-width="2"/>
+          <path d="M262 206 L284 228 L326 180" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.80"/>
         </g>
         <g filter="url(#shS)">
-          <circle cx="96" cy="592" r="106" fill="url(#sOrb3d)" stroke="url(#sRim)" stroke-width="1.8"/>
-          <circle cx="96" cy="592" r="56" fill="#0f172a" fill-opacity="0.16" stroke="url(#sRim)" stroke-width="1.4"/>
-          <ellipse cx="64" cy="542" rx="42" ry="17" transform="rotate(-24 64 542)" fill="#ffffff" fill-opacity="0.30"/>
+          <circle cx="96" cy="592" r="106" fill="url(#sOrb3d)" stroke="url(#sRim)" stroke-width="2"/>
+          <circle cx="96" cy="592" r="56" fill="#020617" fill-opacity="0.26" stroke="url(#sRim)" stroke-width="1.6"/>
+          <ellipse cx="62" cy="540" rx="44" ry="17" transform="rotate(-24 62 540)" fill="#ffffff" fill-opacity="0.38"/>
         </g>
       </svg>`,
       debt: `<svg viewBox="0 0 400 820" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <filter id="shDb" x="-25%" y="-25%" width="150%" height="150%">
-            <feDropShadow dx="0" dy="18" stdDeviation="15" flood-color="#0f172a" flood-opacity="0.44"/>
-          </filter>
-          <radialGradient id="dbGlow1" cx="24%" cy="18%" r="54%"><stop offset="0%" stop-color="#a78bfa" stop-opacity="0.50"/><stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/></radialGradient>
-          <radialGradient id="dbGlow2" cx="80%" cy="74%" r="52%"><stop offset="0%" stop-color="#60a5fa" stop-opacity="0.44"/><stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/></radialGradient>
-          <linearGradient id="dbGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f5f3ff" stop-opacity="0.50"/><stop offset="48%" stop-color="#a78bfa" stop-opacity="0.22"/><stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.36"/></linearGradient>
-          <radialGradient id="dbOrb3d" cx="32%" cy="28%" r="72%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.58"/><stop offset="32%" stop-color="#c4b5fd" stop-opacity="0.30"/><stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.38"/></radialGradient>
-          <linearGradient id="dbRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.80"/><stop offset="100%" stop-color="#c4b5fd" stop-opacity="0.22"/></linearGradient>
+          <filter id="shDb" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#020617" flood-opacity="0.58"/></filter>
+          <radialGradient id="dbGlow1" cx="24%" cy="18%" r="50%"><stop offset="0%" stop-color="#a78bfa" stop-opacity="0.26"/><stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/></radialGradient>
+          <radialGradient id="dbGlow2" cx="80%" cy="74%" r="48%"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.24"/><stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+          <linearGradient id="dbGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.46"/><stop offset="48%" stop-color="#c4b5fd" stop-opacity="0.20"/><stop offset="100%" stop-color="#0f172a" stop-opacity="0.36"/></linearGradient>
+          <radialGradient id="dbOrb3d" cx="30%" cy="26%" r="72%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.72"/><stop offset="30%" stop-color="#c4b5fd" stop-opacity="0.36"/><stop offset="100%" stop-color="#090d16" stop-opacity="0.48"/></radialGradient>
+          <linearGradient id="dbRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.92"/><stop offset="40%" stop-color="#8ee3f8" stop-opacity="0.56"/><stop offset="75%" stop-color="#c4b5fd" stop-opacity="0.40"/><stop offset="100%" stop-color="#60a5fa" stop-opacity="0.22"/></linearGradient>
         </defs>
         <rect width="400" height="820" fill="url(#dbGlow1)"/><rect width="400" height="820" fill="url(#dbGlow2)"/>
-        <path d="M-25 225 Q160 335 425 170 L425 -10 L-25 -10 Z" fill="url(#dbGlass)" stroke="url(#dbRim)" stroke-width="1.7" filter="url(#shDb)"/>
+        <path d="M-25 225 Q160 335 425 170 L425 -10 L-25 -10 Z" fill="url(#dbGlass)" stroke="url(#dbRim)" stroke-width="1.8" filter="url(#shDb)"/>
         <g filter="url(#shDb)">
-          <rect x="52" y="391" width="125" height="34" rx="14" fill="#0f172a" fill-opacity="0.22"/>
-          <rect x="46" y="385" width="125" height="34" rx="14" fill="url(#dbGlass)" stroke="url(#dbRim)" stroke-width="1.6"/>
-          <rect x="52" y="438" width="88" height="34" rx="14" fill="#0f172a" fill-opacity="0.22"/>
-          <rect x="46" y="432" width="88" height="34" rx="14" fill="url(#dbGlass)" stroke="url(#dbRim)" stroke-width="1.6"/>
+          <rect x="54" y="393" width="125" height="34" rx="14" fill="#020617" fill-opacity="0.36"/>
+          <rect x="46" y="385" width="125" height="34" rx="14" fill="url(#dbGlass)" stroke="url(#dbRim)" stroke-width="1.8"/>
+          <rect x="54" y="440" width="88" height="34" rx="14" fill="#020617" fill-opacity="0.36"/>
+          <rect x="46" y="432" width="88" height="34" rx="14" fill="url(#dbGlass)" stroke="url(#dbRim)" stroke-width="1.8"/>
         </g>
         <g filter="url(#shDb)">
-          <circle cx="295" cy="435" r="76" fill="url(#dbOrb3d)" stroke="url(#dbRim)" stroke-width="1.8"/>
-          <ellipse cx="272" cy="402" rx="32" ry="13" transform="rotate(-24 272 402)" fill="#ffffff" fill-opacity="0.32"/>
+          <circle cx="295" cy="435" r="78" fill="url(#dbOrb3d)" stroke="url(#dbRim)" stroke-width="2"/>
+          <ellipse cx="270" cy="400" rx="34" ry="14" transform="rotate(-24 270 400)" fill="#ffffff" fill-opacity="0.38"/>
         </g>
-        <path d="M-25 630 Q180 505 425 645 L425 830 L-25 830 Z" fill="url(#dbGlass)" stroke="url(#dbRim)" stroke-width="1.7" filter="url(#shDb)"/>
+        <path d="M-25 630 Q180 505 425 645 L425 830 L-25 830 Z" fill="url(#dbGlass)" stroke="url(#dbRim)" stroke-width="1.8" filter="url(#shDb)"/>
       </svg>`,
       invest: `<svg viewBox="0 0 400 820" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <filter id="shI" x="-25%" y="-25%" width="150%" height="150%">
-            <feDropShadow dx="0" dy="18" stdDeviation="15" flood-color="#0f172a" flood-opacity="0.44"/>
-          </filter>
-          <radialGradient id="iGlow1" cx="76%" cy="16%" r="52%"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.52"/><stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
-          <radialGradient id="iGlow2" cx="18%" cy="74%" r="52%"><stop offset="0%" stop-color="#818cf8" stop-opacity="0.46"/><stop offset="100%" stop-color="#818cf8" stop-opacity="0"/></radialGradient>
-          <linearGradient id="iGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f0f9ff" stop-opacity="0.52"/><stop offset="48%" stop-color="#60a5fa" stop-opacity="0.22"/><stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.36"/></linearGradient>
-          <radialGradient id="iOrb3d" cx="32%" cy="28%" r="72%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.60"/><stop offset="32%" stop-color="#93c5fd" stop-opacity="0.30"/><stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.38"/></radialGradient>
-          <linearGradient id="iRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.82"/><stop offset="100%" stop-color="#93c5fd" stop-opacity="0.24"/></linearGradient>
+          <filter id="shI" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#020617" flood-opacity="0.58"/></filter>
+          <radialGradient id="iGlow1" cx="76%" cy="16%" r="48%"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/><stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+          <radialGradient id="iGlow2" cx="18%" cy="74%" r="48%"><stop offset="0%" stop-color="#818cf8" stop-opacity="0.24"/><stop offset="100%" stop-color="#818cf8" stop-opacity="0"/></radialGradient>
+          <linearGradient id="iGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.48"/><stop offset="48%" stop-color="#8ee3f8" stop-opacity="0.22"/><stop offset="100%" stop-color="#0f172a" stop-opacity="0.36"/></linearGradient>
+          <radialGradient id="iOrb3d" cx="30%" cy="26%" r="72%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.72"/><stop offset="30%" stop-color="#8ee3f8" stop-opacity="0.36"/><stop offset="100%" stop-color="#090d16" stop-opacity="0.48"/></radialGradient>
+          <linearGradient id="iRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.92"/><stop offset="40%" stop-color="#8ee3f8" stop-opacity="0.56"/><stop offset="75%" stop-color="#c4b5fd" stop-opacity="0.40"/><stop offset="100%" stop-color="#60a5fa" stop-opacity="0.22"/></linearGradient>
         </defs>
         <rect width="400" height="820" fill="url(#iGlow1)"/><rect width="400" height="820" fill="url(#iGlow2)"/>
         <g filter="url(#shI)">
-          <line x1="88" y1="195" x2="88" y2="310" stroke="#bae6fd" stroke-width="2.2" stroke-opacity="0.62"/>
-          <rect x="75" y="226" width="36" height="66" rx="10" fill="#0f172a" fill-opacity="0.22"/>
-          <rect x="70" y="220" width="36" height="66" rx="10" fill="url(#iGlass)" stroke="url(#iRim)" stroke-width="1.7"/>
-          <line x1="142" y1="150" x2="142" y2="285" stroke="#a5b4fc" stroke-width="2.2" stroke-opacity="0.64"/>
-          <rect x="129" y="182" width="36" height="80" rx="10" fill="#0f172a" fill-opacity="0.22"/>
-          <rect x="124" y="176" width="36" height="80" rx="10" fill="url(#iGlass)" stroke="url(#iRim)" stroke-width="1.7"/>
+          <line x1="88" y1="195" x2="88" y2="310" stroke="#8ee3f8" stroke-width="2.4" stroke-opacity="0.72"/>
+          <rect x="76" y="228" width="36" height="66" rx="10" fill="#020617" fill-opacity="0.36"/>
+          <rect x="70" y="220" width="36" height="66" rx="10" fill="url(#iGlass)" stroke="url(#iRim)" stroke-width="1.9"/>
+          <line x1="142" y1="150" x2="142" y2="285" stroke="#c4b5fd" stroke-width="2.4" stroke-opacity="0.72"/>
+          <rect x="130" y="184" width="36" height="80" rx="10" fill="#020617" fill-opacity="0.36"/>
+          <rect x="124" y="176" width="36" height="80" rx="10" fill="url(#iGlass)" stroke="url(#iRim)" stroke-width="1.9"/>
         </g>
         <g filter="url(#shI)">
-          <circle cx="310" cy="182" r="82" fill="url(#iOrb3d)" stroke="url(#iRim)" stroke-width="1.8"/>
-          <ellipse cx="284" cy="144" rx="36" ry="15" transform="rotate(-24 284 144)" fill="#ffffff" fill-opacity="0.34"/>
+          <circle cx="310" cy="182" r="84" fill="url(#iOrb3d)" stroke="url(#iRim)" stroke-width="2"/>
+          <ellipse cx="284" cy="144" rx="36" ry="15" transform="rotate(-24 284 144)" fill="#ffffff" fill-opacity="0.40"/>
         </g>
-        <path d="M-20 650 C85 575 150 600 230 470 C295 365 340 265 420 205 L420 830 L-20 830 Z" fill="url(#iGlass)" stroke="url(#iRim)" stroke-width="1.9" filter="url(#shI)"/>
+        <path d="M-20 650 C85 575 150 600 230 470 C295 365 340 265 420 205 L420 830 L-20 830 Z" fill="url(#iGlass)" stroke="url(#iRim)" stroke-width="2" filter="url(#shI)"/>
       </svg>`,
       settings: `<svg viewBox="0 0 400 820" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <filter id="shSt" x="-25%" y="-25%" width="150%" height="150%">
-            <feDropShadow dx="0" dy="18" stdDeviation="15" flood-color="#0f172a" flood-opacity="0.44"/>
-          </filter>
-          <radialGradient id="stGlow1" cx="50%" cy="22%" r="54%"><stop offset="0%" stop-color="#94a3b8" stop-opacity="0.50"/><stop offset="100%" stop-color="#94a3b8" stop-opacity="0"/></radialGradient>
-          <radialGradient id="stGlow2" cx="25%" cy="76%" r="50%"><stop offset="0%" stop-color="#60a5fa" stop-opacity="0.40"/><stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/></radialGradient>
-          <radialGradient id="stOrb3d" cx="32%" cy="28%" r="72%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.58"/><stop offset="34%" stop-color="#cbd5e1" stop-opacity="0.28"/><stop offset="100%" stop-color="#0f172a" stop-opacity="0.38"/></radialGradient>
-          <linearGradient id="stGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f8fafc" stop-opacity="0.48"/><stop offset="55%" stop-color="#94a3b8" stop-opacity="0.20"/><stop offset="100%" stop-color="#0f172a" stop-opacity="0.34"/></linearGradient>
-          <linearGradient id="stRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.80"/><stop offset="100%" stop-color="#94a3b8" stop-opacity="0.22"/></linearGradient>
+          <filter id="shSt" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#020617" flood-opacity="0.58"/></filter>
+          <radialGradient id="stGlow1" cx="50%" cy="22%" r="50%"><stop offset="0%" stop-color="#94a3b8" stop-opacity="0.24"/><stop offset="100%" stop-color="#94a3b8" stop-opacity="0"/></radialGradient>
+          <radialGradient id="stGlow2" cx="25%" cy="76%" r="48%"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22"/><stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+          <radialGradient id="stOrb3d" cx="30%" cy="26%" r="72%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.72"/><stop offset="32%" stop-color="#cbd5e1" stop-opacity="0.34"/><stop offset="100%" stop-color="#090d16" stop-opacity="0.48"/></radialGradient>
+          <linearGradient id="stGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.46"/><stop offset="52%" stop-color="#94a3b8" stop-opacity="0.20"/><stop offset="100%" stop-color="#090d16" stop-opacity="0.36"/></linearGradient>
+          <linearGradient id="stRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.92"/><stop offset="40%" stop-color="#8ee3f8" stop-opacity="0.52"/><stop offset="100%" stop-color="#94a3b8" stop-opacity="0.24"/></linearGradient>
         </defs>
         <rect width="400" height="820" fill="url(#stGlow1)"/><rect width="400" height="820" fill="url(#stGlow2)"/>
         <g filter="url(#shSt)">
-          <circle cx="300" cy="205" r="96" fill="url(#stOrb3d)" stroke="url(#stRim)" stroke-width="1.8"/>
-          <circle cx="300" cy="205" r="46" fill="#0f172a" fill-opacity="0.26" stroke="url(#stRim)" stroke-width="1.6"/>
-          <ellipse cx="268" cy="158" rx="38" ry="15" transform="rotate(-24 268 158)" fill="#ffffff" fill-opacity="0.30"/>
+          <circle cx="300" cy="205" r="96" fill="url(#stOrb3d)" stroke="url(#stRim)" stroke-width="2"/>
+          <circle cx="300" cy="205" r="46" fill="#020617" fill-opacity="0.34" stroke="url(#stRim)" stroke-width="1.6"/>
+          <ellipse cx="266" cy="156" rx="40" ry="15" transform="rotate(-24 266 156)" fill="#ffffff" fill-opacity="0.38"/>
         </g>
         <g transform="rotate(-14 126 577)" filter="url(#shSt)">
-          <rect x="52" y="503" width="165" height="165" rx="38" fill="#0f172a" fill-opacity="0.22"/>
-          <rect x="44" y="495" width="165" height="165" rx="38" fill="url(#stGlass)" stroke="url(#stRim)" stroke-width="1.7"/>
+          <rect x="54" y="505" width="165" height="165" rx="38" fill="#020617" fill-opacity="0.36"/>
+          <rect x="44" y="495" width="165" height="165" rx="38" fill="url(#stGlass)" stroke="url(#stRim)" stroke-width="1.9"/>
+          <path d="M72 495 L136 495 L98 660 L44 660 Z" fill="#ffffff" fill-opacity="0.14"/>
         </g>
       </svg>`
     };
@@ -4635,8 +4638,8 @@
         </div>
         <div style="margin-top:10px;">
           <div class="goal-head" style="margin-bottom:5px;">
-            <span style="font-size:12px; color:var(--muted);">Покрытие процентов пассивом</span>
-            <b style="font-size:12.5px; color:var(--topup);">${coverPct}%</b>
+            <span style="font-size:13.5px; color:var(--muted);">Покрытие процентов пассивом</span>
+            <b style="font-size:14px; color:var(--topup);">${coverPct}%</b>
           </div>
           <div class="cat-track">
             <div class="cat-fill" style="width:${Math.max(1.5, coverPct)}%; background:var(--topup);"></div>
@@ -4806,7 +4809,7 @@
           ${t.expMedTotal !== '0 ₽' ? `<div class="summary-row"><span class="summary-lbl">Дорогостоящее лечение</span><span class="summary-val">${escapeHtml(t.expMedTotal)} → <b style="color:var(--topup);">+${escapeHtml(t.expMedTax)}</b></span></div>` : ''}
         </div>
         <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
-          <select id="dedTypeSel" class="full-select" style="margin-bottom:8px; padding:9px 10px; font-size:13.5px;">
+          <select id="dedTypeSel" class="full-select" style="margin-bottom:8px; padding:9px 10px; font-size:15px;">
             <option value="med">🏥 Медицина / Обучение / Фитнес (лимит 150к)</option>
             <option value="exp_med">🩺 Дорогостоящее лечение (без лимита)</option>
           </select>
@@ -4817,7 +4820,7 @@
           <button class="small-btn" style="width:100%;" onclick="submitManualDed()">+ Добавить расход на вычет</button>
           <div class="toast" id="dedToast"></div>
         </div>
-        ${manualHtml ? `<div style="margin-top:10px; padding-top:8px; border-top:1px solid var(--border);"><div style="font-size:11.5px; color:var(--muted); margin-bottom:4px;">Добавленные расходы:</div>${manualHtml}</div>` : ''}
+        ${manualHtml ? `<div style="margin-top:10px; padding-top:8px; border-top:1px solid var(--border);"><div style="font-size:13px; color:var(--muted); margin-bottom:4px;">Добавленные расходы:</div>${manualHtml}</div>` : ''}
       `;
     }
 
@@ -4973,10 +4976,10 @@
       return `
         <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
           <div class="goal-head" style="margin-bottom:5px;">
-            <span style="font-size:12.5px; color:var(--muted); display:inline-flex; align-items:center;">${uiIcon('target')}Цель:&nbsp;<b>${formatRubJs(goal)}/мес.</b></span>
+            <span style="font-size:14px; color:var(--muted); display:inline-flex; align-items:center;">${uiIcon('target')}Цель:&nbsp;<b>${formatRubJs(goal)}/мес.</b></span>
             <div class="goal-right">
-              <span style="font-size:12.5px; color:var(--topup);">${formatRubJs(curMonth)} (${pct}%)</span>
-              ${readonly ? '' : '<button class="action-btn" style="width:24px; height:24px; font-size:12px;" title="Изменить цель" onclick="editPassiveGoal()">✏️</button>'}
+              <span style="font-size:14px; color:var(--topup);">${formatRubJs(curMonth)} (${pct}%)</span>
+              ${readonly ? '' : '<button class="action-btn" style="width:24px; height:24px; font-size:13.5px;" title="Изменить цель" onclick="editPassiveGoal()">✏️</button>'}
             </div>
           </div>
           <div class="cat-track">
@@ -5500,11 +5503,11 @@
 
         let outHtml = '';
         if (splitItems.length) {
-          outHtml += '<div style="font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--muted); margin:4px 2px 6px;">Рассрочка (вне лимита кредитов)</div>';
+          outHtml += '<div style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--muted); margin:4px 2px 6px;">Рассрочка (вне лимита кредитов)</div>';
           outHtml += splitItems.map(renderDebtCard).join('');
         }
         if (creditItems.length) {
-          outHtml += `<div style="font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--muted); margin:${splitItems.length ? '14px' : '4px'} 2px 6px;">Кредиты и долги (лимит 67 000 ₽)</div>`;
+          outHtml += `<div style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--muted); margin:${splitItems.length ? '14px' : '4px'} 2px 6px;">Кредиты и долги (лимит 67 000 ₽)</div>`;
           outHtml += creditItems.map(renderDebtCard).join('');
         }
         listEl.innerHTML = outHtml;
@@ -6186,7 +6189,7 @@
               <div class="pos-right">
                 <div style="display:flex; align-items:center; justify-content:flex-end; gap:6px;">
                   <div class="pos-val">${escapeHtml(it.value)}</div>
-                  ${it.isManualPrice ? `<button type="button" class="action-btn" style="padding:2px 6px; font-size:11.5px;" onclick="openManualPosModal(${it.row}, '${String(it.name || '').replace(/'/g, "\\'")}', ${Number(it.priceNum) || 0})" title="Обновить сумму">✎</button>` : ''}
+                  ${it.isManualPrice ? `<button type="button" class="action-btn" style="padding:2px 6px; font-size:13px;" onclick="openManualPosModal(${it.row}, '${String(it.name || '').replace(/'/g, "\\'")}', ${Number(it.priceNum) || 0})" title="Обновить сумму">✎</button>` : ''}
                 </div>
                 ${it.hasPnl && it.pnlText ? `<div class="pos-pnl ${it.pnlNum >= 0 ? 'pos' : 'neg'}">${escapeHtml(it.pnlText)} · ${escapeHtml(it.pnlPctText)}</div>` : ''}
                 <div class="pos-qty">${it.qty} шт.${it.hasPnl && it.avgPrice ? ' · ср. ' + escapeHtml(it.avgPrice) : ''}</div>
@@ -6546,7 +6549,7 @@
 
         gridHtml += `
           <button type="button" onclick="selectInvestorCalDay('${ymd}')" style="min-height:46px; padding:4px 2px; border-radius:10px; background:${bg}; border:${border}; color:var(--text); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; cursor:pointer;">
-            <span style="font-size:12.5px; font-weight:${evs.length ? '700' : '500'}; line-height:1;">${d}</span>
+            <span style="font-size:14px; font-weight:${evs.length ? '700' : '500'}; line-height:1;">${d}</span>
             ${evs.length ? `<span style="font-size:9.5px; font-weight:700; color:${amtColor}; line-height:1;">${shortAmt}</span>` : '<span style="font-size:9px; opacity:0;">·</span>'}
           </button>`;
       }
@@ -6557,22 +6560,22 @@
       const selTitle = parts.length === 3 ? `${parts[2]}.${parts[1]}.${parts[0]}` : invCalSelectedYmd;
       const detailsEl = document.getElementById('invCalDayDetails');
       if (!selEvs.length) {
-        detailsEl.innerHTML = `<div style="font-size:12.5px; color:var(--muted); text-align:center; padding:6px 0;">${selTitle} — выплат не запланировано</div>`;
+        detailsEl.innerHTML = `<div style="font-size:14px; color:var(--muted); text-align:center; padding:6px 0;">${selTitle} — выплат не запланировано</div>`;
         return;
       }
       const selSum = selEvs.reduce((s, e) => s + (Number(e.amountNum) || 0), 0);
       detailsEl.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <span style="font-size:13px; font-weight:700;">${selTitle} · ${selEvs.length} ${selEvs.length === 1 ? 'выплата' : (selEvs.length < 5 ? 'выплаты' : 'выплат')}</span>
-          <span style="font-size:13.5px; font-weight:700; color:var(--topup);">+${formatRubClient(selSum)}</span>
+          <span style="font-size:14.5px; font-weight:700;">${selTitle} · ${selEvs.length} ${selEvs.length === 1 ? 'выплата' : (selEvs.length < 5 ? 'выплаты' : 'выплат')}</span>
+          <span style="font-size:15px; font-weight:700; color:var(--topup);">+${formatRubClient(selSum)}</span>
         </div>
         ${selEvs.map(ev => `
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:10px; background:var(--card-soft); margin-bottom:6px;">
             <div style="min-width:0; flex:1;">
-              <div style="font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(ev.name)}</div>
-              <div style="font-size:11px; color:var(--muted);">${ev.ticker ? renderTickerLinkHtml(ev.ticker, ev.type) + ' · ' : ''}${escapeHtml(ev.account)} · ${escapeHtml(ev.type)}${ev.paid ? ' · <span style="color:var(--topup);">✓ получено</span>' : ''}</div>
+              <div style="font-size:14.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(ev.name)}</div>
+              <div style="font-size:12.5px; color:var(--muted);">${ev.ticker ? renderTickerLinkHtml(ev.ticker, ev.type) + ' · ' : ''}${escapeHtml(ev.account)} · ${escapeHtml(ev.type)}${ev.paid ? ' · <span style="color:var(--topup);">✓ получено</span>' : ''}</div>
             </div>
-            <div style="font-size:13.5px; font-weight:700; color:${ev.paid ? 'var(--topup)' : 'var(--text)'}; white-space:nowrap;">+${escapeHtml(ev.amount)}</div>
+            <div style="font-size:15px; font-weight:700; color:${ev.paid ? 'var(--topup)' : 'var(--text)'}; white-space:nowrap;">+${escapeHtml(ev.amount)}</div>
           </div>
         `).join('')}
       `;
@@ -6652,7 +6655,7 @@
         if (it.year !== lastYear) {
           if (lastYear !== null) html += '<div style="height:8px;"></div>';
           if (items[0].year !== it.year || it.year > 2026) {
-            html += `<div style="font-size:15px; font-weight:700; margin:10px 0 6px; color:var(--text);">${it.year} год</div>`;
+            html += `<div style="font-size:16.5px; font-weight:700; margin:10px 0 6px; color:var(--text);">${it.year} год</div>`;
           }
           lastYear = it.year;
         }
@@ -6662,23 +6665,23 @@
           <div id="splitRow_${it.dateYmd}" style="display:flex; align-items:center; gap:10px; padding:10px 8px; border-bottom:1px solid var(--border); transition:opacity 0.25s ease, transform 0.25s ease; ${isCur ? 'background:rgba(92,115,184,0.08); border-radius:10px;' : ''}">
             <input type="checkbox" onclick="event.stopPropagation()" onchange="toggleSplitPaid('${it.dateYmd}', this)" title="Отметить оплаченным" style="width:18px; height:18px; accent-color:var(--topup); cursor:pointer; flex-shrink:0; border-radius:4px;">
             <div style="width:34px; text-align:center; flex-shrink:0;">
-              <div style="font-size:15px; font-weight:700; line-height:1.1;">${it.day}</div>
-              <div style="font-size:11px; color:var(--muted);">${escapeHtml(it.monthShort)}</div>
+              <div style="font-size:16.5px; font-weight:700; line-height:1.1;">${it.day}</div>
+              <div style="font-size:12.5px; color:var(--muted);">${escapeHtml(it.monthShort)}</div>
             </div>
             <div style="flex:1; min-width:0;">
-              <div style="font-size:13.5px; font-weight:600;">Общий платёж</div>
-              <div style="font-size:11px; color:${isCur ? 'var(--accent)' : 'var(--muted)'};">${escapeHtml(it.cycleMonth)}${isCur ? ' · текущий цикл' : ''}</div>
+              <div style="font-size:15px; font-weight:600;">Общий платёж</div>
+              <div style="font-size:12.5px; color:${isCur ? 'var(--accent)' : 'var(--muted)'};">${escapeHtml(it.cycleMonth)}${isCur ? ' · текущий цикл' : ''}</div>
             </div>
             ${isEditing ? `
               <div style="display:flex; align-items:center; gap:4px;">
-                <input type="number" id="splitEditInput" value="${it.amount}" step="0.01" inputmode="decimal" style="width:86px; padding:6px 8px; border-radius:8px; border:1px solid var(--accent); background:var(--card-soft); color:var(--text); font-size:13.5px; text-align:right;">
+                <input type="number" id="splitEditInput" value="${it.amount}" step="0.01" inputmode="decimal" style="width:86px; padding:6px 8px; border-radius:8px; border:1px solid var(--accent); background:var(--card-soft); color:var(--text); font-size:15px; text-align:right;">
                 <button class="action-btn" style="color:var(--topup); font-weight:700;" onclick="requestEditSplit('${it.dateYmd}', ${it.amount}, '${escapeHtml(it.cycleMonth)}')" title="Сохранить">✓</button>
                 <button class="action-btn" onclick="splitEditingDate=null; renderSplitSchedule();" title="Отмена">✕</button>
               </div>
             ` : `
               <div style="display:flex; align-items:center; gap:6px;">
-                <div style="font-size:14px; font-weight:700; white-space:nowrap;">${escapeHtml(it.amountFormatted)}</div>
-                <button class="action-btn" onclick="startEditSplit('${it.dateYmd}')" title="Изменить сумму" style="font-size:13px;">✎</button>
+                <div style="font-size:15.5px; font-weight:700; white-space:nowrap;">${escapeHtml(it.amountFormatted)}</div>
+                <button class="action-btn" onclick="startEditSplit('${it.dateYmd}')" title="Изменить сумму" style="font-size:14.5px;">✎</button>
                 <button class="action-btn del-btn" onclick="requestDeleteSplit('${it.dateYmd}', ${it.amount}, '${escapeHtml(it.cycleMonth)}')" title="Удалить">✕</button>
               </div>
             `}
@@ -7288,7 +7291,7 @@
             <div class="hero-val">${escapeHtml(passiveData.total)}</div>
             <div class="day-pill">+${escapeHtml(passiveData.perDay)} / день</div>
           </div>
-          <div style="margin-top:8px; display:flex; flex-direction:column; gap:4px; font-size:12.5px;">
+          <div style="margin-top:8px; display:flex; flex-direction:column; gap:4px; font-size:15.5px;">
             <div style="display:flex; justify-content:space-between; gap:8px;">
               <span style="opacity:0.86;">Проценты по вкладам</span>
               <span style="font-weight:700; color:#c4f2df;">+${depositsText}</span>
@@ -7299,7 +7302,7 @@
             </div>
           </div>
           <div style="margin-top:10px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.2);">
-            <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; margin-bottom:5px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:15px; margin-bottom:5px;">
               <span style="opacity:0.9; display:inline-flex; align-items:center;">${uiIcon('target')}Цель:&nbsp;<b>${formatRubJs(goal)}/мес.</b></span>
               <span style="font-weight:700; color:#c4f2df;">${formatRubJs(curMonth)} (${pct}%)</span>
             </div>
