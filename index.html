@@ -1931,6 +1931,18 @@
         <select id="monthSelect" onchange="changeMonth()"></select>
       </div>
 
+      <div class="card" style="padding:11px 14px;">
+        <div class="card-title" style="margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
+          <span>🎁 Премия в плане</span>
+          <span id="distBonusCurrent" style="font-size:12px; font-weight:600; color:var(--muted);">—</span>
+        </div>
+        <div class="sync-row" style="margin-top:0;">
+          <input type="number" inputmode="decimal" id="distBonusInput" placeholder="Сумма премии, ₽">
+          <button class="small-btn" id="btnSaveDistBonus" onclick="saveDistBonus()">Сохранить</button>
+        </div>
+        <div class="toast" id="distBonusToast" style="margin-top:6px;"></div>
+      </div>
+
       <div class="kpis">
         <div class="kpi">
           <div class="kpi-label">Осталось (Зарплата)</div>
@@ -3903,7 +3915,66 @@
 
       document.getElementById('left5').textContent = distData.left5;
       document.getElementById('left20').textContent = distData.left20;
+
+      const curBonusEl = document.getElementById('distBonusCurrent');
+      const bonusInp = document.getElementById('distBonusInput');
+      const hasBonus = typeof distData.bonus === 'number' && !isNaN(distData.bonus);
+      if (curBonusEl) curBonusEl.textContent = hasBonus ? formatRubJs(distData.bonus) : '—';
+      if (bonusInp && document.activeElement !== bonusInp) {
+        bonusInp.value = hasBonus ? distData.bonus : '';
+      }
+
       renderDistList();
+    }
+
+    async function saveDistBonus() {
+      const inp = document.getElementById('distBonusInput');
+      const btn = document.getElementById('btnSaveDistBonus');
+      const toast = document.getElementById('distBonusToast');
+      if (!inp || !distData) return;
+
+      const val = inp.value.trim();
+      if (val === '' || isNaN(Number(val)) || Number(val) < 0) {
+        toast.className = 'toast err';
+        toast.textContent = 'Введи сумму премии (или 0)';
+        return;
+      }
+
+      btn.disabled = true;
+      toast.className = 'toast';
+      toast.textContent = 'Пересчитываю план…';
+      try {
+        const data = await apiCall({
+          action: 'setbonus',
+          month: distData.month,
+          amount: val,
+          analyticsMonth: analData ? analData.selectedMonth : ''
+        });
+        expData = data.expenses;
+        cashbackData = Array.isArray(data.cashback) ? data.cashback : cashbackData;
+        walletCardsData = Array.isArray(data.walletCards) ? data.walletCards : walletCardsData;
+        distData = data.distribution;
+        analData = data.analytics;
+        savData = data.savings;
+        passiveData = data.passive;
+        rubleSplitData = data.rubleSplit;
+        taxDedData = data.taxDeduction;
+        netWorthData = data.netWorth;
+        debtsData = data.debts;
+        renderExpenses();
+        renderDist();
+        renderAnalytics();
+        renderSavings();
+        renderDebts();
+        saveLocalCache();
+        toast.textContent = '✓ Премия обновлена, распределение пересчитано';
+        setTimeout(() => { toast.textContent = ''; }, 2500);
+      } catch (err) {
+        toast.className = 'toast err';
+        toast.textContent = 'Ошибка: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     function switchTab(tab) {
