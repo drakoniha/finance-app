@@ -6200,8 +6200,8 @@
       try {
         const res = await apiCall({ action: 'splitpaid', dateYmd, paid: 'true' });
         if (res && res.debts) debtsData = res.debts;
-        if (res && res.savings) savingsData = res.savings;
-        if (res && res.expenses) appData = res.expenses;
+        if (res && res.savings) savData = res.savings;
+        if (res && res.expenses) expData = res.expenses;
         renderSplitSchedule();
         renderDebts();
         saveLocalCache();
@@ -6371,8 +6371,8 @@
       try {
         const res = await apiCall({ ...params, coverSource });
         if (res && res.debts) debtsData = res.debts;
-        if (res && res.savings) savingsData = res.savings;
-        if (res && res.expenses) appData = res.expenses;
+        if (res && res.savings) savData = res.savings;
+        if (res && res.expenses) expData = res.expenses;
         splitEditingDate = null;
         if (isAdd) closeSplitAddModal();
         renderSplitSchedule();
