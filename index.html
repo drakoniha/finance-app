@@ -1696,6 +1696,39 @@
       border-color: var(--text);
       transform: scale(1.12);
     }
+
+    .inv-top-tiles {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .inv-top-tile {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--muted);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s, border-color 0.15s, color 0.15s;
+    }
+    .inv-top-tile:active { transform: scale(0.98); }
+    .inv-top-tile.active {
+      background: var(--hero-grad);
+      color: #ffffff;
+      border-color: transparent;
+    }
+    body.dark .inv-top-tile.active {
+      color: var(--primary);
+      border-color: rgba(224, 195, 122, 0.45);
+    }
   </style>
 </head>
 <body>
@@ -2127,9 +2160,9 @@
 
     <!-- ЭКРАН 6: ИНВЕСТИЦИИ (ОСНОВНОЙ + ЭКСПЕРИМЕНТ) -->
     <div id="screenInvest" class="screen hidden">
-      <div class="seg" style="margin-bottom: 12px;">
-        <button type="button" class="seg-btn active" id="invMainTabBtn" onclick="switchInvestSubTab('main')">📈 Основной</button>
-        <button type="button" class="seg-btn" id="invExpTabBtn" onclick="switchInvestSubTab('exp')">🧪 Эксперимент</button>
+      <div class="inv-top-tiles">
+        <button type="button" class="inv-top-tile active" id="invMainTabBtn" onclick="switchInvestSubTab('main')">📈 Основной</button>
+        <button type="button" class="inv-top-tile" id="invExpTabBtn" onclick="switchInvestSubTab('exp')">🧪 Эксперимент</button>
       </div>
 
     <div id="screenPort">
