@@ -28,6 +28,7 @@
       --text: #1b2530;
       --muted: #4b5c6e;
       --ok: #4e8076;
+      --passive-num: #5b9a63;
       --warn: #b8626e;
       --warn-bg: rgba(184, 98, 110, 0.13);
       --today-bg: rgba(94, 118, 142, 0.14);
@@ -60,6 +61,7 @@
       --text: #c2c6cc;
       --muted: #7e858e;
       --ok: #7C98B6;
+      --passive-num: #247a4c;
       --warn: #e2958e;
       --warn-bg: rgba(226, 149, 142, 0.14);
       --today-bg: rgba(124, 152, 182, 0.18);
@@ -89,8 +91,9 @@
     .acc-card,
     .summary-card,
     .app-header {
-      background: var(--card);
-      border: 1px solid rgba(255, 255, 255, 0.38);
+      background-color: var(--card);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E"), linear-gradient(155deg, rgba(255, 255, 255, 0.28) 0%, rgba(214, 224, 236, 0.08) 55%, rgba(160, 180, 202, 0.14) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.42);
     }
 
     body.dark .card,
@@ -98,8 +101,9 @@
     body.dark .acc-card,
     body.dark .summary-card,
     body.dark .app-header {
-      background: var(--card);
-      border: 1px solid rgba(124, 152, 182, 0.16);
+      background-color: var(--card);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E"), linear-gradient(155deg, rgba(165, 188, 212, 0.075) 0%, rgba(4, 6, 9, 0.04) 55%, rgba(124, 152, 182, 0.055) 100%);
+      border: 1px solid rgba(124, 152, 182, 0.18);
     }
     body.dark .modal-sheet,
     body.dark .menu-dropdown {
@@ -223,6 +227,55 @@
       justify-content: center;
     }
 
+
+    #screenAnal > .kpis .kpi {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .passive-num {
+      color: var(--passive-num) !important;
+      font-weight: 700;
+    }
+    .home-wallet-btn {
+      width: 100%;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 16px;
+    }
+    .tax-year-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-color: transparent;
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      border-radius: 999px;
+      padding: 6px 28px 6px 14px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(30, 45, 62, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(205, 218, 232, 0.24) 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%233b556e' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat, no-repeat;
+      background-position: center, right 10px center;
+      background-size: 100% 100%, 13px 13px;
+    }
+    body.dark .tax-year-select {
+      color: #c7cbd1;
+      border-color: rgba(124, 152, 182, 0.4);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(194, 198, 204, 0.16);
+      background-image: linear-gradient(180deg, #1b2430 0%, #090c10 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237C98B6' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    }
+    .hero-meta span {
+      white-space: nowrap;
+    }
+
     .cal-kpis-center .kpi {
       text-align: center;
       display: flex;
@@ -236,15 +289,17 @@
       z-index: 0;
       pointer-events: none;
       overflow: hidden;
-      opacity: 0.46;
-      transform: translateZ(0);
-      -webkit-transform: translateZ(0);
+      opacity: 0.50;
+      filter: blur(4.5px);
+      -webkit-filter: blur(4.5px);
+      transform: scale(1.04) translateZ(0);
+      -webkit-transform: scale(1.04) translateZ(0);
       will-change: transform;
       contain: strict;
       transition: opacity 0.35s ease;
     }
     body.dark .screen-bg-layer {
-      opacity: 0.34;
+      opacity: 0.38;
     }
     .screen-bg-layer svg {
       width: 100%;
@@ -379,7 +434,7 @@
     }
 
     .hero {
-      background: var(--hero-grad);
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E"), var(--hero-grad);
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.24);
       border-radius: 18px;
@@ -429,7 +484,7 @@
     .pace-over { color: #fecaca; font-weight: 700; }
 
     .card {
-      background: var(--card);
+      background-color: var(--card);
       border-radius: 16px;
       padding: 14px;
       margin-bottom: 12px;
@@ -757,7 +812,7 @@
       margin-bottom: 12px;
     }
     .kpi {
-      background: var(--card);
+      background-color: var(--card);
       border-radius: 14px;
       padding: 12px;
       box-shadow: var(--shadow);
@@ -831,7 +886,7 @@
     }
 
     .summary-card {
-      background: var(--card);
+      background-color: var(--card);
       border: 1.5px solid var(--border);
       border-radius: 18px;
       padding: 15px;
@@ -1221,7 +1276,7 @@
 
     /* Сворачиваемые счета-аккордеоны */
     .acc-card {
-      background: var(--card);
+      background-color: var(--card);
       border-radius: 16px;
       margin-bottom: 10px;
       box-shadow: var(--shadow);
@@ -1642,10 +1697,30 @@
       gap: 7px;
     }
     .wallet-cb-dot {
-      width: 8px;
-      height: 8px;
+      width: 18px;
+      height: 18px;
       border-radius: 999px;
       flex-shrink: 0;
+      position: relative;
+      display: inline-block;
+      border: 1.2px solid rgba(255, 255, 255, 0.58);
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.65), inset 0 -3px 5px rgba(0, 0, 0, 0.34), 0 2px 7px rgba(0, 0, 0, 0.22);
+      overflow: hidden;
+    }
+    .wallet-cb-dot::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 3px;
+      width: 7px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      transform: rotate(-22deg);
+    }
+    body.dark .wallet-cb-dot {
+      border-color: rgba(255, 255, 255, 0.36);
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.45), inset 0 -3px 6px rgba(0, 0, 0, 0.55), 0 3px 8px rgba(0, 0, 0, 0.45);
     }
     .wallet-cb-right {
       display: flex;
@@ -1707,41 +1782,56 @@
       margin-bottom: 10px;
     }
     .wallet-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      padding: 4px 0 6px;
     }
     .wallet-card {
-      border-radius: 16px;
-      padding: 13px 13px 12px;
-      min-height: 92px;
+      width: 100%;
+      border-radius: 18px;
+      padding: 14px 16px 16px;
+      min-height: 126px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       position: relative;
       overflow: hidden;
       cursor: pointer;
-      transition: transform 0.12s, box-shadow 0.15s;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.22), 0 6px 16px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    }
+    .wallet-card:not(:first-child) {
+      margin-top: -64px;
+    }
+    body.dark .wallet-card {
+      box-shadow: 0 -8px 20px rgba(0, 0, 0, 0.65), 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
     }
     .wallet-card::after {
       content: '';
       position: absolute;
-      top: -35%;
-      right: -25%;
-      width: 90px;
-      height: 90px;
+      top: -30%;
+      right: -12%;
+      width: 140px;
+      height: 140px;
       border-radius: 999px;
-      background: radial-gradient(circle, rgba(255,255,255,0.16) 0%, transparent 70%);
+      background: radial-gradient(circle, rgba(255,255,255,0.22) 0%, transparent 70%);
       pointer-events: none;
     }
-    .wallet-card:active { transform: scale(0.97); }
+    .wallet-card:active { transform: translateY(-4px) scale(0.985); }
     .wallet-card-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 12px;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .wallet-card-head-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
     }
     .wallet-card-badge {
       width: 32px;
@@ -1930,6 +2020,8 @@
     </div>
 
     <div id="screenHome" class="screen">
+      <button type="button" class="btn-primary home-wallet-btn" onclick="switchScreen('wallet')"><span data-ico="wallet"></span>Кошелёк</button>
+
       <div class="hero home-clickable" id="homeExpHero" onclick="switchScreen('exp')">
         <div class="hero-label">Осталось на руках</div>
         <div class="hero-val">—</div>
@@ -1956,6 +2048,15 @@
         </div>
         <div class="hero-pnl hidden" id="homeInvestPnlPill"></div>
         <div class="hero-sub" id="homeInvestSub">Загружаю данные…</div>
+      </div>
+
+      <div class="hero home-clickable" id="homeDebtHero" onclick="switchScreen('debt')">
+        <div class="hero-label">Общий остаток долга</div>
+        <div class="hero-top">
+          <div class="hero-val" id="homeDebtTotalRem">—</div>
+          <div class="day-pill" id="homeDebtCloseBadge">—</div>
+        </div>
+        <div class="hero-sub" id="homeDebtSub">Загрузка…</div>
       </div>
     </div>
 
@@ -2163,11 +2264,6 @@
       <div class="card" id="taxDedCard">
         <div class="card-title"><span data-ico="bank"></span>Налоговый вычет 13%</div>
         <div id="taxDedBox"><div class="loading">Загрузка…</div></div>
-      </div>
-
-      <div class="card" id="rubleSplitCard">
-        <div class="card-title"><span data-ico="pie"></span>Куда уходят каждые 100 ₽ дохода</div>
-        <div id="rubleSplitBox"><div class="loading">Загрузка…</div></div>
       </div>
 
       <div class="card">
@@ -2911,7 +3007,6 @@
     let analData = null;
     let savData = null;
     let passiveData = null;
-    let rubleSplitData = null;
     let taxDedData = null;
     let netWorthData = null;
     let debtsData = null;
@@ -3017,7 +3112,6 @@
           analytics: analData,
           savings: savData,
           passive: passiveData,
-          rubleSplit: rubleSplitData,
           taxDeduction: taxDedData,
           netWorth: netWorthData,
           debts: debtsData
@@ -3039,7 +3133,6 @@
         analData = data.analytics || null;
         savData = data.savings || null;
         passiveData = data.passive || null;
-        rubleSplitData = data.rubleSplit || null;
         taxDedData = data.taxDeduction || null;
         netWorthData = data.netWorth || null;
         debtsData = data.debts || null;
@@ -3070,12 +3163,12 @@
       sav: '<path class="gl-body" d="M4.5 20.5V9.5L12 4l7.5 5.5v11Z"/><path class="gl-line" d="M2.5 20.5h19"/><path class="gl-accent" d="M9.5 20.5v-5.5h5v5.5"/>',
       debt: '<rect class="gl-body" x="2.5" y="5" width="19" height="14" rx="3"/><rect class="gl-accent" x="5.5" y="8.2" width="4.2" height="3" rx="0.7"/><path class="gl-accent" d="M2.5 14.2h19"/><circle class="gl-dot" cx="17.5" cy="9.7" r="1.3"/>',
       invest: '<rect class="gl-body" x="2.5" y="4" width="19" height="16" rx="3"/><path class="gl-accent" d="M6 15.5c2-3 3.8-2 5.5-3.2 1.8-1.2 3.8-3.8 6.2-5.3"/><path class="gl-accent" d="M14.5 7h3.2v3.2"/>',
-      settings: '<circle class="gl-body" cx="12" cy="12" r="8.5"/><circle class="gl-accent" cx="12" cy="12" r="3"/>',
+      settings: '<path class="gl-body" d="M10.4 3h3.2l.6 2.1a7.2 7.2 0 0 1 1.9.8l1.9-1.1 2.2 2.2-1.1 1.9c.35.6.62 1.24.8 1.9L22 11.4v3.2l-2.1.6a7.2 7.2 0 0 1-.8 1.9l1.1 1.9-2.2 2.2-1.9-1.1a7.2 7.2 0 0 1-1.9.8L13.6 23h-3.2l-.6-2.1a7.2 7.2 0 0 1-1.9-.8L6 21.2 3.8 19l1.1-1.9a7.2 7.2 0 0 1-.8-1.9L2 14.6v-3.2l2.1-.6a7.2 7.2 0 0 1 .8-1.9L3.8 7 6 4.8l1.9 1.1a7.2 7.2 0 0 1 1.9-.8Z" transform="translate(0,-1)"/><circle class="gl-accent" cx="12" cy="12" r="3.2"/>',
       refresh: '<path class="gl-line" d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path class="gl-accent" d="M20.5 3.5v5.5H15"/>',
       moon: '<path class="gl-body" d="M20.5 13A8.5 8.5 0 1 1 11 3.5a6.8 6.8 0 0 0 9.5 9.5Z"/>',
       sun: '<circle class="gl-body" cx="12" cy="12" r="4.5"/><path class="gl-accent" d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/>',
       dots: '<circle class="gl-dot" cx="12" cy="5.5" r="1.6"/><circle class="gl-dot" cx="12" cy="12" r="1.6"/><circle class="gl-dot" cx="12" cy="18.5" r="1.6"/>',
-      phone: '<rect class="gl-body" x="6" y="2.5" width="12" height="19" rx="2.8"/><path class="gl-accent" d="M10.5 18h3"/>',
+      phone: '<path class="gl-body" d="M13.5 4.5H6.8A2.8 2.8 0 0 0 4 7.3v9.9A2.8 2.8 0 0 0 6.8 20h9.9a2.8 2.8 0 0 0 2.8-2.8v-6.7"/><path class="gl-accent" d="M14.5 4.5h5v5"/><path class="gl-accent" d="M11 13l8.5-8.5"/>',
       card: '<rect class="gl-body" x="2.5" y="4.5" width="19" height="15" rx="2.8"/><circle class="gl-accent" cx="8.5" cy="11" r="2"/><path class="gl-line" d="M5.5 16c.6-1.3 1.8-1.8 3-1.8s2.4.5 3 1.8"/><path class="gl-accent" d="M14 10h4.5M14 14h3.5"/>',
       edit: '<path class="gl-body" d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7.5 18.5l-4 1 1-4Z"/><path class="gl-accent" d="M12 20h8.5"/>',
       trash: '<path class="gl-body" d="M5 6.5h14l-1 13.5a2 2 0 0 1-2 1.8H8a2 2 0 0 1-2-1.8Z"/><path class="gl-line" d="M3.5 6.5h17M9 6.5V4.2a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2.3"/><path class="gl-accent" d="M10 11v6M14 11v6"/>',
@@ -3128,7 +3221,7 @@
       const btn = document.getElementById('themeToggleBtn');
       if (btn) btn.innerHTML = isDark ? uiIcon('sun') : uiIcon('moon');
       const meta = document.getElementById('metaThemeColor');
-      if (meta) meta.setAttribute('content', isDark ? '#0c0c0e' : '#849cb4');
+      if (meta) meta.setAttribute('content', isDark ? '#000000' : '#849cb4');
     }
 
     function initTheme() {
@@ -3147,6 +3240,7 @@
       const isDarkNow = !document.body.classList.contains('dark');
       localStorage.setItem('fin_theme', isDarkNow ? 'dark' : 'light');
       applyTheme(isDarkNow);
+      if (typeof renderWallet === 'function' && walletCardsData && walletCardsData.length) renderWallet();
     }
 
     hydrateUiIcons();
@@ -3218,12 +3312,7 @@
           <rect x="34" y="167" width="100" height="100" rx="26" fill="url(#hGlass1)" stroke="url(#hRim)" stroke-width="1.8"/>
           <path d="M52 167 L94 167 L66 267 L34 267 Z" fill="#ffffff" fill-opacity="0.16"/>
         </g>
-        <g filter="url(#shH)">
-          <circle cx="295" cy="185" r="96" fill="url(#hOrb3d)" stroke="url(#hRim)" stroke-width="2"/>
-          <circle cx="295" cy="185" r="76" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
-          <ellipse cx="260" cy="138" rx="46" ry="18" transform="rotate(-26 260 138)" fill="#ffffff" fill-opacity="0.40"/>
-          <path d="M225 235 A82 82 0 0 0 365 225" fill="none" stroke="#a5bcd4" stroke-width="2.6" stroke-opacity="0.55" stroke-linecap="round"/>
-        </g>
+        <g filter="url(#shH)" transform="translate(295,185) rotate(-10) scale(1.55)"><path d="M-24 -52 H8 C32 -52 44 -37 44 -17 C44 3 32 18 8 18 H-12 V28 H20 V40 H-12 V58 H-28 V40 H-40 V28 H-28 V18 H-40 V4 H-28 V-52 Z M-12 -36 V4 H6 C20 4 27 -4 27 -17 C27 -30 20 -36 6 -36 Z" transform="translate(6,8)" fill="#020617" fill-opacity="0.34" fill-rule="evenodd"/><path d="M-24 -52 H8 C32 -52 44 -37 44 -17 C44 3 32 18 8 18 H-12 V28 H20 V40 H-12 V58 H-28 V40 H-40 V28 H-28 V18 H-40 V4 H-28 V-52 Z M-12 -36 V4 H6 C20 4 27 -4 27 -17 C27 -30 20 -36 6 -36 Z" fill="url(#hGlass1)" stroke="url(#hRim)" stroke-width="2.1" fill-rule="evenodd"/><path d="M-20 -46 H6 C24 -46 34 -35 35 -20 C24 -28 8 -30 -16 -30 Z" fill="#ffffff" fill-opacity="0.34"/></g>
         <g filter="url(#shH)" transform="rotate(18 122 597)">
           <rect x="44" y="520" width="175" height="175" rx="42" fill="#020617" fill-opacity="0.36"/>
           <rect x="35" y="510" width="175" height="175" rx="42" fill="url(#hGlass1)" stroke="url(#hRim)" stroke-width="2"/>
@@ -3259,11 +3348,7 @@
           <path d="M25 472 L95 472 L45 624 L-20 624 Z" fill="#ffffff" fill-opacity="0.16"/>
           <rect x="18" y="512" width="165" height="18" rx="9" fill="#ffffff" fill-opacity="0.22"/>
         </g>
-        <g filter="url(#shW)">
-          <circle cx="305" cy="615" r="58" fill="url(#wCoin3d)" stroke="url(#wRim)" stroke-width="2"/>
-          <circle cx="305" cy="615" r="42" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.38"/>
-          <ellipse cx="286" cy="586" rx="25" ry="10" transform="rotate(-24 286 586)" fill="#ffffff" fill-opacity="0.40"/>
-        </g>
+        <g filter="url(#shW)" transform="translate(305,615) rotate(12) scale(1.05)"><path d="M-24 -52 H8 C32 -52 44 -37 44 -17 C44 3 32 18 8 18 H-12 V28 H20 V40 H-12 V58 H-28 V40 H-40 V28 H-28 V18 H-40 V4 H-28 V-52 Z M-12 -36 V4 H6 C20 4 27 -4 27 -17 C27 -30 20 -36 6 -36 Z" transform="translate(6,8)" fill="#020617" fill-opacity="0.34" fill-rule="evenodd"/><path d="M-24 -52 H8 C32 -52 44 -37 44 -17 C44 3 32 18 8 18 H-12 V28 H20 V40 H-12 V58 H-28 V40 H-40 V28 H-28 V18 H-40 V4 H-28 V-52 Z M-12 -36 V4 H6 C20 4 27 -4 27 -17 C27 -30 20 -36 6 -36 Z" fill="url(#wCardA)" stroke="url(#wRim)" stroke-width="2.1" fill-rule="evenodd"/><path d="M-20 -46 H6 C24 -46 34 -35 35 -20 C24 -28 8 -30 -16 -30 Z" fill="#ffffff" fill-opacity="0.34"/></g>
         <g filter="url(#shW)">
           <polygon points="82,250 124,292 82,334 40,292" fill="url(#wCardA)" stroke="url(#wRim)" stroke-width="1.6"/>
           <polygon points="82,250 124,292 82,292" fill="#ffffff" fill-opacity="0.18"/>
@@ -3287,10 +3372,7 @@
           <rect x="234" y="378" width="88" height="13" rx="6.5" fill="#ffffff" fill-opacity="0.30"/>
           <rect x="234" y="406" width="60" height="11" rx="5.5" fill="#ffffff" fill-opacity="0.22"/>
         </g>
-        <g filter="url(#shE)">
-          <circle cx="90" cy="605" r="80" fill="url(#eOrb3d)" stroke="url(#eRim)" stroke-width="2"/>
-          <ellipse cx="64" cy="568" rx="36" ry="14" transform="rotate(-25 64 568)" fill="#ffffff" fill-opacity="0.40"/>
-        </g>
+        <g filter="url(#shE)" transform="translate(96,600) rotate(-12) scale(1.35)"><path d="M-24 -52 H8 C32 -52 44 -37 44 -17 C44 3 32 18 8 18 H-12 V28 H20 V40 H-12 V58 H-28 V40 H-40 V28 H-28 V18 H-40 V4 H-28 V-52 Z M-12 -36 V4 H6 C20 4 27 -4 27 -17 C27 -30 20 -36 6 -36 Z" transform="translate(6,8)" fill="#020617" fill-opacity="0.34" fill-rule="evenodd"/><path d="M-24 -52 H8 C32 -52 44 -37 44 -17 C44 3 32 18 8 18 H-12 V28 H20 V40 H-12 V58 H-28 V40 H-40 V28 H-28 V18 H-40 V4 H-28 V-52 Z M-12 -36 V4 H6 C20 4 27 -4 27 -17 C27 -30 20 -36 6 -36 Z" fill="url(#eGlass)" stroke="url(#eRim)" stroke-width="2.1" fill-rule="evenodd"/><path d="M-20 -46 H6 C24 -46 34 -35 35 -20 C24 -28 8 -30 -16 -30 Z" fill="#ffffff" fill-opacity="0.34"/></g>
         <g filter="url(#shE)" transform="rotate(-15 110 155)">
           <rect x="65" y="110" width="90" height="90" rx="22" fill="url(#eGlass)" stroke="url(#eRim)" stroke-width="1.8"/>
           <rect x="78" y="124" width="44" height="14" rx="7" fill="#ffffff" fill-opacity="0.28"/>
@@ -3306,11 +3388,7 @@
           <linearGradient id="dRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.92"/><stop offset="40%" stop-color="#a5bcd4" stop-opacity="0.56"/><stop offset="75%" stop-color="#8fa9c4" stop-opacity="0.40"/><stop offset="100%" stop-color="#7C98B6" stop-opacity="0.22"/></linearGradient>
         </defs>
         <rect width="400" height="820" fill="url(#dGlow1)"/><rect width="400" height="820" fill="url(#dGlow2)"/>
-        <g filter="url(#shD)">
-          <circle cx="285" cy="195" r="102" fill="url(#dOrb3d)" stroke="url(#dRim)" stroke-width="2"/>
-          <path d="M300 180 L300 78 A102 102 0 0 1 394 220 Z" fill="#a5bcd4" fill-opacity="0.38" stroke="#ffffff" stroke-width="1.6" stroke-opacity="0.80"/>
-          <ellipse cx="248" cy="148" rx="40" ry="16" transform="rotate(-24 248 148)" fill="#ffffff" fill-opacity="0.34"/>
-        </g>
+        <g filter="url(#shD)" transform="translate(285,195) rotate(8) scale(1.55)"><path d="M-24 -52 H8 C32 -52 44 -37 44 -17 C44 3 32 18 8 18 H-12 V28 H20 V40 H-12 V58 H-28 V40 H-40 V28 H-28 V18 H-40 V4 H-28 V-52 Z M-12 -36 V4 H6 C20 4 27 -4 27 -17 C27 -30 20 -36 6 -36 Z" transform="translate(6,8)" fill="#020617" fill-opacity="0.34" fill-rule="evenodd"/><path d="M-24 -52 H8 C32 -52 44 -37 44 -17 C44 3 32 18 8 18 H-12 V28 H20 V40 H-12 V58 H-28 V40 H-40 V28 H-28 V18 H-40 V4 H-28 V-52 Z M-12 -36 V4 H6 C20 4 27 -4 27 -17 C27 -30 20 -36 6 -36 Z" fill="url(#dGlass)" stroke="url(#dRim)" stroke-width="2.1" fill-rule="evenodd"/><path d="M-20 -46 H6 C24 -46 34 -35 35 -20 C24 -28 8 -30 -16 -30 Z" fill="#ffffff" fill-opacity="0.34"/></g>
         <g transform="rotate(14 108 565)" filter="url(#shD)">
           <rect x="37" y="495" width="160" height="160" rx="32" fill="#020617" fill-opacity="0.36"/>
           <rect x="28" y="485" width="160" height="160" rx="32" fill="url(#dGlass)" stroke="url(#dRim)" stroke-width="1.9"/>
@@ -3339,7 +3417,7 @@
           <rect x="168" y="165" width="44" height="95" rx="14" fill="url(#aGlass)" stroke="url(#aRim)" stroke-width="1.8"/>
         </g>
         <path d="M-15 655 L95 545 L180 590 L290 405 L415 455 L415 830 L-15 830 Z" fill="url(#aGlass)" stroke="url(#aRim)" stroke-width="1.9" filter="url(#shA)"/>
-        <circle cx="290" cy="405" r="26" fill="#a5bcd4" fill-opacity="0.38" stroke="#ffffff" stroke-width="1.8" stroke-opacity="0.82" filter="url(#shA)"/>
+        <g filter="url(#shA)" transform="translate(292,395) rotate(-8) scale(0.85)"><path d="M-24 -52 H8 C32 -52 44 -37 44 -17 C44 3 32 18 8 18 H-12 V28 H20 V40 H-12 V58 H-28 V40 H-40 V28 H-28 V18 H-40 V4 H-28 V-52 Z M-12 -36 V4 H6 C20 4 27 -4 27 -17 C27 -30 20 -36 6 -36 Z" transform="translate(6,8)" fill="#020617" fill-opacity="0.34" fill-rule="evenodd"/><path d="M-24 -52 H8 C32 -52 44 -37 44 -17 C44 3 32 18 8 18 H-12 V28 H20 V40 H-12 V58 H-28 V40 H-40 V28 H-28 V18 H-40 V4 H-28 V-52 Z M-12 -36 V4 H6 C20 4 27 -4 27 -17 C27 -30 20 -36 6 -36 Z" fill="url(#aGlass)" stroke="url(#aRim)" stroke-width="2.1" fill-rule="evenodd"/><path d="M-20 -46 H6 C24 -46 34 -35 35 -20 C24 -28 8 -30 -16 -30 Z" fill="#ffffff" fill-opacity="0.34"/></g>
       </svg>`,
       sav: `<svg viewBox="0 0 400 820" preserveAspectRatio="xMidYMid slice">
         <defs>
@@ -3356,11 +3434,7 @@
           <path d="M292 92 L378 130 V214 C378 282 292 325 292 325 C292 325 206 282 206 214 V130 Z" fill="url(#sGlass)" stroke="url(#sRim)" stroke-width="2"/>
           <path d="M262 206 L284 228 L326 180" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.80"/>
         </g>
-        <g filter="url(#shS)">
-          <circle cx="96" cy="592" r="106" fill="url(#sOrb3d)" stroke="url(#sRim)" stroke-width="2"/>
-          <circle cx="96" cy="592" r="56" fill="#020617" fill-opacity="0.26" stroke="url(#sRim)" stroke-width="1.6"/>
-          <ellipse cx="62" cy="540" rx="44" ry="17" transform="rotate(-24 62 540)" fill="#ffffff" fill-opacity="0.38"/>
-        </g>
+        <g filter="url(#shS)" transform="translate(102,590) rotate(-10) scale(1.6)"><path d="M-24 -52 H8 C32 -52 44 -37 44 -17 C44 3 32 18 8 18 H-12 V28 H20 V40 H-12 V58 H-28 V40 H-40 V28 H-28 V18 H-40 V4 H-28 V-52 Z M-12 -36 V4 H6 C20 4 27 -4 27 -17 C27 -30 20 -36 6 -36 Z" transform="translate(6,8)" fill="#020617" fill-opacity="0.34" fill-rule="evenodd"/><path d="M-24 -52 H8 C32 -52 44 -37 44 -17 C44 3 32 18 8 18 H-12 V28 H20 V40 H-12 V58 H-28 V40 H-40 V28 H-28 V18 H-40 V4 H-28 V-52 Z M-12 -36 V4 H6 C20 4 27 -4 27 -17 C27 -30 20 -36 6 -36 Z" fill="url(#sGlass)" stroke="url(#sRim)" stroke-width="2.1" fill-rule="evenodd"/><path d="M-20 -46 H6 C24 -46 34 -35 35 -20 C24 -28 8 -30 -16 -30 Z" fill="#ffffff" fill-opacity="0.34"/></g>
       </svg>`,
       debt: `<svg viewBox="0 0 400 820" preserveAspectRatio="xMidYMid slice">
         <defs>
@@ -3379,10 +3453,7 @@
           <rect x="54" y="440" width="88" height="34" rx="14" fill="#020617" fill-opacity="0.36"/>
           <rect x="46" y="432" width="88" height="34" rx="14" fill="url(#dbGlass)" stroke="url(#dbRim)" stroke-width="1.8"/>
         </g>
-        <g filter="url(#shDb)">
-          <circle cx="295" cy="435" r="78" fill="url(#dbOrb3d)" stroke="url(#dbRim)" stroke-width="2"/>
-          <ellipse cx="270" cy="400" rx="34" ry="14" transform="rotate(-24 270 400)" fill="#ffffff" fill-opacity="0.38"/>
-        </g>
+        <g filter="url(#shDb)" transform="translate(295,435) rotate(10) scale(1.32)"><path d="M-24 -52 H8 C32 -52 44 -37 44 -17 C44 3 32 18 8 18 H-12 V28 H20 V40 H-12 V58 H-28 V40 H-40 V28 H-28 V18 H-40 V4 H-28 V-52 Z M-12 -36 V4 H6 C20 4 27 -4 27 -17 C27 -30 20 -36 6 -36 Z" transform="translate(6,8)" fill="#020617" fill-opacity="0.34" fill-rule="evenodd"/><path d="M-24 -52 H8 C32 -52 44 -37 44 -17 C44 3 32 18 8 18 H-12 V28 H20 V40 H-12 V58 H-28 V40 H-40 V28 H-28 V18 H-40 V4 H-28 V-52 Z M-12 -36 V4 H6 C20 4 27 -4 27 -17 C27 -30 20 -36 6 -36 Z" fill="url(#dbGlass)" stroke="url(#dbRim)" stroke-width="2.1" fill-rule="evenodd"/><path d="M-20 -46 H6 C24 -46 34 -35 35 -20 C24 -28 8 -30 -16 -30 Z" fill="#ffffff" fill-opacity="0.34"/></g>
         <path d="M-25 630 Q180 505 425 645 L425 830 L-25 830 Z" fill="url(#dbGlass)" stroke="url(#dbRim)" stroke-width="1.8" filter="url(#shDb)"/>
       </svg>`,
       invest: `<svg viewBox="0 0 400 820" preserveAspectRatio="xMidYMid slice">
@@ -3403,10 +3474,7 @@
           <rect x="130" y="184" width="36" height="80" rx="10" fill="#020617" fill-opacity="0.36"/>
           <rect x="124" y="176" width="36" height="80" rx="10" fill="url(#iGlass)" stroke="url(#iRim)" stroke-width="1.9"/>
         </g>
-        <g filter="url(#shI)">
-          <circle cx="310" cy="182" r="84" fill="url(#iOrb3d)" stroke="url(#iRim)" stroke-width="2"/>
-          <ellipse cx="284" cy="144" rx="36" ry="15" transform="rotate(-24 284 144)" fill="#ffffff" fill-opacity="0.40"/>
-        </g>
+        <g filter="url(#shI)" transform="translate(308,184) rotate(-8) scale(1.4)"><path d="M-24 -52 H8 C32 -52 44 -37 44 -17 C44 3 32 18 8 18 H-12 V28 H20 V40 H-12 V58 H-28 V40 H-40 V28 H-28 V18 H-40 V4 H-28 V-52 Z M-12 -36 V4 H6 C20 4 27 -4 27 -17 C27 -30 20 -36 6 -36 Z" transform="translate(6,8)" fill="#020617" fill-opacity="0.34" fill-rule="evenodd"/><path d="M-24 -52 H8 C32 -52 44 -37 44 -17 C44 3 32 18 8 18 H-12 V28 H20 V40 H-12 V58 H-28 V40 H-40 V28 H-28 V18 H-40 V4 H-28 V-52 Z M-12 -36 V4 H6 C20 4 27 -4 27 -17 C27 -30 20 -36 6 -36 Z" fill="url(#iGlass)" stroke="url(#iRim)" stroke-width="2.1" fill-rule="evenodd"/><path d="M-20 -46 H6 C24 -46 34 -35 35 -20 C24 -28 8 -30 -16 -30 Z" fill="#ffffff" fill-opacity="0.34"/></g>
         <path d="M-20 650 C85 575 150 600 230 470 C295 365 340 265 420 205 L420 830 L-20 830 Z" fill="url(#iGlass)" stroke="url(#iRim)" stroke-width="2" filter="url(#shI)"/>
       </svg>`,
       settings: `<svg viewBox="0 0 400 820" preserveAspectRatio="xMidYMid slice">
@@ -3419,11 +3487,7 @@
           <linearGradient id="stRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.92"/><stop offset="40%" stop-color="#a5bcd4" stop-opacity="0.52"/><stop offset="100%" stop-color="#94a3b8" stop-opacity="0.24"/></linearGradient>
         </defs>
         <rect width="400" height="820" fill="url(#stGlow1)"/><rect width="400" height="820" fill="url(#stGlow2)"/>
-        <g filter="url(#shSt)">
-          <circle cx="300" cy="205" r="96" fill="url(#stOrb3d)" stroke="url(#stRim)" stroke-width="2"/>
-          <circle cx="300" cy="205" r="46" fill="#020617" fill-opacity="0.34" stroke="url(#stRim)" stroke-width="1.6"/>
-          <ellipse cx="266" cy="156" rx="40" ry="15" transform="rotate(-24 266 156)" fill="#ffffff" fill-opacity="0.38"/>
-        </g>
+        <g filter="url(#shSt)" transform="translate(300,205) rotate(8) scale(1.5)"><path d="M-24 -52 H8 C32 -52 44 -37 44 -17 C44 3 32 18 8 18 H-12 V28 H20 V40 H-12 V58 H-28 V40 H-40 V28 H-28 V18 H-40 V4 H-28 V-52 Z M-12 -36 V4 H6 C20 4 27 -4 27 -17 C27 -30 20 -36 6 -36 Z" transform="translate(6,8)" fill="#020617" fill-opacity="0.34" fill-rule="evenodd"/><path d="M-24 -52 H8 C32 -52 44 -37 44 -17 C44 3 32 18 8 18 H-12 V28 H20 V40 H-12 V58 H-28 V40 H-40 V28 H-28 V18 H-40 V4 H-28 V-52 Z M-12 -36 V4 H6 C20 4 27 -4 27 -17 C27 -30 20 -36 6 -36 Z" fill="url(#stGlass)" stroke="url(#stRim)" stroke-width="2.1" fill-rule="evenodd"/><path d="M-20 -46 H6 C24 -46 34 -35 35 -20 C24 -28 8 -30 -16 -30 Z" fill="#ffffff" fill-opacity="0.34"/></g>
         <g transform="rotate(-14 126 577)" filter="url(#shSt)">
           <rect x="54" y="505" width="165" height="165" rx="38" fill="#020617" fill-opacity="0.36"/>
           <rect x="44" y="495" width="165" height="165" rx="38" fill="url(#stGlass)" stroke="url(#stRim)" stroke-width="1.9"/>
@@ -4132,7 +4196,6 @@
         if (month) params.month = month;
         const d = await apiCall(params);
         if (d.distribution) distData = d.distribution;
-        if (d.rubleSplit !== undefined) rubleSplitData = d.rubleSplit;
         loadedSections.dist = true;
         renderDist();
         if (loadedSections.anal) renderAnalytics();
@@ -4190,11 +4253,16 @@
           if (data.macroUrls) applyMacroUrlsFromServer(data.macroUrls);
           savData = data.savings;
           passiveData = data.passive;
+          if (data.debts) {
+            debtsData = data.debts;
+            loadedSections.debt = true;
+          }
           loadedSections.home = true;
           renderExpenses();
           renderCashback();
           renderWallet();
           renderSavings();
+          if (debtsData) renderDebts();
           if (currentScreenName === 'home') renderHome();
           saveLocalCache();
           return;
@@ -4211,7 +4279,6 @@
         analData = data.analytics;
         savData = data.savings;
         passiveData = data.passive;
-        rubleSplitData = data.rubleSplit;
         taxDedData = data.taxDeduction;
         netWorthData = data.netWorth;
         debtsData = data.debts;
@@ -4262,8 +4329,8 @@
       }
 
       const subLine = expData.isFirstHalf
-        ? `<div class="hero-sub">Всего до ${expData.endMonthShort}: <b>${expData.remMonth}</b> · +${expData.life20} придёт ${expData.payday20Short}</div>`
-        : `<div class="hero-sub">Цикл: ${expData.cycleMonth} (полный бюджет на руках)</div>`;
+        ? `<div class="hero-sub">Всего до ${expData.endMonthShort}: <b>${expData.remMonth}</b><br>+${expData.life20} придёт ${expData.payday20Short}</div>`
+        : `<div class="hero-sub">Цикл: ${expData.cycleMonth}<br>Полный бюджет на руках</div>`;
 
       // «Сколько я стою себе в день»: Изначальная норма vs Факт
       const normDayNum = Number(expData.normPerDayNum) || Number(expData.perDayNum) || parseAmountText(expData.perDay);
@@ -4483,7 +4550,6 @@
         analData = data.analytics;
         savData = data.savings;
         passiveData = data.passive;
-        rubleSplitData = data.rubleSplit;
         taxDedData = data.taxDeduction;
         netWorthData = data.netWorth;
         debtsData = data.debts;
@@ -4644,31 +4710,6 @@
       } finally {
         btn.disabled = false;
       }
-    }
-
-    // === КУДА УХОДЯТ КАЖДЫЕ 100 ₽ ===
-    function renderRubleSplitCard() {
-      const box = document.getElementById('rubleSplitBox');
-      if (!box) return;
-      if (!rubleSplitData) {
-        box.innerHTML = '<div class="debt-sub">Нет данных распределения</div>';
-        return;
-      }
-      const r = rubleSplitData;
-      box.innerHTML = `
-        <div class="debt-sub" style="margin-bottom:4px;">Месяц: <b>${escapeHtml(r.month)}</b></div>
-        <div class="seg-bar">
-          <div class="seg-part" style="width:${r.debts}%; background:var(--warn);"></div>
-          <div class="seg-part" style="width:${r.life}%; background:var(--primary);"></div>
-          <div class="seg-part" style="width:${r.savings}%; background:var(--topup);"></div>
-          <div class="seg-part" style="width:${r.invest}%; background:#ab47bc;"></div>
-        </div>
-        <div class="seg-legend">
-          <div class="seg-item"><span><span class="chart-dot" style="background:var(--warn);"></span>Долги</span><b>${r.debts} ₽</b></div>
-          <div class="seg-item"><span><span class="chart-dot" style="background:var(--primary);"></span>Жизнь</span><b>${r.life} ₽</b></div>
-          <div class="seg-item"><span><span class="chart-dot" style="background:var(--topup);"></span>Копилки</span><b>${r.savings} ₽</b></div>
-          <div class="seg-item"><span><span class="chart-dot" style="background:#ab47bc;"></span>Инвестиции</span><b>${r.invest} ₽</b></div>
-        </div>`;
     }
 
     // === ЦЕНА ПРОЦЕНТОВ В ДЕНЬ VS ПАССИВ ===
@@ -4848,15 +4889,19 @@
         ${bannerHtml}
         <div class="piggy-top" style="margin-bottom:10px;">
           <div class="piggy-bal">${escapeHtml(t.totalTax)}</div>
-          <div class="piggy-pct">к возврату за ${t.year} г.</div>
+          <select id="taxDedYearSel" class="tax-year-select" onchange="changeTaxDedYear(this.value)" aria-label="Выбор года вычета">
+            ${(Array.isArray(t.availableYears) && t.availableYears.length ? t.availableYears : [t.year]).map(y =>
+              `<option value="${y}" ${Number(y) === Number(t.year) ? 'selected' : ''}>${y} г.</option>`
+            ).join('')}
+          </select>
         </div>
         <div class="summary-grid">
           <div class="summary-row">
-            <span class="summary-lbl">ИИС-3 + ПДС (из 400к)</span>
+            <span class="summary-lbl">ИИС-3 + ПДС (400к)</span>
             <span class="summary-val">${escapeHtml(t.longTermTotal)} → <b style="color:var(--topup);">+${escapeHtml(t.longTermTax)}</b></span>
           </div>
           <div class="summary-row">
-            <span class="summary-lbl">Медицина / соц. (из 150к)</span>
+            <span class="summary-lbl">Медицина / соц. (150к)</span>
             <span class="summary-val">${escapeHtml(t.socTotal)} → <b style="color:var(--topup);">+${escapeHtml(t.socTax)}</b></span>
           </div>
           ${t.expMedTotal !== '0 ₽' ? `<div class="summary-row"><span class="summary-lbl">Дорогостоящее лечение</span><span class="summary-val">${escapeHtml(t.expMedTotal)} → <b style="color:var(--topup);">+${escapeHtml(t.expMedTax)}</b></span></div>` : ''}
@@ -4875,6 +4920,23 @@
         </div>
         ${manualHtml ? `<div style="margin-top:10px; padding-top:8px; border-top:1px solid var(--border);"><div style="font-size:13px; color:var(--muted); margin-bottom:4px;">Добавленные расходы:</div>${manualHtml}</div>` : ''}
       `;
+    }
+
+    async function changeTaxDedYear(yr) {
+      const box = document.getElementById('taxDedBox');
+      if (box) box.style.opacity = '0.6';
+      try {
+        taxDedData = await apiCall({ action: 'taxded', year: yr });
+        renderTaxDedCard();
+      } catch (err) {
+        const toast = document.getElementById('dedToast');
+        if (toast) {
+          toast.className = 'toast err';
+          toast.textContent = 'Ошибка: ' + err.message;
+        }
+      } finally {
+        if (box) box.style.opacity = '1';
+      }
     }
 
     async function submitManualDed() {
@@ -4904,7 +4966,7 @@
     async function deleteManualDed(id, btn) {
       btn.disabled = true;
       try {
-        taxDedData = await apiCall({ action: 'delded', id });
+        taxDedData = await apiCall({ action: 'delded', id, year: taxDedData ? taxDedData.year : '' });
         renderTaxDedCard();
         saveLocalCache();
       } catch (err) {
@@ -4987,17 +5049,17 @@
 
       box.innerHTML = `
         <div class="piggy-top" style="margin-bottom:10px;">
-          <div class="piggy-bal">${escapeHtml(passiveData.total)}</div>
+          <div class="piggy-bal passive-num">${escapeHtml(passiveData.total)}</div>
           <div class="piggy-pct">+${escapeHtml(passiveData.perDay)} / день</div>
         </div>
         <div class="summary-grid">
           <div class="summary-row">
             <span class="summary-lbl">Проценты по вкладам</span>
-            <span class="summary-val pos">+${depositsText}</span>
+            <span class="summary-val passive-num">+${depositsText}</span>
           </div>
           <div class="summary-row">
-            <span class="summary-lbl">Купоны и дивиденды (факт)</span>
-            <span class="summary-val pos">+${escapeHtml(passiveData.couponsTotal)}</span>
+            <span class="summary-lbl">Купоны и дивиденды</span>
+            <span class="summary-val passive-num">+${escapeHtml(passiveData.couponsTotal)}</span>
           </div>
         </div>
         ${renderPassiveGoalHtml(passiveData.perMonthNum)}
@@ -5064,10 +5126,6 @@
       const invSum = pVal + eVal;
       const invText = (portData || expPortData) ? formatRubJs(Math.round(invSum)) : '—';
 
-      const progressPct = (rubleSplitData && typeof rubleSplitData.life === 'number')
-        ? Math.max(0, 100 - rubleSplitData.life)
-        : null;
-
       document.getElementById('summaryGrid').innerHTML = `
         ${analData.incomeNum > 0 ? `
           <div class="summary-row">
@@ -5079,12 +5137,6 @@
           <span class="summary-lbl">Остаток бюджета</span>
           <span class="summary-val ${diffClass}">${diffFormatted}</span>
         </div>
-        ${progressPct !== null ? `
-          <div class="summary-row">
-            <span class="summary-lbl">Направлено в будущее</span>
-            <span class="summary-val pos">${progressPct}% дохода</span>
-          </div>
-        ` : ''}
         <div class="summary-row">
           <span class="summary-lbl">В копилках</span>
           <span class="summary-val pos">${escapeHtml(savText)}</span>
@@ -5148,7 +5200,6 @@
       renderNetWorthCard();
       renderTaxDedCard();
       renderPassiveCard();
-      renderRubleSplitCard();
 
       const cats = analData.categories || [];
       const legendEl = document.getElementById('catLegend');
@@ -5492,8 +5543,8 @@
 
       document.getElementById('debtTotalRem').textContent = debtsData.totalRem || '0 ₽';
       document.getElementById('debtCloseBadge').textContent = `до ${debtsData.mainCloseDate}`;
-      document.getElementById('debtSub').textContent =
-        `Погашено: ${debtsData.totalPaid} из ${debtsData.totalStart} (${debtsData.totalPct}%)`;
+      document.getElementById('debtSub').innerHTML =
+        `Погашено: ${escapeHtml(debtsData.totalPaid)} из ${escapeHtml(debtsData.totalStart)}<br>Закрыто ${escapeHtml(String(debtsData.totalPct))}%`;
 
 
       const sel = document.getElementById('debtSelect');
@@ -5529,7 +5580,7 @@
                   <div class="debt-sub">${escapeHtml(d.creditor)}${d.rate ? ' · ставка ' + escapeHtml(d.rate) : ''}${isSplit ? ' · <span style="color:var(--accent);font-weight:600;">График платежей ›</span>' : ''}</div>
                 </div>
                 <div class="debt-badge ${isClosed ? 'closed' : ''}">
-                  ${isClosed ? 'Закрыт' : 'закрытие: ' + escapeHtml(d.closeMonth)}
+                  ${isClosed ? 'Закрыт' : escapeHtml(d.closeMonth)}
                 </div>
               </div>
               <div class="debt-rem">${escapeHtml(d.rem)}</div>
@@ -7341,17 +7392,17 @@
 
         homePassiveBox.innerHTML = `
           <div class="hero-top">
-            <div class="hero-val">${escapeHtml(passiveData.total)}</div>
+            <div class="hero-val passive-num">${escapeHtml(passiveData.total)}</div>
             <div class="day-pill">+${escapeHtml(passiveData.perDay)} / день</div>
           </div>
           <div style="margin-top:8px; display:flex; flex-direction:column; gap:4px; font-size:15.5px;">
             <div style="display:flex; justify-content:space-between; gap:8px;">
               <span style="opacity:0.86;">Проценты по вкладам</span>
-              <span style="font-weight:700; color:#c2c8d0;">+${depositsText}</span>
+              <span class="passive-num">+${depositsText}</span>
             </div>
             <div style="display:flex; justify-content:space-between; gap:8px;">
-              <span style="opacity:0.86;">Купоны и дивиденды (факт)</span>
-              <span style="font-weight:700; color:#c2c8d0;">+${escapeHtml(passiveData.couponsTotal)}</span>
+              <span style="opacity:0.86;">Купоны и дивиденды</span>
+              <span class="passive-num">+${escapeHtml(passiveData.couponsTotal)}</span>
             </div>
           </div>
           <div style="margin-top:10px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.2);">
@@ -7374,7 +7425,7 @@
         if (ss) {
           const pBal = savData.pillow && savData.pillow.balance ? savData.pillow.balance : '0 ₽';
           const fBal = savData.fund && savData.fund.balance ? savData.fund.balance : '0 ₽';
-          ss.textContent = `Подушка: ${pBal} · Фонд: ${fBal}`;
+          ss.innerHTML = `Подушка: ${escapeHtml(pBal)}<br>Фонд: ${escapeHtml(fBal)}`;
         }
       }
 
@@ -7415,7 +7466,19 @@
         if (is) {
           const pStr = portData && portData.total ? portData.total : '—';
           const eStr = expPortData && expPortData.total ? expPortData.total : '—';
-          is.textContent = `Основной: ${pStr} · Эксперимент: ${eStr}`;
+          is.innerHTML = `Основной: ${escapeHtml(pStr)}<br>Эксперимент: ${escapeHtml(eStr)}`;
+        }
+      }
+
+      // 5. Общий остаток долга (верхняя плашка вкладки Кредиты)
+      if (debtsData && !debtsData.error) {
+        const dt = document.getElementById('homeDebtTotalRem');
+        const dc = document.getElementById('homeDebtCloseBadge');
+        const ds = document.getElementById('homeDebtSub');
+        if (dt) dt.textContent = debtsData.totalRem || '0 ₽';
+        if (dc) dc.textContent = debtsData.mainCloseDate ? `до ${debtsData.mainCloseDate}` : '—';
+        if (ds) {
+          ds.innerHTML = `Погашено: ${escapeHtml(debtsData.totalPaid || '0 ₽')} из ${escapeHtml(debtsData.totalStart || '0 ₽')}<br>Закрыто ${escapeHtml(String(debtsData.totalPct ?? 0))}%`;
         }
       }
     }
@@ -7426,6 +7489,8 @@
     renderSavings = function() { _origRenderSavings(); renderHome(); };
     const _origRenderPortfolio = renderPortfolio;
     renderPortfolio = function() { _origRenderPortfolio(); renderHome(); if (typeof renderAnalyticsSummary === 'function') renderAnalyticsSummary(); };
+    const _origRenderDebts = renderDebts;
+    renderDebts = function() { _origRenderDebts(); renderHome(); };
     const _origRenderExperiment = renderExperiment;
     renderExperiment = function() { _origRenderExperiment(); renderHome(); if (typeof renderAnalyticsSummary === 'function') renderAnalyticsSummary(); };
 
@@ -7778,7 +7843,10 @@
         const r = parseInt(color.slice(1, 3), 16);
         const g = parseInt(color.slice(3, 5), 16);
         const b = parseInt(color.slice(5, 7), 16);
-        const bgStyle = `background: linear-gradient(145deg, rgba(${r},${g},${b},0.13) 0%, rgba(${r},${g},${b},0.03) 100%); border: 1px solid rgba(${r},${g},${b},0.22);`;
+        const isDarkTheme = document.body.classList.contains('dark');
+        const bgStyle = isDarkTheme
+          ? `background: linear-gradient(145deg, rgba(${r},${g},${b},0.34) 0%, rgba(${Math.max(8, Math.round(r*0.28))},${Math.max(10, Math.round(g*0.28))},${Math.max(14, Math.round(b*0.28))},0.94) 100%); border: 1px solid rgba(${r},${g},${b},0.48);`
+          : `background: linear-gradient(145deg, rgba(${r},${g},${b},0.32) 0%, rgba(${Math.min(245, Math.round(r*0.35 + 150))},${Math.min(248, Math.round(g*0.35 + 155))},${Math.min(252, Math.round(b*0.35 + 162))},0.95) 100%); border: 1px solid rgba(${r},${g},${b},0.42);`;
 
         const rawEm = String(c.emoji || '').trim();
         const isPlainDot = ['🔴','🟢','🔵','🟡','🟠','🟣','⚫','⚪','🪪',''].includes(rawEm);
@@ -7802,11 +7870,13 @@
         return `
           <div class="wallet-card" style="${bgStyle}" onclick="openWalletCardModal('${escapeHtml(c.id)}')">
             <div class="wallet-card-top">
-              ${badgeInner}
+              <div class="wallet-card-head-left">
+                ${badgeInner}
+                <div class="wallet-card-name">${escapeHtml(storeName)}</div>
+              </div>
               <span class="wallet-card-kind">${kindLabel}</span>
             </div>
             <div>
-              <div class="wallet-card-name">${escapeHtml(storeName)}</div>
               <div class="wallet-card-num">${escapeHtml(subText)}</div>
             </div>
           </div>
