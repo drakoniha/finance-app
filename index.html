@@ -29,8 +29,8 @@
       --muted: #4b5c6e;
       --ok: #4e8076;
       --passive-num: #5b9a63;
-      --warn: #b8626e;
-      --warn-bg: rgba(184, 98, 110, 0.13);
+      --warn: #c0353e;
+      --warn-bg: rgba(192, 53, 62, 0.13);
       --today-bg: rgba(94, 118, 142, 0.14);
       --today-text: #445f78;
       --border: rgba(94, 118, 142, 0.18);
@@ -62,8 +62,8 @@
       --muted: #7e858e;
       --ok: #7C98B6;
       --passive-num: #247a4c;
-      --warn: #e2958e;
-      --warn-bg: rgba(226, 149, 142, 0.14);
+      --warn: #df525a;
+      --warn-bg: rgba(223, 82, 90, 0.16);
       --today-bg: rgba(124, 152, 182, 0.18);
       --today-text: #7C98B6;
       --border: rgba(255, 255, 255, 0.08);
@@ -451,7 +451,7 @@
       flex-wrap: wrap;
     }
     .hero-val { font-size: 32px; font-weight: 800; letter-spacing: -0.5px; }
-    .hero-val.negative { color: #ffd1d1; }
+    .hero-val.negative { color: var(--warn); }
     .day-pill {
       background: rgba(255, 255, 255, 0.22);
       padding: 6px 12px;
@@ -480,8 +480,8 @@
       gap: 8px;
       flex-wrap: wrap;
     }
-    .pace-good { color: #b8c0c9; font-weight: 700; }
-    .pace-over { color: #fecaca; font-weight: 700; }
+    .pace-good { color: var(--passive-num); font-weight: 700; }
+    .pace-over { color: var(--warn); font-weight: 700; }
 
     .card {
       background-color: var(--card);
@@ -1342,8 +1342,8 @@
       border-radius: 999px;
       white-space: nowrap;
     }
-    .hero-pnl.pos { background: rgba(124, 152, 182, 0.20); color: #c2c8d0; }
-    .hero-pnl.neg { background: rgba(242, 178, 174, 0.24); color: #ffd4d1; }
+    .hero-pnl.pos { background: rgba(91, 154, 99, 0.16); color: var(--passive-num); }
+    .hero-pnl.neg { background: var(--warn-bg); color: var(--warn); }
 
     .rebal-tag {
       display: inline-block;
@@ -1413,22 +1413,45 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(17, 19, 26, 0.55);
+      background: rgba(18, 25, 36, 0.54);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       z-index: 200;
       display: flex;
       align-items: flex-end;
       justify-content: center;
       padding: 10px;
     }
+    body.dark .modal-backdrop {
+      background: rgba(0, 0, 0, 0.72);
+    }
     .modal-sheet {
       width: 100%;
       max-width: 480px;
       max-height: 90vh;
       overflow-y: auto;
-      background: var(--card);
+      background-color: rgba(232, 239, 247, 0.94);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+      border: 1px solid rgba(255, 255, 255, 0.68);
       border-radius: 20px;
       padding: 16px;
-      box-shadow: var(--menu-shadow);
+      box-shadow: var(--menu-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    }
+    body.dark .modal-sheet {
+      background-color: rgba(8, 11, 16, 0.96);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      border: 1px solid rgba(124, 152, 182, 0.24);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(194, 198, 204, 0.12);
+    }
+    #walletPassCashback {
+      background: rgba(255, 255, 255, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    body.dark #walletPassCashback {
+      background: rgba(16, 22, 31, 0.72);
+      border: 1px solid rgba(124, 152, 182, 0.18);
     }
     .modal-head {
       display: flex;
@@ -5307,7 +5330,6 @@
         analData.incomeNum > 0 ? `📥 Доход по плану: ${incomeText}` : '',
         `💸 Потрачено на жизнь: ${analData.totalSpent} из ${analData.totalAvail}`,
         `💰 Остаток бюджета: ${diffFormatted}`,
-        progressPct !== null ? `🚀 Направлено в будущее (долги + копилки + инвестиции): ${progressPct}%` : '',
         `🏦 Копилки (Подушка + Фонд): ${savText}`,
         `📈 Инвестиции: ${invText}`,
         `💳 Остаток долгов: ${debtText}`
@@ -7560,13 +7582,13 @@
               <span class="passive-num">+${escapeHtml(passiveData.couponsTotal)}</span>
             </div>
           </div>
-          <div style="margin-top:10px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.2);">
+          <div style="margin-top:10px; padding-top:8px; border-top:1px solid var(--border);">
             <div style="display:flex; justify-content:space-between; align-items:center; font-size:15px; margin-bottom:5px;">
               <span style="opacity:0.9; display:inline-flex; align-items:center;">${uiIcon('target')}Цель:&nbsp;<b>${formatRubJs(goal)}/мес.</b></span>
-              <span style="font-weight:700; color:#c2c8d0;">${formatRubJs(curMonth)} (${pct}%)</span>
+              <span class="passive-num">${formatRubJs(curMonth)} (${pct}%)</span>
             </div>
-            <div style="height:6px; border-radius:999px; background:rgba(255,255,255,0.22); overflow:hidden;">
-              <div style="height:100%; width:${Math.max(1.5, pct)}%; border-radius:999px; background:#c2c8d0;"></div>
+            <div style="height:6px; border-radius:999px; background:var(--track); overflow:hidden;">
+              <div style="height:100%; width:${Math.max(1.5, pct)}%; border-radius:999px; background:var(--passive-num);"></div>
             </div>
           </div>
         `;
