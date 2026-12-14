@@ -5574,6 +5574,7 @@
       try {
         savData = await apiCall({ action: 'pillowfact', factAmount: val });
         renderSavings();
+        if (typeof renderHome === 'function') renderHome();
         saveLocalCache();
         document.getElementById('pillowFactToast').textContent = '✓ Факт записан в лист «Подушка»';
       } catch (err) {
