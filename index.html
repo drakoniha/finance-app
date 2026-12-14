@@ -2450,9 +2450,10 @@
         <div class="mode-switch">
           <button class="mode-btn active topup-mode" id="savModeIn" onclick="setSavMode('in')">+ Пополнение</button>
           <button class="mode-btn exp-mode" id="savModeOut" onclick="setSavMode('out')">− Снятие / Трата</button>
+          <button class="mode-btn" id="savModeTransfer" onclick="setSavMode('transfer')">⇄ Перевод</button>
         </div>
 
-        <select id="savTargetSelect" class="full-select">
+        <select id="savTargetSelect" class="full-select" onchange="updateSavAmountFields()">
           <option value="pillow">🛡️ Подушка</option>
           <option value="fund">✨ Фонд</option>
           <option value="gifts">🎁 Подарки</option>
@@ -2460,8 +2461,31 @@
           <option value="pds">🏛️ ПДС (Т-Банк)</option>
         </select>
 
+        <div id="savTransferWrap" class="hidden">
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+            <select id="savFromSelect" class="full-select" style="margin-bottom:0; flex:1;" onchange="updateSavAmountFields()">
+              <option value="life">💳 На жизнь</option>
+              <option value="pillow">🛡️ Подушка</option>
+              <option value="fund" selected>✨ Фонд</option>
+              <option value="gifts">🎁 Подарки</option>
+              <option value="usd">💵 Валюта ($)</option>
+              <option value="pds">🏛️ ПДС</option>
+            </select>
+            <button type="button" class="small-btn" onclick="swapSavTransferAccounts()" title="Поменять местами" style="flex:0 0 auto; padding:10px 12px;">⇄</button>
+            <select id="savToSelect" class="full-select" style="margin-bottom:0; flex:1;" onchange="updateSavAmountFields()">
+              <option value="life" selected>💳 На жизнь</option>
+              <option value="pillow">🛡️ Подушка</option>
+              <option value="fund">✨ Фонд</option>
+              <option value="gifts">🎁 Подарки</option>
+              <option value="usd">💵 Валюта ($)</option>
+              <option value="pds">🏛️ ПДС</option>
+            </select>
+          </div>
+        </div>
+
         <div class="input-row">
           <input type="number" inputmode="decimal" id="savOpAmount" placeholder="Сумма, ₽">
+          <input type="number" inputmode="decimal" id="savUsdAmount" placeholder="Сумма, $" class="hidden">
           <input type="text" id="savOpNote" placeholder="Комментарий (необяз.)">
         </div>
 
@@ -5437,15 +5461,46 @@
 
     // === КОПИЛКИ: ПОДУШКА В ДНЯХ СПОКОЙСТВИЯ, СВЕРКА И ЦЕЛИ ФОНДА ===
 
+    function updateSavAmountFields() {
+      const isTransfer = savMode === 'transfer';
+      const targetVal = document.getElementById('savTargetSelect')?.value;
+      const fromVal = document.getElementById('savFromSelect')?.value;
+      const toVal = document.getElementById('savToSelect')?.value;
+      const hasUsdInTransfer = isTransfer && (fromVal === 'usd' || toVal === 'usd');
+      const isDirectUsd = !isTransfer && targetVal === 'usd';
+
+      const usdEl = document.getElementById('savUsdAmount');
+      const rubEl = document.getElementById('savOpAmount');
+      if (usdEl) usdEl.classList.toggle('hidden', !hasUsdInTransfer);
+      if (rubEl) rubEl.placeholder = isDirectUsd ? 'Сумма, $' : 'Сумма, ₽';
+    }
+
+    function swapSavTransferAccounts() {
+      const fromEl = document.getElementById('savFromSelect');
+      const toEl = document.getElementById('savToSelect');
+      const tmp = fromEl.value;
+      fromEl.value = toEl.value;
+      toEl.value = tmp;
+      updateSavAmountFields();
+    }
+
     function setSavMode(mode) {
       savMode = mode;
       const isIn = mode === 'in';
+      const isOut = mode === 'out';
+      const isTransfer = mode === 'transfer';
       document.getElementById('savModeIn').classList.toggle('active', isIn);
-      document.getElementById('savModeOut').classList.toggle('active', !isIn);
-      document.getElementById('savOpNote').placeholder = isIn ? 'Откуда / комментарий (необяз.)' : 'На что сняли (необяз.)';
+      document.getElementById('savModeOut').classList.toggle('active', isOut);
+      document.getElementById('savModeTransfer').classList.toggle('active', isTransfer);
+      document.getElementById('savTargetSelect').classList.toggle('hidden', isTransfer);
+      document.getElementById('savTransferWrap').classList.toggle('hidden', !isTransfer);
+      document.getElementById('savOpNote').placeholder = isTransfer
+        ? 'Комментарий к переводу (необяз.)'
+        : (isIn ? 'Откуда / комментарий (необяз.)' : 'На что сняли (необяз.)');
       const btn = document.getElementById('btnSaveSav');
-      btn.classList.toggle('topup-btn', isIn);
-      btn.textContent = isIn ? 'Пополнить копилку' : 'Записать снятие';
+      btn.classList.toggle('topup-btn', isIn || isTransfer);
+      btn.textContent = isTransfer ? 'Перевести' : (isIn ? 'Пополнить копилку' : 'Записать снятие');
+      updateSavAmountFields();
       document.getElementById('savToast').textContent = '';
     }
 
@@ -5646,6 +5701,61 @@
       }
 
       const isIn = savMode === 'in';
+      const isTransfer = savMode === 'transfer';
+      const accNames = {
+        life: 'На жизнь',
+        pillow: 'Подушка',
+        fund: 'Фонд',
+        gifts: 'Подарки',
+        usd: 'Валюта',
+        pds: 'ПДС'
+      };
+
+      if (isTransfer) {
+        const fromAcc = document.getElementById('savFromSelect').value;
+        const toAcc = document.getElementById('savToSelect').value;
+        const usdEl = document.getElementById('savUsdAmount');
+        const usdAmt = usdEl ? usdEl.value.trim() : '';
+        const usesUsd = fromAcc === 'usd' || toAcc === 'usd';
+        if (fromAcc === toAcc) {
+          toast.className = 'toast err';
+          toast.textContent = 'Выбери разные счета для перевода';
+          return;
+        }
+        if (usesUsd && (!usdAmt || Number(usdAmt) <= 0)) {
+          toast.className = 'toast err';
+          toast.textContent = 'Введи сумму в долларах';
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = 'Перевожу…';
+        toast.className = 'toast';
+        toast.textContent = '';
+        try {
+          savData = await apiCall({ action: 'savtransfer', fromAcc, toAcc, amount: amt, usdAmount: usdAmt, note });
+          if (savData && savData.expenses) {
+            expData = savData.expenses;
+            if (typeof renderExpenses === 'function') renderExpenses();
+          }
+          renderSavings();
+          if (typeof renderHome === 'function') renderHome();
+          renderAnalyticsSummary();
+          saveLocalCache();
+          amtEl.value = '';
+          if (usdEl) usdEl.value = '';
+          noteEl.value = '';
+          toast.textContent = `✓ Перевела из «${accNames[fromAcc]}» в «${accNames[toAcc]}»`;
+          setTimeout(() => { toast.textContent = ''; }, 2500);
+        } catch (err) {
+          toast.className = 'toast err';
+          toast.textContent = 'Ошибка: ' + err.message;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Перевести';
+        }
+        return;
+      }
+
       btn.disabled = true;
       btn.textContent = 'Сохраняю…';
       toast.className = 'toast';
@@ -5654,11 +5764,12 @@
       try {
         savData = await apiCall({ action: 'savop', target, type: savMode, amount: amt, note });
         renderSavings();
+        if (typeof renderHome === 'function') renderHome();
         renderAnalyticsSummary();
         saveLocalCache();
         amtEl.value = '';
         noteEl.value = '';
-        const label = target === 'pillow' ? 'Подушка' : (target === 'gifts' ? 'Подарки' : (target === 'usd' ? 'Валюта' : (target === 'pds' ? 'ПДС' : 'Фонд')));
+        const label = accNames[target] || 'Копилка';
         toast.textContent = isIn ? `✓ Пополнила «${label}»` : `✓ Записала снятие с «${label}»`;
         setTimeout(() => { toast.textContent = ''; }, 2500);
       } catch (err) {
