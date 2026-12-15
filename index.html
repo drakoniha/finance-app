@@ -5762,7 +5762,9 @@
       toast.textContent = '';
 
       try {
-        savData = await apiCall({ action: 'savop', target, type: savMode, amount: amt, note });
+        const reqParams = { action: 'savop', target, type: savMode, amount: amt, note };
+        if (target === 'usd') reqParams.usdAmount = amt;
+        savData = await apiCall(reqParams);
         renderSavings();
         if (typeof renderHome === 'function') renderHome();
         renderAnalyticsSummary();
@@ -5770,7 +5772,8 @@
         amtEl.value = '';
         noteEl.value = '';
         const label = accNames[target] || 'Копилка';
-        toast.textContent = isIn ? `✓ Пополнила «${label}»` : `✓ Записала снятие с «${label}»`;
+        const amtTxt = target === 'usd' ? `$${amt}` : `${amt} ₽`;
+        toast.textContent = isIn ? `✓ Пополнила «${label}» (${amtTxt})` : `✓ Записала снятие с «${label}» (${amtTxt})`;
         setTimeout(() => { toast.textContent = ''; }, 2500);
       } catch (err) {
         toast.className = 'toast err';
