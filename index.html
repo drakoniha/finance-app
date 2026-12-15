@@ -3042,6 +3042,7 @@
             <option value="Купон">💵 Купон</option>
             <option value="Дивиденд">💰 Дивиденд</option>
             <option value="Амортизация">🔄 Амортизация / Погашение</option>
+            <option value="Налог">🧾 Налог</option>
             <option value="Корректировка кэша">⚖️ Корректировка кэша (RUB)</option>
           </select>
         </div>
@@ -7543,7 +7544,7 @@
         const c = Number(document.getElementById('invOpComm').value) || 0;
         const n = Number(document.getElementById('invOpNkd').value) || 0;
         total = q * p + n - c;
-      } else if (t === 'Вывод') {
+      } else if (t === 'Вывод' || t === 'Налог') {
         total = -(Number(document.getElementById('invOpAmount').value) || 0);
       } else {
         total = Number(document.getElementById('invOpAmount').value) || 0;
