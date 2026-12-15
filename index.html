@@ -2648,6 +2648,14 @@
         <div class="card">
           <div class="card-title"><span data-ico="scale"></span>Трекер ребалансировки</div>
           <div id="portRebalList"><div class="loading">Загрузка…</div></div>
+          <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+            <div style="font-size:13px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.4px; margin-bottom:8px;">🧮 Что купить на сумму (без продаж)</div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <input type="text" inputmode="decimal" id="portRebalAmt" placeholder="Сумма, ₽ (напр. 10 000)" oninput="renderSmartRebal('portfolio')" style="margin-bottom:0; flex:1;">
+              <button type="button" class="action-btn" onclick="fillRebalCash('portfolio')" style="white-space:nowrap; padding:10px 12px;">Кэш RUB</button>
+            </div>
+            <div id="portRebalPlan" style="margin-top:8px;"></div>
+          </div>
         </div>
         <div class="card">
           <div class="card-title"><span data-ico="invest"></span>Динамика роста</div>
@@ -2735,6 +2743,14 @@
         <div class="card">
           <div class="card-title"><span data-ico="scale"></span>Факт vs Цель (60/25/10/5)</div>
           <div id="expRebalList"><div class="loading">Загрузка…</div></div>
+          <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+            <div style="font-size:13px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.4px; margin-bottom:8px;">🧮 Что купить на сумму (без продаж)</div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <input type="text" inputmode="decimal" id="expRebalAmt" placeholder="Сумма, ₽ (напр. 5 000)" oninput="renderSmartRebal('experiment')" style="margin-bottom:0; flex:1;">
+              <button type="button" class="action-btn" onclick="fillRebalCash('experiment')" style="white-space:nowrap; padding:10px 12px;">Кэш RUB</button>
+            </div>
+            <div id="expRebalPlan" style="margin-top:8px;"></div>
+          </div>
         </div>
         <div class="card">
           <div class="card-title"><span data-ico="receipt"></span>Последние операции</div>
@@ -4547,7 +4563,10 @@
         <div class="hero-label">Осталось на руках до ${expData.untilShort}</div>
         <div class="hero-top">
           <div class="hero-val ${expData.remNowRaw < 0 ? 'negative' : ''}">${expData.remNow}</div>
-          <div class="day-pill">На сегодня: ${expData.perDay}</div>
+          <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+            <div class="day-pill">На сегодня: ${expData.perDay}</div>
+            ${expData.daysLeft ? `<div style="font-size:12px; font-weight:600; opacity:0.9;">До ${expData.isFirstHalf ? 'аванса' : 'зарплаты'}: ${expData.daysLeft} ${pluralDays(expData.daysLeft)}</div>` : ''}
+          </div>
         </div>
         ${subLine}
         <div class="hero-meta">
@@ -6363,6 +6382,202 @@
       }).join('');
     }
 
+    function parseRebalMoney_(val) {
+      if (typeof val === 'number') return isFinite(val) ? val : 0;
+      const s = String(val || '').replace(/[^0-9,.-]/g, '').replace(',', '.');
+      const n = parseFloat(s);
+      return isFinite(n) ? n : 0;
+    }
+
+    function getScopePositions_(scope) {
+      const list = [];
+      if (scope === 'experiment' && expPortData && Array.isArray(expPortData.positions)) {
+        expPortData.positions.forEach(it => list.push(Object.assign({ account: 'Эксперимент' }, it)));
+      } else if (scope === 'portfolio' && portData && Array.isArray(portData.accounts)) {
+        portData.accounts.forEach(acc => {
+          (acc.items || []).forEach(it => list.push(Object.assign({ account: acc.name }, it)));
+        });
+      }
+      return list;
+    }
+
+    function fillRebalCash(scope) {
+      const positions = getScopePositions_(scope);
+      let cashRub = 0;
+      positions.forEach(it => {
+        const t = (it.ticker || '').toUpperCase();
+        const nm = (it.name || '').toLowerCase();
+        if (t === 'RUB' || nm.includes('российский рубль') || nm.includes('свободный кэш')) {
+          cashRub += parseRebalMoney_(it.value);
+        }
+      });
+      const inp = document.getElementById(scope === 'experiment' ? 'expRebalAmt' : 'portRebalAmt');
+      if (inp) {
+        inp.value = cashRub > 0 ? String(Math.floor(cashRub)) : '';
+        renderSmartRebal(scope);
+      }
+    }
+
+    function applyRebalBuy(scope, account, ticker, qty) {
+      openInvOpModal(scope);
+      const typeEl = document.getElementById('invOpType');
+      if (typeEl) { typeEl.value = 'Покупка'; onInvOpTypeChange(); }
+      const accEl = document.getElementById('invOpAccount');
+      if (accEl && account) {
+        for (let i = 0; i < accEl.options.length; i++) {
+          if (accEl.options[i].value === account) { accEl.selectedIndex = i; break; }
+        }
+        populateInvTickerSelect();
+      }
+      const selEl = document.getElementById('invOpTickerSel');
+      if (selEl && ticker) {
+        for (let i = 0; i < selEl.options.length; i++) {
+          if ((selEl.options[i].value || '').toUpperCase() === ticker.toUpperCase()) {
+            selEl.selectedIndex = i;
+            onInvTickerSelectChange();
+            break;
+          }
+        }
+      }
+      const qtyEl = document.getElementById('invOpQty');
+      if (qtyEl && qty > 0) {
+        qtyEl.value = String(qty);
+        updateInvPreview();
+      }
+    }
+
+    function renderSmartRebal(scope) {
+      const data = scope === 'experiment' ? expPortData : portData;
+      const inp = document.getElementById(scope === 'experiment' ? 'expRebalAmt' : 'portRebalAmt');
+      const out = document.getElementById(scope === 'experiment' ? 'expRebalPlan' : 'portRebalPlan');
+      if (!out) return;
+      if (!data || !Array.isArray(data.rebalancing) || !data.rebalancing.length) {
+        out.innerHTML = '';
+        return;
+      }
+      const budget = parseRebalMoney_(inp ? inp.value : 0);
+      if (!budget || budget <= 0) {
+        out.innerHTML = '<div class="debt-sub">Введи сумму или нажми «Кэш RUB» — покажу, какие бумаги и сколько штук докупить для баланса.</div>';
+        return;
+      }
+
+      const classes = data.rebalancing.map(r => ({
+        name: r.name,
+        curSum: parseRebalMoney_(r.curSum),
+        curPct: Number(r.curPct) || 0,
+        tgtPct: Number(r.tgtPct) || 0
+      }));
+      const curTotal = classes.reduce((s, c) => s + c.curSum, 0);
+      const newTotal = curTotal + budget;
+
+      // Water-filling: считаем дефицит к новой целевой сумме
+      let totalDeficit = 0;
+      classes.forEach(c => {
+        c.targetAfter = newTotal * (c.tgtPct / 100);
+        c.deficit = Math.max(0, c.targetAfter - c.curSum);
+        totalDeficit += c.deficit;
+      });
+
+      classes.forEach(c => {
+        if (totalDeficit > 0) {
+          c.alloc = Math.round((budget * (c.deficit / totalDeficit)) * 100) / 100;
+        } else {
+          c.alloc = Math.round((budget * (c.tgtPct / 100)) * 100) / 100;
+        }
+      });
+
+      const positions = getScopePositions_(scope).filter(it => {
+        const t = (it.ticker || '').toUpperCase();
+        const nm = (it.name || '').toLowerCase();
+        const unitCost = (Number(it.priceNum) || 0) + (Number(it.nkdNum) || 0);
+        return t && t !== 'RUB' && !nm.includes('российский рубль') && !nm.includes('свободный кэш') && unitCost > 0;
+      });
+
+      let plannedSpend = 0;
+      const blocks = [];
+
+      classes.filter(c => c.alloc >= 1).sort((a, b) => b.alloc - a.alloc).forEach(c => {
+        const cLow = c.name.toLowerCase();
+        const matched = positions.filter(it => {
+          const ac = (it.assetClass || '').toLowerCase();
+          if (!ac) return false;
+          if (ac === cLow) return true;
+          if (cLow.includes('эксперимент') && (ac.includes('эксперимент') || (it.ticker || '').toUpperCase().includes('TMON'))) return true;
+          if (cLow.includes('акц') && ac.includes('акц')) return true;
+          if (cLow.includes('офз') && ac.includes('офз')) return true;
+          if (cLow.includes('корп') && ac.includes('корп')) return true;
+          if (cLow.includes('облиг') && ac.includes('облиг')) return true;
+          if (cLow.includes('золот') && (ac.includes('золот') || ac.includes('ликвидность'))) return true;
+          return false;
+        });
+
+        // Сортируем по цене (сначала доступные под бюджет бумаги, затем по стоимости)
+        const picks = [];
+        let remAlloc = c.alloc;
+        const candidates = matched
+          .map(it => ({
+            account: it.account || '',
+            ticker: it.ticker,
+            name: it.name,
+            unitCost: (Number(it.priceNum) || 0) + (Number(it.nkdNum) || 0)
+          }))
+          .filter(x => x.unitCost > 0 && x.unitCost <= remAlloc * 1.15)
+          .sort((a, b) => b.unitCost - a.unitCost);
+
+        // Берем подходящую бумагу (или 1-2 бумаги, чтобы уложить бюджет в целые лоты)
+        if (candidates.length) {
+          // Если самая дорогая вписывается, берем её (или делим если много штук)
+          const affordable = candidates.filter(x => x.unitCost <= remAlloc);
+          const chosen = affordable.length ? affordable[0] : null;
+          if (chosen) {
+            const qty = Math.floor(remAlloc / chosen.unitCost);
+            if (qty > 0) {
+              const cost = qty * chosen.unitCost;
+              remAlloc -= cost;
+              plannedSpend += cost;
+              picks.push({ account: chosen.account, ticker: chosen.ticker, name: chosen.name, qty: qty, unitCost: chosen.unitCost, cost: cost });
+            }
+          }
+        }
+
+        const afterSum = c.curSum + (picks.length ? picks.reduce((s, p) => s + p.cost, 0) : c.alloc);
+        const afterPct = newTotal > 0 ? Math.round((afterSum / newTotal) * 1000) / 10 : c.curPct;
+
+        let picksHtml = '';
+        if (picks.length) {
+          picksHtml = picks.map(p => `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:6px; padding:6px 8px; background:var(--bg); border-radius:10px;">
+              <div style="min-width:0;">
+                <div style="font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(p.name)} <span style="color:var(--muted); font-weight:600;">(${escapeHtml(p.ticker)})</span></div>
+                <div style="font-size:12px; color:var(--muted);">${p.qty} шт. × ${formatRubExactJs(p.unitCost)} = <b>${formatRubExactJs(p.cost)}</b></div>
+              </div>
+              <button type="button" class="action-btn" style="padding:5px 10px; font-size:12px; white-space:nowrap;" onclick="applyRebalBuy('${scope}', '${String(p.account).replace(/'/g, "\'")}', '${String(p.ticker).replace(/'/g, "\'")}', ${p.qty})">+ Купить</button>
+            </div>`).join('');
+        } else {
+          const minPrice = matched.length ? Math.min(...matched.map(it => (Number(it.priceNum) || 0) + (Number(it.nkdNum) || 0))) : 0;
+          picksHtml = minPrice > 0
+            ? `<div style="font-size:12px; color:var(--muted); margin-top:4px;">Не хватает на 1 шт. (мин. цена бумаги в классе — ${formatRubExactJs(minPrice)})</div>`
+            : `<div style="font-size:12px; color:var(--muted); margin-top:4px;">Доля по плану: ~${formatRubJs(c.alloc)}</div>`;
+        }
+
+        blocks.push(`
+          <div class="pos-row" style="flex-direction:column; align-items:stretch;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="pos-name">${escapeHtml(c.name)}</span>
+              <span style="font-size:12px; font-weight:700; color:var(--topup);">+${formatRubJs(c.alloc)} · ${c.curPct}% → ${afterPct}%</span>
+            </div>
+            ${picksHtml}
+          </div>`);
+      });
+
+      const leftover = Math.max(0, Math.round((budget - plannedSpend) * 100) / 100);
+      out.innerHTML = `
+        <div style="font-size:12px; color:var(--muted); margin-bottom:4px;">
+          Распределение <b>${formatRubJs(budget)}</b> · к покупке на <b>${formatRubExactJs(plannedSpend)}</b>${leftover > 0 ? ` · остаток кэша <b>${formatRubExactJs(leftover)}</b>` : ''}
+        </div>
+        ${blocks.join('')}`;
+    }
+
     function renderUpcomingHtml(list, scope) {
       if (!list || !list.length) return '<div class="debt-sub">Ближайших выплат не найдено</div>';
       return list.map((u, idx) => {
@@ -6547,6 +6762,7 @@
 
       document.getElementById('portUpcomingList').innerHTML = renderUpcomingHtml(portData.upcoming, 'portfolio');
       document.getElementById('portRebalList').innerHTML = renderRebalHtml(portData.rebalancing);
+      renderSmartRebal('portfolio');
 
       const gr = portData.growth || {};
       const grEl = document.getElementById('portGrowthBox');
@@ -6675,6 +6891,7 @@
 
       document.getElementById('expUpcomingList').innerHTML = renderUpcomingHtml(expPortData.upcoming, 'experiment');
       document.getElementById('expRebalList').innerHTML = renderRebalHtml(expPortData.rebalancing);
+      renderSmartRebal('experiment');
       document.getElementById('expJournalList').innerHTML = renderInvJournalHtml(expPortData.journal, 'experiment');
 
       const posEl = document.getElementById('expPositionsList');
