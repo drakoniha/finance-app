@@ -7776,10 +7776,11 @@
       const account = document.getElementById('invOpAccount').value;
       const sel = document.getElementById('invOpTickerSel');
       const isNew = sel.value === '__NEW__';
-      const ticker = isNew ? document.getElementById('invNewTicker').value.trim() : sel.value;
-      const secName = isNew
+      const needsSec = (opType === 'Покупка' || opType === 'Продажа' || opType === 'Купон' || opType === 'Дивиденд' || opType === 'Амортизация');
+      const ticker = !needsSec ? 'RUB' : (isNew ? document.getElementById('invNewTicker').value.trim() : sel.value);
+      const secName = !needsSec ? '' : (isNew
         ? document.getElementById('invNewName').value.trim()
-        : (sel.selectedOptions && sel.selectedOptions[0] ? sel.selectedOptions[0].getAttribute('data-name') || '' : '');
+        : (sel.selectedOptions && sel.selectedOptions[0] ? sel.selectedOptions[0].getAttribute('data-name') || '' : ''));
       const assetClass = isNew ? document.getElementById('invNewClass').value : '';
 
       const btn = document.getElementById('btnSaveInvOp');
