@@ -3250,6 +3250,21 @@
       const now = new Date();
       const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
+      if (key === 'рассрочка (супер сплит)' && typeof debtsData !== 'undefined' && debtsData && debtsData.splitSchedule && debtsData.splitSchedule.nextUnpaidDateYmd) {
+        const parts = String(debtsData.splitSchedule.nextUnpaidDateYmd).split('-');
+        if (parts.length === 3) {
+          const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+          if (!isNaN(dt.getTime())) {
+            if (dt.getTime() === today.getTime()) {
+              return { isToday: true, text: '🔔 Платёж сегодня' };
+            }
+            const dd = ('0' + dt.getDate()).slice(-2);
+            const mm = ('0' + (dt.getMonth() + 1)).slice(-2);
+            return { isToday: false, text: `📅 ${dd}.${mm}` };
+          }
+        }
+      }
+
       function getDaysFor(year, monthIdx) {
         if (key === 'кредит №1') return [14];
         if (key === 'кредит №2') return [24];
