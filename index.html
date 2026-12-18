@@ -2545,6 +2545,20 @@
         <div class="hero-sub" id="debtSub">Загрузка…</div>
       </div>
 
+      <div class="card" id="creditAccCard">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--muted);">Кредитный счёт</div>
+          <button type="button" onclick="toggleCreditAccAdjust()" id="creditAccAdjBtn" style="font-size:12px; font-weight:600; color:var(--accent); background:rgba(92,115,184,0.12); border:none; border-radius:999px; padding:4px 10px; cursor:pointer;">Сверить</button>
+        </div>
+        <div id="creditAccBalance" style="font-size:26px; font-weight:800; color:var(--text); margin:4px 0 6px; letter-spacing:-0.4px;">—</div>
+        <div id="creditAccMeta" style="font-size:12px; color:var(--muted); line-height:1.45;">Загрузка…</div>
+        <div id="creditAccAdjRow" class="hidden" style="display:none; margin-top:10px; padding-top:10px; border-top:1px solid rgba(148,163,184,0.2); gap:8px; align-items:center;">
+          <input type="number" id="creditAccAdjInput" inputmode="decimal" step="0.01" placeholder="Факт на счёте, ₽" style="flex:1; min-width:0; padding:9px 11px; border-radius:10px; border:1px solid rgba(148,163,184,0.35); background:var(--card-bg, #fff); color:var(--text); font-size:14px;">
+          <button type="button" onclick="submitCreditAccAdjust(this)" style="padding:9px 14px; border-radius:10px; border:none; background:var(--accent); color:#fff; font-size:13px; font-weight:700; cursor:pointer;">Сохранить</button>
+        </div>
+        <div id="creditAccToast" style="font-size:12px; color:var(--topup); margin-top:6px; display:none;"></div>
+      </div>
+
       <div class="card" id="debtBurnCard">
         <div class="card-title"><span data-ico="flame"></span>Проценты банкам vs Твой пассив (в день)</div>
         <div id="debtBurnBox"><div class="loading">Загрузка…</div></div>
@@ -5862,6 +5876,84 @@
       }
     }
 
+    function toggleCreditAccAdjust() {
+      const row = document.getElementById('creditAccAdjRow');
+      const inp = document.getElementById('creditAccAdjInput');
+      if (!row) return;
+      const isHidden = row.style.display === 'none' || row.classList.contains('hidden');
+      if (isHidden) {
+        row.classList.remove('hidden');
+        row.style.display = 'flex';
+        const cur = debtsData && debtsData.creditAccount ? Number(debtsData.creditAccount.balanceNum) : 0;
+        if (inp) {
+          inp.value = cur > 0 ? cur : '';
+          inp.focus();
+        }
+      } else {
+        row.classList.add('hidden');
+        row.style.display = 'none';
+      }
+    }
+
+    async function submitCreditAccAdjust(btn) {
+      const inp = document.getElementById('creditAccAdjInput');
+      const toast = document.getElementById('creditAccToast');
+      const val = inp ? parseFloat(String(inp.value).replace(',', '.').replace(/\s+/g, '')) : NaN;
+      if (isNaN(val) || val < 0) {
+        if (toast) {
+          toast.style.display = 'block';
+          toast.style.color = '#ef4444';
+          toast.textContent = 'Введи корректную сумму на счёте';
+        }
+        return;
+      }
+      if (btn) { btn.disabled = true; btn.textContent = '…'; }
+      try {
+        const res = await apiGet({ action: 'creditaccadj', amount: String(val) });
+        if (res && res.ok && res.data) {
+          debtsData = res.data;
+          saveLocalCache();
+          renderDebts();
+          const row = document.getElementById('creditAccAdjRow');
+          if (row) { row.classList.add('hidden'); row.style.display = 'none'; }
+          if (toast) {
+            toast.style.display = 'block';
+            toast.style.color = 'var(--topup)';
+            toast.textContent = 'Баланс обновлён';
+            setTimeout(() => { toast.style.display = 'none'; }, 2500);
+          }
+        }
+      } catch (err) {
+        if (toast) {
+          toast.style.display = 'block';
+          toast.style.color = '#ef4444';
+          toast.textContent = 'Ошибка сохранения';
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Сохранить'; }
+      }
+    }
+
+    function renderCreditAccountCard() {
+      const balEl = document.getElementById('creditAccBalance');
+      const metaEl = document.getElementById('creditAccMeta');
+      if (!balEl || !metaEl) return;
+      const ca = debtsData && debtsData.creditAccount ? debtsData.creditAccount : null;
+      if (!ca) {
+        balEl.textContent = '—';
+        metaEl.textContent = 'Обнови скрипт Code.gs для расчёта кредитного счёта';
+        return;
+      }
+      balEl.textContent = ca.balance || '0 ₽';
+      const up = Array.isArray(ca.upcoming) ? ca.upcoming : [];
+      if (up.length) {
+        const lines = up.map(u => `<div style="display:flex; justify-content:space-between; gap:8px;"><span>${escapeHtml(u.dateText)} · ${escapeHtml(u.label)}</span><span style="font-weight:600; color:var(--text);">−${escapeHtml(u.amountText)}</span></div>`).join('');
+        metaEl.innerHTML = `<div style="margin-bottom:3px;">Ближайшие автосписания:</div>${lines}`;
+      } else {
+        metaEl.textContent = 'Ближайших автосписаний пока нет · пополнение по галочкам в «Распределении» (кроме Бориса)';
+      }
+    }
+
     function renderDebts() {
       if (!debtsData || debtsData.error) {
         document.getElementById('debtsList').innerHTML =
@@ -5871,6 +5963,7 @@
 
       document.getElementById('debtTotalRem').textContent = debtsData.totalRem || '0 ₽';
       document.getElementById('debtCloseBadge').textContent = `до ${debtsData.mainCloseDate}`;
+      renderCreditAccountCard();
       document.getElementById('debtSub').innerHTML =
         `Погашено: ${escapeHtml(debtsData.totalPaid)} из ${escapeHtml(debtsData.totalStart)}<br>Закрыто ${escapeHtml(String(debtsData.totalPct))}%`;
 
