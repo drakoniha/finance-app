@@ -6025,7 +6025,7 @@
           outHtml += splitItems.map(renderDebtCard).join('');
         }
         if (creditItems.length) {
-          outHtml += `<div style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--muted); margin:${splitItems.length ? '14px' : '4px'} 2px 6px;">Кредиты и долги (лимит 67 000 ₽)</div>`;
+          outHtml += `<div style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--muted); margin:${splitItems.length ? '14px' : '4px'} 2px 6px;">Кредиты и долги (лимит 70 000 ₽)</div>`;
           outHtml += creditItems.map(renderDebtCard).join('');
         }
         listEl.innerHTML = outHtml;
