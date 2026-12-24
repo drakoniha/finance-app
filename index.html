@@ -5927,9 +5927,9 @@
       }
       if (btn) { btn.disabled = true; btn.textContent = '…'; }
       try {
-        const res = await apiGet({ action: 'creditaccadj', amount: String(val) });
-        if (res && res.ok && res.data) {
-          debtsData = res.data;
+        const data = await apiCall({ action: 'creditaccadj', amount: String(val) });
+        if (data) {
+          debtsData = data;
           saveLocalCache();
           renderDebts();
           const row = document.getElementById('creditAccAdjRow');
@@ -5945,7 +5945,7 @@
         if (toast) {
           toast.style.display = 'block';
           toast.style.color = '#ef4444';
-          toast.textContent = 'Ошибка сохранения';
+          toast.textContent = (err && err.message) ? err.message : 'Ошибка сохранения';
         }
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = 'Сохранить'; }
